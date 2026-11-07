@@ -9,7 +9,7 @@ import type { User } from "@supabase/supabase-js";
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
   const [guestMode, setGuestMode] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(false);\n  const [accessBlocked, setAccessBlocked] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -49,7 +49,7 @@ export default function HomePage() {
     return <main className="boot-screen"><div className="boot-mark">▦</div><span>INITIALIZING SYSTEM</span><div className="boot-line"><i /></div></main>;
   }
 
-  if (!user && !guestMode) {
+  if (accessBlocked) {\n    return <main className="boot-screen"><div className="boot-mark">!</div><h1>Account access restricted</h1><p>Please contact the NEXCORE administrator.</p><button className="platform-primary" onClick={() => { setAccessBlocked(false); }}>BACK TO SIGN IN</button></main>;\n  }\n\n  if (!user && !guestMode) {
     return <AuthPanel onGuest={() => setGuestMode(true)} />;
   }
 
