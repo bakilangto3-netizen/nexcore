@@ -13,7 +13,7 @@ export default function AuthPanel({ onGuest }: AuthPanelProps) {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [showPassword, setShowPassword] = useState(false);
   const configured = hasSupabaseEnv();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +50,7 @@ export default function AuthPanel({ onGuest }: AuthPanelProps) {
     }
   }
 
-  async function googleLogin() {
+  async function resetPassword() {\n    const supabase = getSupabaseBrowserClient();\n    if (!supabase || !email.trim()) { setMessage("Enter your email address first."); return; }\n    setBusy(true);\n    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/` });\n    setMessage(error ? error.message : "If an account exists for that email, a password reset link will be sent.");\n    setBusy(false);\n  }\n\n  async function googleLogin() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       setMessage("Connect Supabase first to enable Google sign-in.");
@@ -85,8 +85,8 @@ export default function AuthPanel({ onGuest }: AuthPanelProps) {
             <form onSubmit={handleSubmit} className="auth-form">
               {mode === "signup" && <label>DISPLAY NAME<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Your gamer name" autoComplete="nickname" /></label>}
               <label>EMAIL ADDRESS<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
-              <label>PASSWORD<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /></label>
-              {message && <div className="auth-message" role="status">{message}</div>}
+              <label>PASSWORD<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
+              {mode === "login" && <button type="button" className="forgot-password" onClick={resetPassword} disabled={busy}>Forgot password?</button>}\n              {message && <div className="auth-message" role="status">{message}</div>}
               <button className="gold-button" type="submit" disabled={busy}>{busy ? "PLEASE WAIT…" : mode === "login" ? "SIGN IN  →" : "CREATE ACCOUNT  →"}</button>
             </form>
             <div className="auth-divider"><span /> OR CONTINUE WITH <span /></div>
