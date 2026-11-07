@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WithdrawalCenter from "@/components/WithdrawalCenter";
+import PlatformPanels, { PlatformNav, type PageKey } from "@/components/PlatformPanels";
 
 type GameSave = {
   coins: number;
@@ -48,7 +49,7 @@ interface IdleCpuGameProps {
 export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGameProps) {
   const [save, setSave] = useState<GameSave>(DEFAULT_SAVE);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState(isGuest ? "LOCAL SAVE" : "SYNCING");
 
@@ -132,7 +133,12 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const jumpTo = useCallback((id: string, selected: string) => {
+  const notify = useCallback((message: string) => setToast(message), []);
+  const addRedeemReward = useCallback((reward: number) => {
+    setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, lastSaved: Date.now() }));
+  }, []);
+
+  const jumpTo = useCallback((id: string, selected: PageKey) => {
     setTab(selected);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
@@ -181,7 +187,7 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
         <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span><button onClick={onSignOut} title="Sign out" aria-label="Sign out">↪</button></div>
       </header>
 
-      <div className="game-content" id="top">
+      <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "profile", "admin"].includes(tab) ? "none" : "block" }}>
         <section className="welcome-row">
           <div><div className="eyebrow"><span className="pulse-dot"/> SYSTEM RUNNING <span className="eyebrow-muted">/ NEXCORE / BUILD 01.0</span></div><h1>Your machine, <span>your empire.</span></h1><p>Every core counts. Keep upgrading and let the credits roll in.</p></div>
           <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small>↗ <b>{money(income)}/sec</b> automatic income</small></div>
@@ -237,7 +243,7 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
         </section>
         <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>KEEP BUILDING. KEEP PROCESSING.</span></footer>
       </div>
-      {toast && <div className="toast-message" role="status">✦ {toast}</div>}
+      <PlatformPanels page={tab} user={user} balance={save.coins} onRedeem={addRedeemReward} onToast={notify} />\n      {toast && <div className="toast-message" role="status">✦ {toast}</div>}
       {!ready && <div className="loading-cover"><div className="boot-mark">▦</div><span>LOADING YOUR MACHINE</span></div>}
     </main>
   );
