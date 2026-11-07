@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
-type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "profile" | "admin";
+export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "profile" | "admin";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
 type LeaderRow = { display_name: string; cores: number; total_earned: number; updated_at: string };
 
