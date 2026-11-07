@@ -87,7 +87,7 @@ export default function WithdrawalCenter({ balance }: { balance: number }) {
   return (
     <>
       <button className="withdraw-nav-button" onClick={() => { setOpen(true); setHistoryOpen(false); setMessage(""); }}>
-        <span className="withdraw-nav-icon">↗</span><span>Withdrawal</span>
+        <span className="withdraw-nav-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 1 4 17.5v-11Z"/><path d="M4 7h15"/><path d="M19 11h-4a2 2 0 0 0 0 4h4"/><path d="M15 13h.01"/></svg></span><span>Withdrawal</span>
       </button>
       {open && <div className="withdraw-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
         <section className="withdraw-modal" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
