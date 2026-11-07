@@ -6,7 +6,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "admin" | "settings";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
-type LeaderRow = { display_name: string; cores: number; total_earned: number; updated_at: string };
+type LeaderRow = { user_id?: string; display_name: string; cores: number; total_earned: number; updated_at: string };
 type RedeemCodeRow = { code: string; reward: number; active: boolean; max_uses: number; uses: number; created_at: string; expires_at: string | null };
 type ClaimRow = { id: number; code: string; reward: number; created_at: string; user_id: string; display_name: string };
 
@@ -41,6 +41,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const supabase = getSupabaseBrowserClient();
   const isAdmin = user?.app_metadata?.role === "admin";
   const [leaders, setLeaders] = useState<LeaderRow[]>([]);
+  const [selectedPlayer, setSelectedPlayer] = useState<(LeaderRow & { coins?: number; machineLevel?: number }) | null>(null);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [redeemCodes, setRedeemCodes] = useState<RedeemCodeRow[]>([]);
   const [claims, setClaims] = useState<ClaimRow[]>([]);
@@ -205,7 +206,20 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   }
 
   return <section className="platform-page">
-    {page === "leaderboard" && <><div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div><div className="platform-panel">{loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={i}><b className="leader-rank">{String(i + 1).padStart(2,"0")}</b><span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span><span className="leader-name">{row.display_name}<small>{row.cores} active cores</small></span><strong>{Number(row.total_earned).toLocaleString()} <small>credits</small></strong></div>) : <p className="panel-empty">No ranked operators yet. Start building to appear here.</p>}</div></>}
+    {page === "leaderboard" && <><div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div><div className="platform-panel">{loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id || row.display_name + i}><b className="leader-rank">{String(i + 1).padStart(2,"0")}</b><span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span><span className="leader-name">{row.display_name}<small>{row.cores} active cores</small></span><strong>{Number(row.total_earned).toLocaleString()} <small>credits</small></strong><button type="button" className="leader-profile-trigger" aria-label={"View " + row.display_name + " details"} onClick={async () => { if (!row.user_id || !supabase) { setSelectedPlayer(row); return; } const { data } = await supabase.from("game_saves").select("coins,cores,clock,cooling,power,updated_at").eq("user_id", row.user_id).maybeSingle(); setSelectedPlayer({ ...row, coins: Number(data?.coins ?? 0), machineLevel: Math.max(1, Number(data?.cores ?? row.cores) + Number(data?.cooling ?? 0) + Number(data?.power ?? 0) + Math.floor(Number(data?.clock ?? 0)) - 13), updated_at: data?.updated_at || row.updated_at }); }}><NavIcon name="admin"/></button></div>) : <p className="panel-empty">No ranked operators yet. Start building to appear here.</p>}</div>
+      {selectedPlayer && <div className="leader-profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedPlayer(null); }}>
+        <section className="leader-profile-modal" role="dialog" aria-modal="true" aria-labelledby="leader-profile-title">
+          <header className="leader-profile-head"><div className="leader-profile-avatar">{selectedPlayer.display_name.slice(0,1).toUpperCase()}</div><div><span className="panel-kicker">OPERATOR PROFILE</span><h3 id="leader-profile-title">{selectedPlayer.display_name}</h3><span className="leader-online-status offline">PLAYER DETAILS</span></div><button type="button" className="leader-profile-close" onClick={() => setSelectedPlayer(null)} aria-label="Close profile">×</button></header>
+          <div className="leader-profile-stats">
+            <div><span>MACHINE LEVEL</span><b>{selectedPlayer.machineLevel ?? "—"}</b></div>
+            <div><span>AVAILABLE CREDITS</span><b>{selectedPlayer.coins === undefined ? "—" : Math.floor(selectedPlayer.coins).toLocaleString()}</b></div>
+            <div><span>TOTAL EARNED</span><b>{Number(selectedPlayer.total_earned).toLocaleString()}</b></div>
+            <div><span>ACTIVE CPU CORES</span><b>{selectedPlayer.cores}</b></div>
+          </div>
+          <div className="leader-profile-lastseen"><span>LAST ACTIVITY (CLOUD SAVE)</span><b>{selectedPlayer.updated_at ? new Date(selectedPlayer.updated_at).toLocaleString() : "No activity recorded"}</b><small>Based on the latest saved game update, not a live online status.</small></div>
+        </section>
+      </div>}
+    </>}
     {page === "redeem" && <><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></>}
     {page === "settings" && <div className="settings-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -293,7 +307,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
               <div className="admin-code-reward"><b>+{Number(row.reward).toLocaleString()}</b><small>credits</small></div>
               <div className="admin-code-usage"><b>{row.uses} / {row.max_uses}</b><small>redeemed</small></div>
               <span className={row.active ? "admin-code-status active" : "admin-code-status inactive"}>{row.active ? "ACTIVE" : "INACTIVE"}</span>
-              <button type="button" className="admin-code-toggle" disabled={codeBusy === row.code} onClick={() => toggleCode(row)}>{codeBusy === row.code ? "…" : row.active ? "Disable" : "Enable"}</button>
+              <div className="admin-code-actions"><button type="button" className="admin-code-toggle" disabled={codeBusy === row.code} onClick={() => toggleCode(row)}>{codeBusy === row.code ? "…" : row.active ? "Disable" : "Enable"}</button><button type="button" className="admin-code-delete" disabled={codeBusy === row.code} onClick={async () => { if (!supabase || !window.confirm("Delete unused code " + row.code + "?")) return; if (row.uses > 0) { onToast("This code has redemption history. Disable it to preserve the audit trail."); return; } setCodeBusy(row.code); const { error } = await supabase.from("redeem_codes").delete().eq("code", row.code).eq("uses", 0); setCodeBusy(""); if (error) return onToast(error.message); setRedeemCodes(items => items.filter(item => item.code !== row.code)); onToast("Unused code deleted."); }}>{codeBusy === row.code ? "…" : "Delete"}</button></div>
             </article>) : <p className="panel-empty">No redeem codes yet. Create one above.</p>}
           </div> : <div className="admin-claims-list">
             {loading ? <p className="panel-empty">Loading redemption history…</p> : claims.length ? claims.map(claim => <article className="admin-claim-row" key={claim.id}>
