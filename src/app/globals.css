@@ -63,3 +63,47 @@
 .withdraw-record small{font-size:8px;color:#74847b}
 @media(max-width:760px){.withdraw-nav-button{flex:1;justify-content:center;padding:9px 6px;font-size:10px}.withdraw-modal{padding:18px}.withdraw-method-grid{gap:5px}.withdraw-method{min-height:72px}}
 @media(max-width:430px){.withdraw-overlay{padding:10px}.withdraw-modal{padding:15px}.withdraw-modal-head h2{font-size:15px}.withdraw-method b{font-size:8px}.withdraw-logo{height:25px;min-width:25px}}
+
+
+/* Refined wallet center */
+.withdraw-overlay{background:rgba(3,7,9,.84);backdrop-filter:blur(14px);padding:20px}
+.withdraw-modal{width:min(100%,510px);max-height:min(88vh,780px);padding:0;overflow:auto;border:1px solid rgba(133,170,154,.2);border-radius:16px;background:linear-gradient(155deg,#151e20 0%,#0e1518 55%,#0b1114 100%);box-shadow:0 35px 110px rgba(0,0,0,.72),0 0 55px rgba(45,180,124,.055)}
+.withdraw-modal:before,.withdraw-modal:after{display:none}
+.withdraw-modal-head{padding:25px 26px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:linear-gradient(110deg,rgba(66,230,163,.055),transparent 70%)}
+.withdraw-kicker{font-size:8px;letter-spacing:1.8px;color:#70d9aa}
+.withdraw-kicker i{font-style:normal;color:#53665c;padding:0 4px}
+.withdraw-modal-head h2{font-size:21px;letter-spacing:-.7px;margin:8px 0 4px;color:#f0f5f1}
+.withdraw-subtitle{font-size:10px;color:#82918a;margin:0}
+.withdraw-head-actions{gap:8px}
+.withdraw-icon-button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);color:#c1cec7;font-size:19px;transition:background .2s,border .2s}
+.withdraw-icon-button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.withdraw-balance{margin:20px 24px 18px;padding:16px 17px;border-radius:11px;border:1px solid rgba(66,230,163,.15);background:linear-gradient(110deg,rgba(66,230,163,.09),rgba(66,230,163,.025));}
+.withdraw-balance span{font-size:8px;letter-spacing:1.2px;color:#8da49a}
+.withdraw-balance b{font-size:18px;letter-spacing:-.4px}
+.withdraw-method-grid{padding:0 24px;gap:9px;margin:0 0 21px}
+.withdraw-method{min-height:91px;border-radius:11px;border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.025);gap:9px;padding:12px 5px;transition:transform .18s,border-color .18s,background .18s}
+.withdraw-method:hover{transform:translateY(-2px);border-color:rgba(66,230,163,.32);background:rgba(255,255,255,.045)}
+.withdraw-method.selected{border-color:rgba(66,230,163,.7);background:linear-gradient(145deg,rgba(66,230,163,.12),rgba(66,230,163,.035));box-shadow:inset 0 0 0 1px rgba(66,230,163,.08),0 8px 22px rgba(0,0,0,.14)}
+.withdraw-logo{height:34px;min-width:34px;border-radius:9px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.withdraw-logo.maribank{font-size:10px}
+.withdraw-method>b{font-size:9px;letter-spacing:.1px}
+.withdraw-radio{right:8px;top:7px;font-size:9px}
+.withdraw-field-label{margin:16px 24px 7px;font-size:8px;letter-spacing:1.15px;color:#94a69d}
+.withdraw-input{display:block;width:calc(100% - 48px);margin:0 24px;height:44px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(3,8,9,.42);padding:0 13px;font-size:11px}
+.withdraw-input:focus{border-color:rgba(66,230,163,.55);box-shadow:0 0 0 3px rgba(66,230,163,.065)}
+.withdraw-range{margin:7px 24px 0;font-size:7px;color:#71847a}
+.withdraw-conversion,.withdraw-cooldown{margin:12px 24px 0;padding:13px 14px;border-radius:9px;background:rgba(255,255,255,.027);border:1px solid rgba(255,255,255,.065)}
+.withdraw-conversion>span,.withdraw-cooldown>span{font-size:8px;letter-spacing:.8px}
+.withdraw-conversion b{font-size:17px}
+.withdraw-cooldown b{font-size:9px}
+.withdraw-message{margin:12px 24px 0;border-radius:8px}
+.withdraw-submit{width:calc(100% - 48px);margin:17px 24px 0;height:46px;border-radius:9px;padding:0 16px;background:linear-gradient(100deg,#45d99c,#9af0c8);font-size:9px;letter-spacing:1px;box-shadow:0 8px 24px rgba(43,190,127,.13);transition:filter .2s,transform .2s}
+.withdraw-submit:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.withdraw-footnote{margin:13px 24px 21px;display:flex;justify-content:center;align-items:flex-start;gap:7px;font-size:8px;line-height:1.6;color:#82928a}
+.withdraw-footnote span{color:#82cbaa;font-size:11px}
+.withdraw-history{padding:19px 24px 24px}
+.withdraw-empty{border:1px dashed rgba(255,255,255,.12);border-radius:10px;padding:38px 12px}
+.withdraw-record{border-radius:10px;padding:14px 15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.075)}
+.withdraw-record-value{padding:3px 0}
+@media(max-width:760px){.withdraw-overlay{padding:12px;align-items:center}.withdraw-modal{width:min(100%,490px);max-height:90vh}.withdraw-modal-head{padding:21px 19px 17px}.withdraw-balance{margin:16px 18px}.withdraw-method-grid{padding:0 18px;gap:6px}.withdraw-field-label{margin-left:18px;margin-right:18px}.withdraw-input{width:calc(100% - 36px);margin-left:18px;margin-right:18px}.withdraw-range{margin-left:18px;margin-right:18px}.withdraw-conversion,.withdraw-cooldown{margin-left:18px;margin-right:18px}.withdraw-submit{width:calc(100% - 36px);margin-left:18px;margin-right:18px}.withdraw-message{margin-left:18px;margin-right:18px}.withdraw-footnote{margin-left:18px;margin-right:18px}.withdraw-history{padding:16px 18px 20px}}
+@media(max-width:390px){.withdraw-method-grid{gap:5px}.withdraw-method{min-height:82px}.withdraw-method>b{font-size:8px}.withdraw-modal-head h2{font-size:19px}}
