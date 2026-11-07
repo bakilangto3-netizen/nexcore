@@ -53,6 +53,8 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
   const resetSeenRef = useRef<string | null>(null);
+  const saveRef = useRef<GameSave>(save);
+  saveRef.current = save;
 
   const income = useMemo(() => incomePerSecond(save), [save]);
   const heat = Math.min(98, Math.round(29 + save.cores * 1.9 + save.clock * 4.2 - save.cooling * 3.1));
@@ -132,7 +134,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         return;
       }
 
-      const snapshot = save;
+      const snapshot = saveRef.current;
       const { error } = await supabase.from("game_saves").upsert({
         user_id: user.id, coins: snapshot.coins, cores: snapshot.cores, clock: snapshot.clock,
         cooling: snapshot.cooling, power: snapshot.power, total_earned: snapshot.totalEarned,
@@ -142,7 +144,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
       setSyncLabel(error ? "LOCAL SAVE · SQL SETUP NEEDED" : "CLOUD SAVE ACTIVE");
     }, 10000);
     return () => window.clearInterval(timer);
-  }, [ready, user, save]);
+  }, [ready, user]);
 
   useEffect(() => {
     if (!ready || !user) return;
