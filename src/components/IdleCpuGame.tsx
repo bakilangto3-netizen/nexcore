@@ -338,7 +338,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
         <a className="brand" href="#top" onClick={event => { event.preventDefault(); setTab("home"); document.getElementById("top")?.scrollIntoView({ behavior: "smooth" }); }}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
         <div className="game-header-actions">
           <button type="button" className="back-to-games" onClick={onExitToHub}><span>⌂</span> ALL GAMES</button>
-          <WithdrawalCenter balance={save.coins}/>
+          <WithdrawalCenter balance={save.coins} user={user}/>
           <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
         </div>
       </header>
