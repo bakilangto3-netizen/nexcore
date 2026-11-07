@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import WithdrawalCenter from "@/components/WithdrawalCenter";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "profile" | "admin";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
@@ -18,9 +19,9 @@ export const platformPages: { id: PageKey; label: string; icon: string }[] = [
   { id: "profile", label: "Profile", icon: "◉" },
 ];
 
-export function PlatformNav({ page, setPage, isAdmin }: { page: PageKey; setPage: (page: PageKey) => void; isAdmin: boolean }) {
+export function PlatformNav({ page, setPage, isAdmin, balance }: { page: PageKey; setPage: (page: PageKey) => void; isAdmin: boolean; balance: number }) {
   const items = isAdmin ? [...platformPages, { id: "admin" as PageKey, label: "Admin", icon: "⚙" }] : platformPages;
-  return <nav className="glass-nav" aria-label="Main navigation">{items.map(item => <button key={item.id} className={page === item.id ? "nav-active" : ""} onClick={() => { setPage(item.id); if (["home","cpu","lab","stats"].includes(item.id)) document.getElementById(item.id === "home" ? "top" : item.id === "lab" ? "upgrades" : item.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="nav-icon">{item.icon}</span><span>{item.label}</span></button>)}</nav>;
+  return <nav className="glass-nav" aria-label="Main navigation">{items.map(item => <button key={item.id} className={page === item.id ? "nav-active" : ""} onClick={() => { setPage(item.id); if (["home","cpu","lab","stats"].includes(item.id)) document.getElementById(item.id === "home" ? "top" : item.id === "lab" ? "upgrades" : item.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="nav-icon">{item.icon}</span><span>{item.label}</span></button>)}<WithdrawalCenter balance={balance} /></nav>;
 }
 
 export default function PlatformPanels({ page, user, balance, onRedeem, onToast }: {
