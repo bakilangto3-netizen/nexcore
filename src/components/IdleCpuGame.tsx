@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WithdrawalCenter from "@/components/WithdrawalCenter";
 import PlatformPanels, { PlatformNav, type PageKey } from "@/components/PlatformPanels";
+import UiFeedback from "@/components/UiFeedback";
 
 type GameSave = {
   coins: number;
@@ -51,6 +52,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
+  const resetSeenRef = useRef<string | null>(null);
 
   const income = useMemo(() => incomePerSecond(save), [save]);
   const heat = Math.min(98, Math.round(29 + save.cores * 1.9 + save.clock * 4.2 - save.cooling * 3.1));
@@ -62,6 +64,8 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
       if (user) {
         const supabase = getSupabaseBrowserClient();
         if (supabase) {
+          const { data: profileState } = await supabase.from("profiles").select("progress_reset_at").eq("user_id", user.id).maybeSingle();
+          resetSeenRef.current = profileState?.progress_reset_at ?? null;
           const { data, error } = await supabase.from("game_saves").select("coins, cores, clock, cooling, power, total_earned, total_clicks, updated_at").eq("user_id", user.id).maybeSingle();
           if (!error && data) {
             loaded = {
@@ -115,6 +119,19 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
     const timer = window.setInterval(async () => {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
+
+      const { data: profileState, error: profileError } = await supabase
+        .from("profiles").select("progress_reset_at").eq("user_id", user.id).maybeSingle();
+      const currentResetAt = profileState?.progress_reset_at ?? null;
+      if (!profileError && currentResetAt && currentResetAt !== resetSeenRef.current) {
+        resetSeenRef.current = currentResetAt;
+        const resetSave = { ...DEFAULT_SAVE, lastSaved: Date.now() };
+        setSave(resetSave);
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(resetSave));
+        setSyncLabel("RESET BY ADMIN");
+        return;
+      }
+
       const snapshot = save;
       const { error } = await supabase.from("game_saves").upsert({
         user_id: user.id, coins: snapshot.coins, cores: snapshot.cores, clock: snapshot.clock,
@@ -175,11 +192,15 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
 
   return (
     <main className="game-shell">
+      <UiFeedback theme="home"/>
       <header className="game-header">
         <a className="brand" href="#top" onClick={() => setTab("home")}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
-        <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} balance={save.coins} />
-        <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
+        <div className="game-header-actions">
+          <WithdrawalCenter balance={save.coins}/>
+          <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
+        </div>
       </header>
+      <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"}/>
 
       <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
         <section className="welcome-row home-hero">
@@ -235,7 +256,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
           <div className="section-heading"><div><span className="panel-kicker">YOUR PROGRESS</span><h2>System statistics</h2></div><span className="section-caption">SESSION OVERVIEW</span></div>
           <div className="stats-grid"><div className="stat-box"><small>TOTAL CREDITS GENERATED</small><strong>{money(save.totalEarned)}</strong><span>↗ Lifetime production</span></div><div className="stat-box"><small>MANUAL PROCESS CLICKS</small><strong>{save.totalClicks.toLocaleString()}</strong><span>▦ CPU interactions</span></div><div className="stat-box"><small>HARDWARE LEVEL</small><strong>{save.cores + save.cooling + save.power}</strong><span>Combined upgrade levels</span></div><div className="stat-box"><small>SAVE STATUS</small><strong className="save-status">{syncLabel}</strong><span>{user ? "Account linked" : "This device only"}</span></div></div>
         </section>
-        <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>KEEP BUILDING. KEEP PROCESSING.</span></footer>
+        <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>POWERED BY NEXCORE</span></footer>
       </div>
       <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
