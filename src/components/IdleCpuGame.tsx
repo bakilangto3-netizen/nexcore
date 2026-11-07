@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import WithdrawalCenter from "@/components/WithdrawalCenter";
 
 type GameSave = {
   coins: number;
@@ -175,6 +176,7 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
           <button className={tab === "cpu" ? "nav-active" : ""} onClick={() => jumpTo("cpu", "cpu")}>▦ <span>CPU</span></button>
           <button className={tab === "upgrades" ? "nav-active" : ""} onClick={() => jumpTo("upgrades", "upgrades")}>↗ <span>Lab</span></button>
           <button className={tab === "stats" ? "nav-active" : ""} onClick={() => jumpTo("stats", "stats")}>▤ <span>Stats</span></button>
+          <WithdrawalCenter balance={save.coins} />
         </nav>
         <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span><button onClick={onSignOut} title="Sign out" aria-label="Sign out">↪</button></div>
       </header>
