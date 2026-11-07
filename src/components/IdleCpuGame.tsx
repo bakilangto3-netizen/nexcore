@@ -53,8 +53,8 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
   const [selectedGame, setSelectedGame] = useState<"machine" | null>(null);
-  const holdDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const holdRepeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const holdDelayRef = useRef<number | null>(null);
+  const holdRepeatRef = useRef<number | null>(null);
   const resetSeenRef = useRef<string | null>(null);
   const saveRef = useRef<GameSave>(save);
   saveRef.current = save;
