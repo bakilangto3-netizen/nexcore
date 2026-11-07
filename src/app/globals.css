@@ -11,3 +11,55 @@
 @media(max-width:760px){.auth-layout{grid-template-columns:1fr;gap:25px;max-width:430px;padding:34px 0}.auth-intro{text-align:center;padding:5px 0 0}.auth-intro h1{font-size:45px;letter-spacing:-2.5px;margin:14px 0 10px}.auth-intro>p{font-size:11px;margin:0 auto;max-width:330px}.auth-intro .eyebrow{justify-content:center}.intro-specs{justify-content:center;margin-top:22px}.auth-card{padding:28px 23px 22px}.auth-footer{font-size:7px}.game-header{height:auto;min-height:76px;flex-wrap:wrap;padding:12px 16px;gap:10px}.brand{min-width:0;flex:1}.profile-chip{min-width:0}.profile-name{max-width:80px}.glass-nav{order:3;width:100%;justify-content:space-around;padding:4px}.glass-nav button{flex:1;justify-content:center;padding:9px 7px}.glass-nav button span{font-size:9px}.game-content{padding:28px 14px 20px}.welcome-row{align-items:flex-start;flex-direction:column;gap:16px}.welcome-row h1{font-size:29px}.wallet-card{width:100%;text-align:left;min-width:0}.metric-strip{grid-template-columns:repeat(2,1fr);gap:8px}.metric-card{min-height:70px}.machine-layout{grid-template-columns:1fr}.board-scene{height:340px}.telemetry-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:13px}.side-panel-title{grid-column:1/-1;margin:0;padding-bottom:9px}.telemetry-card{margin:0;padding:11px 9px}.quick-note{grid-column:1/-1;margin:2px 0 0}.stats-grid{grid-template-columns:repeat(2,1fr)}.section-heading h2{font-size:17px}.section-caption{font-size:7px}.game-footer{font-size:7px;gap:10px}.game-footer span:last-child{text-align:right}}
 @media(max-width:430px){.auth-page{padding:18px 17px}.auth-topline-right{font-size:8px}.auth-intro h1{font-size:40px}.auth-card{padding:24px 19px}.auth-card h2{font-size:20px}.metric-card{padding:10px 8px}.metric-icon{width:30px;height:30px;font-size:15px}.metric-card strong{font-size:15px}.metric-card small{letter-spacing:0}.board-scene{height:310px}.cpu-stage{transform:translate(-50%,-42%) scale(.88)}.side-left{left:8px}.side-right{right:8px}.sensor-box{width:68px;padding:7px}.sensor-box b{font-size:14px}.fan{width:31px;height:31px;font-size:19px}.board-label{font-size:6px}.label-left{left:23%;top:15%}.label-right{right:19%;bottom:15%}.machine-footer{gap:7px;padding:0 10px;font-size:7px}.activity-meter{gap:2px}.activity-meter i{width:3px}.upgrade-grid{grid-template-columns:1fr}.upgrade-card{padding:13px}.upgrade-copy p{min-height:0;margin-bottom:8px}.stats-grid{gap:8px}.stat-box{padding:12px}.stat-box strong{font-size:17px}.game-footer{letter-spacing:.4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Withdrawal demo modal */
+.withdraw-nav-button{border:0;border-radius:30px;color:#8a9694;background:transparent;padding:10px 14px;font-size:11px;display:flex;align-items:center;gap:7px;white-space:nowrap;transition:all .2s}
+.withdraw-nav-button:hover{color:#dce8e3;background:rgba(255,255,255,.07)}
+.withdraw-overlay{position:fixed;inset:0;z-index:80;background:rgba(2,5,6,.78);backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.withdraw-modal{width:min(100%,480px);max-height:min(90vh,820px);overflow-y:auto;background:linear-gradient(145deg,#151d20,#0b1114);border:1px solid rgba(66,230,163,.24);box-shadow:0 28px 100px rgba(0,0,0,.65);padding:22px;position:relative}
+.withdraw-modal:before,.withdraw-modal:after{content:"";position:absolute;width:12px;height:12px;border-color:var(--green);opacity:.7;pointer-events:none}
+.withdraw-modal:before{left:-1px;top:-1px;border-left:1px solid;border-top:1px solid}
+.withdraw-modal:after{right:-1px;bottom:-1px;border-right:1px solid;border-bottom:1px solid}
+.withdraw-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.withdraw-kicker{font:8px var(--mono);letter-spacing:1.4px;color:var(--green)}
+.withdraw-modal-head h2{font:600 17px var(--sans);letter-spacing:.2px;margin:6px 0 0;color:#e7f0eb}
+.withdraw-head-actions{display:flex;gap:7px}
+.withdraw-icon-button{width:31px;height:31px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c3d0c9;font-size:18px}
+.withdraw-demo-note{display:flex;flex-direction:column;gap:5px;padding:11px 12px;margin:15px 0;background:rgba(233,189,85,.06);border:1px solid rgba(233,189,85,.18)}
+.withdraw-demo-note b{font:8px var(--mono);letter-spacing:1px;color:var(--gold)}
+.withdraw-demo-note span{font-size:10px;line-height:1.5;color:#a7aaa0}
+.withdraw-balance{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;margin-bottom:14px;background:rgba(66,230,163,.055);border:1px solid rgba(66,230,163,.16)}
+.withdraw-balance span,.withdraw-field-label,.withdraw-range,.withdraw-conversion>span,.withdraw-cooldown>span{font:8px var(--mono);letter-spacing:.8px;color:#81938a}
+.withdraw-balance b{font:16px var(--mono);color:var(--green)}
+.withdraw-method-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:17px}
+.withdraw-method{position:relative;min-width:0;min-height:78px;padding:9px 5px 8px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:#aab8b0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.withdraw-method.selected{border-color:rgba(66,230,163,.65);background:rgba(66,230,163,.08);color:#e5f8ee;box-shadow:inset 0 0 0 1px rgba(66,230,163,.08)}
+.withdraw-logo{height:27px;min-width:27px;padding:0 5px;display:grid;place-items:center;border-radius:7px;font:700 12px var(--sans);color:white}
+.withdraw-logo.gcash{background:#0875d1}.withdraw-logo.maya{background:#18a96b}.withdraw-logo.maribank{background:#0b8e78;font-size:9px}.withdraw-logo.paypal{background:#164b91}
+.withdraw-method>b{font-size:9px;white-space:nowrap}
+.withdraw-radio{position:absolute;right:5px;top:4px;font-size:8px;color:var(--green)}
+.withdraw-field-label{display:block;margin:13px 0 7px}
+.withdraw-input{width:100%;height:40px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);color:#e5eee8;padding:0 11px;outline:none;font-size:11px;border-radius:2px}
+.withdraw-input:focus{border-color:rgba(66,230,163,.6);box-shadow:0 0 0 3px rgba(66,230,163,.07)}
+.withdraw-range{display:flex;justify-content:space-between;margin-top:6px;font-size:7px}
+.withdraw-conversion,.withdraw-cooldown{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;margin-top:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.withdraw-conversion b{font:16px var(--mono);color:var(--green)}
+.withdraw-cooldown b{font:9px var(--mono);color:var(--gold)}
+.withdraw-message{font-size:10px;line-height:1.5;color:#e9c97f;padding:9px 10px;background:rgba(233,189,85,.07);border:1px solid rgba(233,189,85,.17)}
+.withdraw-submit{height:43px;width:100%;margin-top:13px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border:0;background:linear-gradient(100deg,#42e6a3,#9af3ce);color:#07150f;font:700 9px var(--mono);letter-spacing:.7px}
+.withdraw-submit:disabled{filter:grayscale(.5);opacity:.4}
+.withdraw-submit span{font-size:16px}
+.withdraw-footnote{font-size:9px;line-height:1.6;color:#7f8d85;text-align:center;margin:12px 4px 0}
+.withdraw-history{display:flex;flex-direction:column;gap:9px}
+.withdraw-empty{padding:35px 12px;text-align:center;color:#829087;font-size:11px}
+.withdraw-record{padding:13px;border:1px solid var(--line);background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:7px}
+.withdraw-record-top{display:flex;align-items:center;justify-content:space-between;color:#dce9e1;font-size:11px}
+.withdraw-status{font:8px var(--mono);padding:4px 6px;border:1px solid var(--line)}
+.withdraw-status.pending{color:var(--gold);border-color:rgba(233,189,85,.25)}
+.withdraw-status.declined{color:#ff9b9b}.withdraw-status.complete{color:var(--green)}
+.withdraw-record-value{font:10px var(--mono);color:#9baaa1}
+.withdraw-record-value b{float:right;color:var(--green)}
+.withdraw-record small{font-size:8px;color:#74847b}
+@media(max-width:760px){.withdraw-nav-button{flex:1;justify-content:center;padding:9px 6px;font-size:10px}.withdraw-modal{padding:18px}.withdraw-method-grid{gap:5px}.withdraw-method{min-height:72px}}
+@media(max-width:430px){.withdraw-overlay{padding:10px}.withdraw-modal{padding:15px}.withdraw-modal-head h2{font-size:15px}.withdraw-method b{font-size:8px}.withdraw-logo{height:25px;min-width:25px}}
