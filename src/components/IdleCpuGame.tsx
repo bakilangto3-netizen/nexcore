@@ -43,15 +43,14 @@ const upgradeCost = (key: UpgradeKey, s: GameSave) => {
 interface IdleCpuGameProps {
   user: User | null;
   onSignOut: () => void;
-  isGuest: boolean;
 }
 
-export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGameProps) {
+export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   const [save, setSave] = useState<GameSave>(DEFAULT_SAVE);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
-  const [syncLabel, setSyncLabel] = useState(isGuest ? "LOCAL SAVE" : "SYNCING");
+  const [syncLabel, setSyncLabel] = useState("SYNCING");
 
   const income = useMemo(() => incomePerSecond(save), [save]);
   const heat = Math.min(98, Math.round(29 + save.cores * 1.9 + save.clock * 4.2 - save.cooling * 3.1));
@@ -165,7 +164,8 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
     setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, totalClicks: previous.totalClicks + 1, lastSaved: Date.now() }));
   }, [save.cores]);
 
-  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Guest Operator";
+  const displayName = String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Operator");
+  const machineLevel = Math.max(1, save.cores + save.cooling + save.power + Math.floor(save.clock));
   const upgrades: { key: UpgradeKey; title: string; detail: string; level: number; cost: number; icon: string; stat: string }[] = [
     { key: "cores", title: "Extra cores", detail: "More workers for your processor", level: save.cores, cost: upgradeCost("cores", save), icon: "▦", stat: "+1 CORE" },
     { key: "clock", title: "Clock speed", detail: "Increase processing frequency", level: save.clock, cost: upgradeCost("clock", save), icon: "◷", stat: "+0.15 GHZ" },
@@ -178,13 +178,13 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
       <header className="game-header">
         <a className="brand" href="#top" onClick={() => setTab("home")}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
         <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} balance={save.coins} />
-        <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span><button onClick={onSignOut} title="Sign out" aria-label="Sign out">↪</button></div>
+        <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
       </header>
 
-      <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "profile", "admin"].includes(tab) ? "none" : "block" }}>
-        <section className="welcome-row">
-          <div><div className="eyebrow"><span className="pulse-dot"/> SYSTEM RUNNING <span className="eyebrow-muted">/ NEXCORE / BUILD 01.0</span></div><h1>Your machine, <span>your empire.</span></h1><p>Every core counts. Keep upgrading and let the credits roll in.</p></div>
-          <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small>↗ <b>{money(income)}/sec</b> automatic income</small></div>
+      <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
+        <section className="welcome-row home-hero">
+          <div className="home-hero-copy"><div className="eyebrow"><span className="pulse-dot"/> COMMAND CENTER <span className="eyebrow-muted">/ SYSTEM ONLINE</span></div><h1>Welcome back, <span>{displayName}.</span></h1><p>Your machine is running. Keep upgrading, build your processing power, and climb the rankings.</p><div className="home-hero-tags"><span>◈ MACHINE LVL {machineLevel}</span><span>● CLOUD SYNC ACTIVE</span></div></div>
+          <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small><b>{money(income)}/sec</b> processing income</small><span className="wallet-progress-label">OPERATOR WALLET</span></div>
         </section>
 
         <section className="metric-strip" aria-label="System overview">
@@ -237,7 +237,7 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
         </section>
         <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>KEEP BUILDING. KEEP PROCESSING.</span></footer>
       </div>
-      <PlatformPanels page={tab} user={user} balance={save.coins} onRedeem={addRedeemReward} onToast={notify} />
+      <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
       {!ready && <div className="loading-cover"><div className="boot-mark">▦</div><span>LOADING YOUR MACHINE</span></div>}
     </main>
