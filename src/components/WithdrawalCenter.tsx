@@ -77,7 +77,7 @@ export default function WithdrawalCenter({ balance }: { balance: number }) {
     const now = Date.now();
     setLastRequest(now);
     localStorage.setItem(COOLDOWN_KEY, String(now));
-    setMessage("Request saved. No payment was processed.");
+    setMessage("Your request has been recorded.");
     setHistoryOpen(true);
   }
 
@@ -117,7 +117,7 @@ export default function WithdrawalCenter({ balance }: { balance: number }) {
             <div className="withdraw-cooldown"><span>24-HOUR COOLDOWN</span><b>{cooldownText}</b></div>
             {message && <p className="withdraw-message" role="status">{message}</p>}
             <button className="withdraw-submit" onClick={submitRequest} disabled={cooldown || !validAmount || balance < credits}>CREATE REQUEST <span>→</span></button>
-            <p className="withdraw-footnote"><span>ⓘ</span> Simulated request only. No payment is processed or sent to any provider.</p>
+            <p className="withdraw-footnote"><span>ⓘ</span> Requests are recorded here; no funds are transferred.</p>
           </>}
         </section>
       </div>}
