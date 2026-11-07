@@ -52,6 +52,9 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
+  const [selectedGame, setSelectedGame] = useState<"machine" | null>(null);
+  const holdDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdRepeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const resetSeenRef = useRef<string | null>(null);
   const saveRef = useRef<GameSave>(save);
   saveRef.current = save;
@@ -207,6 +210,23 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
     });
   }, []);
 
+  const stopUpgradeHold = useCallback(() => {
+    if (holdDelayRef.current) window.clearTimeout(holdDelayRef.current);
+    if (holdRepeatRef.current) window.clearInterval(holdRepeatRef.current);
+    holdDelayRef.current = null;
+    holdRepeatRef.current = null;
+  }, []);
+
+  const startUpgradeHold = useCallback((key: UpgradeKey) => {
+    stopUpgradeHold();
+    buyUpgrade(key);
+    holdDelayRef.current = window.setTimeout(() => {
+      holdRepeatRef.current = window.setInterval(() => buyUpgrade(key), 260);
+    }, 420);
+  }, [buyUpgrade, stopUpgradeHold]);
+
+  useEffect(() => () => stopUpgradeHold(), [stopUpgradeHold]);
+
   const clickCpu = useCallback(() => {
     const reward = 1 + save.cores * 0.06;
     setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, totalClicks: previous.totalClicks + 1, lastSaved: Date.now() }));
@@ -224,16 +244,25 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   return (
     <main className="game-shell">
       <UiFeedback theme="home"/>
-      <header className="game-header">
+      {selectedGame && <header className="game-header">
         <a className="brand" href="#top" onClick={() => setTab("home")}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
         <div className="game-header-actions">
           <WithdrawalCenter balance={save.coins}/>
           <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
         </div>
-      </header>
-      <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"}/>
+      </header>}
+      {selectedGame && <PlatformNav page={tab} setPage={(page) => { setTab(page); if (page === "home") setSelectedGame(null); }} isAdmin={user?.app_metadata?.role === "admin"}/>}
 
-      <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
+      {!selectedGame && <section className="game-select-home" id="top">
+        <header className="select-home-header"><a className="brand" href="#top"><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a><div className="select-home-user"><span className="online-indicator"/>{displayName}</div></header>
+        <div className="select-home-intro"><span className="panel-kicker">NEXCORE GAME HUB</span><h1>Choose your <span>experience.</span></h1><p>One platform. Different worlds. Pick a game to access its own progress, tools, and resources.</p></div>
+        <div className="game-choice-grid">
+          <article className="game-choice-card machine-choice"><div className="choice-art"><div className="choice-orbit"/><div className="choice-chip">N</div><span className="choice-spark spark-a"/><span className="choice-spark spark-b"/></div><div className="choice-copy"><span className="choice-kicker">GAME 01 · AVAILABLE NOW</span><h2>Machine Idle</h2><p>Build your processor, expand your hardware, and grow your machine over time.</p><div className="choice-tags"><span>IDLE SIMULATION</span><span>UPGRADES</span><span>LEADERBOARD</span></div><button type="button" className="choice-play-button" onClick={() => { setSelectedGame("machine"); setTab("cpu"); }}>PLAY MACHINE IDLE <b>→</b></button></div></article>
+          <article className="game-choice-card coming-choice" aria-label="Dead End Job coming soon"><div className="coming-rgb-glow"/><div className="coming-content"><span className="choice-kicker">GAME 02 · IN DEVELOPMENT</span><h2>DEAD END JOB</h2><p>A new world is being prepared. More details coming soon.</p><span className="coming-soon-label">COMING SOON</span></div></article>
+        </div>
+        <footer className="select-home-footer"><span>© 2026 NEXCORE</span><span>POWERED BY NEXCORE</span></footer>
+      </section>}
+      <div className="game-content" id="top" style={{ display: !selectedGame || ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
         <section className="welcome-row home-hero">
           <div className="home-hero-copy"><div className="eyebrow"><span className="pulse-dot"/> COMMAND CENTER <span className="eyebrow-muted">/ SYSTEM ONLINE</span></div><h1>Welcome back, <span>{displayName}.</span></h1><p>Your machine is running. Keep upgrading, build your processing power, and climb the rankings.</p><div className="home-hero-tags"><span>◈ MACHINE LVL {machineLevel}</span><span>● CLOUD SYNC ACTIVE</span></div></div>
           <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small><b>{money(income)}/sec</b> processing income</small><span className="wallet-progress-label">OPERATOR WALLET</span></div>
@@ -279,17 +308,17 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         <section className="upgrades-section" id="upgrades">
           <div className="section-heading"><div><span className="panel-kicker">RESEARCH & DEVELOPMENT</span><h2>Upgrade your hardware</h2></div><span className="section-caption">INVEST CREDITS · BOOST OUTPUT</span></div>
           <div className="upgrade-grid">
-            {upgrades.map(item => <article className="upgrade-card" key={item.key}><div className={`upgrade-icon ${item.key}`}>{item.icon}</div><div className="upgrade-copy"><div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div><p>{item.detail}</p><div className="upgrade-bottom"><small>{item.stat}</small><button onClick={() => buyUpgrade(item.key)} disabled={save.coins < item.cost}><span>{money(item.cost)}</span><b>＋</b></button></div></div></article>)}
+            {upgrades.map(item => <article className="upgrade-card" key={item.key}><div className={`upgrade-icon ${item.key}`}>{item.icon}</div><div className="upgrade-copy"><div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div><p>{item.detail}</p><div className="upgrade-bottom"><small>{item.stat}</small><button type="button" className="upgrade-buy-button" disabled={save.coins < item.cost} onPointerDown={event => { if (event.button !== 0) return; event.preventDefault(); startUpgradeHold(item.key); }} onPointerUp={stopUpgradeHold} onPointerCancel={stopUpgradeHold} onPointerLeave={stopUpgradeHold} onContextMenu={event => event.preventDefault()} onClick={event => { if (event.detail === 0) buyUpgrade(item.key); }} aria-label="Buy upgrade; hold to purchase repeatedly"><span>{money(item.cost)}</span><b>＋</b></button></div></div></article>)}
           </div>
         </section>
 
         <section className="stats-section" id="stats">
           <div className="section-heading"><div><span className="panel-kicker">YOUR PROGRESS</span><h2>System statistics</h2></div><span className="section-caption">SESSION OVERVIEW</span></div>
-          <div className="stats-grid"><div className="stat-box"><small>TOTAL CREDITS GENERATED</small><strong>{money(save.totalEarned)}</strong><span>↗ Lifetime production</span></div><div className="stat-box"><small>MANUAL PROCESS CLICKS</small><strong>{save.totalClicks.toLocaleString()}</strong><span>▦ CPU interactions</span></div><div className="stat-box"><small>HARDWARE LEVEL</small><strong>{save.cores + save.cooling + save.power}</strong><span>Combined upgrade levels</span></div><div className="stat-box"><small>SAVE STATUS</small><strong className="save-status">{syncLabel}</strong><span>{user ? "Account linked" : "This device only"}</span></div></div>
+          <div className="stats-grid"><div className="stat-box"><small>TOTAL CREDITS GENERATED</small><strong>{money(save.totalEarned)}</strong><span>↗ Lifetime production</span></div><div className="stat-box"><small>MANUAL PROCESS CLICKS</small><strong>{save.totalClicks.toLocaleString()}</strong><span>▦ CPU interactions</span></div><div className="stat-box"><small>HARDWARE LEVEL</small><strong>{machineLevel}</strong><span>Combined upgrade levels</span></div><div className="stat-box"><small>SAVE STATUS</small><strong className="save-status">{syncLabel}</strong><span>{user ? "Account linked" : "This device only"}</span></div></div>
         </section>
         <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>POWERED BY NEXCORE</span></footer>
       </div>
-      <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
+      {selectedGame && <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />}
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
       {!ready && <div className="loading-cover"><div className="boot-mark">▦</div><span>LOADING YOUR MACHINE</span></div>}
     </main>
