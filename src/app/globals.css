@@ -1163,9 +1163,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .wallet-brand-paymaya{background:#f2fff9;border-color:rgba(18,166,122,.18)}
 .wallet-brand-maya{background:#f0fffb;border-color:rgba(0,165,142,.2)}
 .wallet-brand-paypal{background:#f5f8ff;border-color:rgba(0,48,135,.18)}
-.withdraw-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.withdraw-method{min-height:72px}
-.withdraw-method-copy small{white-space:normal}
+.withdraw-method-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.withdraw-method{min-height:76px;padding:8px 3px;gap:4px}
+.withdraw-method .wallet-brand-icon{width:45px;height:28px;flex-basis:28px;padding:2px 4px;border-radius:8px}
+.withdraw-method .wallet-brand-icon img,.withdraw-method .wallet-brand-icon svg{width:100%;height:100%}
+.withdraw-method-copy{align-items:center;gap:2px;max-width:100%}
+.withdraw-method-copy b{max-width:100%;font-size:8px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.withdraw-method-copy small{max-width:100%;white-space:normal;text-align:center;font-size:5.5px;line-height:1.12}
+.withdraw-method .withdraw-radio{right:3px;top:3px;width:12px;height:12px;font-size:7px}
 .withdraw-record-brand{display:flex;align-items:center;gap:9px}
 .withdraw-record-brand .wallet-brand-icon{width:48px;height:31px;flex-basis:48px;padding:3px 4px}
 .withdraw-record-brand .wallet-brand-icon img,.withdraw-record-brand .wallet-brand-icon svg{width:100%;height:100%}
