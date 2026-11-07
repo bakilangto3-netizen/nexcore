@@ -17,12 +17,12 @@ export const platformPages: { id: PageKey; label: string; icon: string }[] = [
 ];
 
 function NavIcon({ name }: { name: string }) {
-  return <svg className="nav-icon-svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {name === "home" && <><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9.2V21h13V9.2"/><path d="M9.5 21v-7h5v7"/></>}
-    {name === "leaderboard" && <><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12.5V18M8.5 21h7M9 18h6"/></>}
-    {name === "redeem" && <><path d="M4 6.5A2.5 2.5 0 0 0 6.5 9 2.5 2.5 0 0 0 4 11.5v5A2.5 2.5 0 0 0 6.5 19h11a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 0 17.5 9 2.5 2.5 0 0 0 20 6.5 2.5 2.5 0 0 0 17.5 4h-11A2.5 2.5 0 0 0 4 6.5Z"/><path d="M12 4v16M9.5 9.5h.01M14.5 14.5h.01"/></>}
-    {name === "settings" && <><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.2 7.2 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.2 7.2 0 0 1 0 2Z" transform="translate(-.4 -.5)"/></>}
-    {name === "admin" && <><path d="M12 3 20 6v5.5c0 4.6-3.2 7.7-8 9.5-4.8-1.8-8-4.9-8-9.5V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>}
+  return <svg className="nav-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {name === "home" && <><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></>}
+    {name === "leaderboard" && <><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 12v5m-4 3h8m-7-3h6"/></>}
+    {name === "redeem" && <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5v-2a3 3 0 0 0 0-5v-2Z"/><path d="M13 7.5v1m0 3v1m0 3v1"/></>}
+    {name === "settings" && <><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 13.5 1.1.85-1.5 2.6-1.35-.5a7.9 7.9 0 0 1-1.7 1l-.25 1.5h-3.1l-.25-1.5a7.9 7.9 0 0 1-1.7-1l-1.35.5-1.5-2.6 1.1-.85a7.5 7.5 0 0 1 0-2l-1.1-.85 1.5-2.6 1.35.5a7.9 7.9 0 0 1 1.7-1l.25-1.5h3.1l.25 1.5a7.9 7.9 0 0 1 1.7 1l1.35-.5 1.5 2.6-1.1.85a7.5 7.5 0 0 1 0 2Z"/></>}
+    {name === "admin" && <><path d="M12 3 20 6v5.3c0 4.6-3.2 7.8-8 9.7-4.8-1.9-8-5.1-8-9.7V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>}
   </svg>;
 }
 
