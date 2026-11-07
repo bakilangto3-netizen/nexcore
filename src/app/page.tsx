@@ -20,8 +20,12 @@ export default function HomePage() {
     }
 
     let alive = true;
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
       if (!alive) return;
+      if (data.user) {
+        const { data: profile } = await supabase.from("profiles").select("banned").eq("user_id", data.user.id).maybeSingle();
+        if (profile?.banned) { setAccessBlocked(true); setUser(null); setAuthReady(true); return; }
+      }
       setUser(data.user);
       setAuthReady(true);
     }).catch(() => {
@@ -29,8 +33,15 @@ export default function HomePage() {
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) setGuestMode(false);
+      const nextUser = session?.user ?? null;
+      if (!nextUser) { setUser(null); return; }
+      void (async () => {
+        const { data: profile } = await supabase.from("profiles").select("banned").eq("user_id", nextUser.id).maybeSingle();
+        if (profile?.banned) { setAccessBlocked(true); setUser(null); return; }
+        setUser(nextUser);
+        setAccessBlocked(false);
+        setGuestMode(false);
+      })();
     });
 
     return () => {
