@@ -171,7 +171,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
       window.location.reload();
       return;
     }
-    onToast("Player progress reset to the starting machine.");
+    onToast("Reset complete · machine level 1 and 84 starting credits restored.");
     await refreshAdminData();
   }
 
