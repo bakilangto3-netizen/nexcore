@@ -8,7 +8,6 @@ import type { User } from "@supabase/supabase-js";
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
-  const [guestMode, setGuestMode] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [accessBlocked, setAccessBlocked] = useState(false);
 
@@ -40,7 +39,6 @@ export default function HomePage() {
         if (profile?.banned) { setAccessBlocked(true); setUser(null); return; }
         setUser(nextUser);
         setAccessBlocked(false);
-        setGuestMode(false);
       })();
     });
 
@@ -60,7 +58,6 @@ export default function HomePage() {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
     setUser(null);
-    setGuestMode(false);
   }
 
   if (!authReady) {
@@ -71,9 +68,7 @@ export default function HomePage() {
     return <main className="boot-screen"><div className="boot-mark">!</div><h1>Account access restricted</h1><p>Please contact the NEXCORE administrator.</p><button className="platform-primary" onClick={clearBlockedSession}>BACK TO SIGN IN</button></main>;
   }
 
-  if (!user && !guestMode) {
-    return <AuthPanel onGuest={() => setGuestMode(true)} />;
-  }
+  if (!user) return <AuthPanel />;
 
-  return <IdleCpuGame user={user} onSignOut={signOut} isGuest={guestMode} />;
+  return <IdleCpuGame user={user} onSignOut={signOut} />;
 }
