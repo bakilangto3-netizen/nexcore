@@ -423,7 +423,6 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
               </div>
             </article>)}
           </div>
-          </div>
         </section>
 
         <section className="stats-section" id="stats">

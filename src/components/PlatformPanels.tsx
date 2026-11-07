@@ -595,6 +595,8 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             </div>}
           </>}
         </div>
+
+      </section>
         {showCreateCode && isAdmin && <div className="admin-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateCode(false); }}>
           <section className="admin-create-modal" role="dialog" aria-modal="true" aria-labelledby="create-code-title">
             <header className="admin-create-head">
@@ -612,7 +614,6 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             </form>
           </section>
         </div>}
-      </section>
     </div>}
   </section>;
 }
