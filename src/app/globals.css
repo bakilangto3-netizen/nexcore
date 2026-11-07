@@ -1051,3 +1051,24 @@ button:focus-visible { outline:2px solid rgba(109,237,159,.8);outline-offset:3px
 @media(prefers-reduced-motion:reduce) {
   .hub-orbit-one,.hub-orbit-two,.hub-orbit-three,.hub-machine-core,.hub-coming-shape,.hub-rgb-word { animation:none!important; }
 }
+
+
+/* Leaderboard and redeem panels share the NEXCORE modal treatment */
+.platform-tool-modal-leaderboard{width:min(780px,100%)}
+.platform-tool-modal-redeem{width:min(590px,100%)}
+.platform-tool-head{justify-content:space-between}
+.platform-tool-brand{min-width:0;flex:1}
+.platform-tool-brand .nav-icon-svg{width:20px;height:20px}
+.platform-tool-description{margin:5px 0 0;color:#8da197;font-size:9px;line-height:1.5}
+.platform-tool-body{min-height:160px}
+.platform-tool-modal .section-heading{display:none}
+.platform-tool-modal .platform-panel{margin-top:0}
+.platform-tool-modal .redeem-panel{max-width:100%;margin:0 auto;padding:28px;border-radius:17px}
+@media(max-width:760px){
+ .platform-tool-head{padding:14px 13px;gap:9px}
+ .platform-tool-brand{gap:9px}
+ .platform-tool-brand h2{font-size:16px}
+ .platform-tool-description{font-size:8px}
+ .platform-tool-body{padding:13px}
+ .platform-tool-modal .redeem-panel{padding:20px 15px}
+}

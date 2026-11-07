@@ -27,7 +27,7 @@ function NavIcon({ name }: { name: string }) {
 }
 
 export function PlatformNav({ page, setPage, isAdmin }: { page: PageKey; setPage: (page: PageKey) => void; isAdmin: boolean }) {
-  const items = [...platformPages, { id: "settings" as PageKey, label: "Settings", icon: "settings" }, ...(isAdmin ? [{ id: "admin" as PageKey, label: "Admin", icon: "admin" }] : [])];
+  const items = [platformPages[0], platformPages[1], { id: "settings" as PageKey, label: "Settings", icon: "settings" }, platformPages[2], ...(isAdmin ? [{ id: "admin" as PageKey, label: "Admin", icon: "admin" }] : [])];
   return <nav className="glass-nav bottom-nav" aria-label="Main navigation">
     {items.map(item => <button type="button" key={item.id} className={page === item.id ? "nav-active" : ""} aria-current={page === item.id ? "page" : undefined} onClick={() => { setPage(item.id); if (item.id === "home") document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
       <NavIcon name={item.icon}/><span>{item.label}</span>
@@ -229,7 +229,20 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   }
 
   return <section className="platform-page">
-    {page === "leaderboard" && <>
+    {page === "leaderboard" && <div className="admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={`admin-modal platform-tool-modal platform-tool-modal-leaderboard`} role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
+        <header className="admin-modal-head platform-tool-head">
+          <div className="admin-modal-brand platform-tool-brand">
+            <span className="admin-brand-mark"><NavIcon name="leaderboard"/></span>
+            <div>
+              <span className="panel-kicker">NEXCORE / GLOBAL RANKINGS</span>
+              <h2 id="leaderboard-modal-title">Leaderboard</h2>
+              <p className="platform-tool-description">See where operators stand across the NEXCORE network.</p>
+            </div>
+          </div>
+          <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close Leaderboard">×</button>
+        </header>
+        <div className="admin-modal-body platform-tool-body">
       <div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div>
       <div className="platform-panel">
         {loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id}>
@@ -269,8 +282,24 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           </div>
         </section>
       </div>}
-    </>}    {page === "redeem" && <><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></>}
-    {page === "settings" && <div className="settings-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    </div>
+      </section>
+    </div>}{page === "redeem" && <div className="admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={`admin-modal platform-tool-modal platform-tool-modal-redeem`} role="dialog" aria-modal="true" aria-labelledby="redeem-modal-title">
+        <header className="admin-modal-head platform-tool-head">
+          <div className="admin-modal-brand platform-tool-brand">
+            <span className="admin-brand-mark"><NavIcon name="redeem"/></span>
+            <div>
+              <span className="panel-kicker">NEXCORE / REWARDS CENTER</span>
+              <h2 id="redeem-modal-title">Redeem Code</h2>
+              <p className="platform-tool-description">Enter a reward code to add credits to your Machine Idle account.</p>
+            </div>
+          </div>
+          <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close Redeem Code">×</button>
+        </header>
+        <div className="admin-modal-body platform-tool-body"><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></div>
+      </section>
+    </div>}{page === "settings" && <div className="settings-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header className="settings-modal-head">
           <div className="settings-heading-mark"><NavIcon name="settings"/></div>
