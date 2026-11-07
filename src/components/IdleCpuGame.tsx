@@ -66,7 +66,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         if (supabase) {
           const { data: profileState } = await supabase.from("profiles").select("progress_reset_at").eq("user_id", user.id).maybeSingle();
           resetSeenRef.current = profileState?.progress_reset_at ?? null;
-          const { data, error } = await supabase.from("game_saves").select("coins, cores, clock, cooling, power, total_earned, total_clicks, updated_at").eq("user_id", user.id).maybeSingle();
+          const { data, error } = await supabase.from("game_saves").select("coins, cores, clock, cooling, power, total_earned, total_clicks, updated_at, reset_at").eq("user_id", user.id).maybeSingle();
           if (!error && data) {
             loaded = {
               coins: Number(data.coins), cores: data.cores, clock: Number(data.clock), cooling: data.cooling,
@@ -137,11 +137,40 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         user_id: user.id, coins: snapshot.coins, cores: snapshot.cores, clock: snapshot.clock,
         cooling: snapshot.cooling, power: snapshot.power, total_earned: snapshot.totalEarned,
         total_clicks: snapshot.totalClicks, updated_at: new Date().toISOString(),
+        reset_at: resetSeenRef.current,
       }, { onConflict: "user_id" });
       setSyncLabel(error ? "LOCAL SAVE · SQL SETUP NEEDED" : "CLOUD SAVE ACTIVE");
     }, 10000);
     return () => window.clearInterval(timer);
   }, [ready, user, save]);
+
+  useEffect(() => {
+    if (!ready || !user) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    const channel = supabase
+      .channel(`nexcore-live-reset-${user.id}`)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "profiles",
+        filter: `user_id=eq.${user.id}`,
+      }, (payload) => {
+        const nextResetAt = (payload.new as { progress_reset_at?: string | null }).progress_reset_at ?? null;
+        if (!nextResetAt || nextResetAt === resetSeenRef.current) return;
+
+        resetSeenRef.current = nextResetAt;
+        const resetSave = { ...DEFAULT_SAVE, lastSaved: Date.now() };
+        setSave(resetSave);
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(resetSave));
+        setSyncLabel("RESET BY ADMIN");
+        setToast("Admin reset applied · machine and credits restored.");
+      })
+      .subscribe();
+
+    return () => { void supabase.removeChannel(channel); };
+  }, [ready, user]);
 
   useEffect(() => {
     if (!toast) return;
@@ -182,7 +211,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   }, [save.cores]);
 
   const displayName = String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Operator");
-  const machineLevel = Math.max(1, save.cores + save.cooling + save.power + Math.floor(save.clock));
+  const machineLevel = Math.max(1, save.cores + save.cooling + save.power + Math.floor(save.clock) - 13);
   const upgrades: { key: UpgradeKey; title: string; detail: string; level: number; cost: number; icon: string; stat: string }[] = [
     { key: "cores", title: "Extra cores", detail: "More workers for your processor", level: save.cores, cost: upgradeCost("cores", save), icon: "▦", stat: "+1 CORE" },
     { key: "clock", title: "Clock speed", detail: "Increase processing frequency", level: save.clock, cost: upgradeCost("clock", save), icon: "◷", stat: "+0.15 GHZ" },
