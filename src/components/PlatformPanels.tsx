@@ -164,7 +164,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
       setWithdrawalRequests(rawRequests.map(row => ({ ...row, display_name: nameById.get(row.user_id) || "Unknown player" })));
     }
     setLoading(false);
-  }, [supabase, isAdmin]);  }, [supabase, isAdmin]);
+  }, [supabase, isAdmin]);
 
   useEffect(() => {
     if (!supabase || page !== "leaderboard") return;
@@ -509,12 +509,12 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
         <div className="admin-modal-body">
           {!isAdmin ? <div className="platform-panel panel-empty">Administrator permission is required.</div> : <>
             {adminMessage && <p className="admin-inline-message" role="status">{adminMessage}</p>}
+            <nav className="admin-content-tabs" aria-label="Admin sections">
+              <button type="button" className={adminTab === "overview" ? "active" : ""} onClick={() => setAdminTab("overview")}>Overview</button>
+              <button type="button" className={adminTab === "codes" ? "active" : ""} onClick={() => setAdminTab("codes")}>Codes <b>{redeemCodes.length}</b></button>
+              <button type="button" className={adminTab === "claims" ? "active" : ""} onClick={() => setAdminTab("claims")}>Redeemed <b>{claims.length}</b></button>
+            </nav>
             {adminTab === "overview" && <>
-              <div className="admin-content-tabs" aria-label="Admin sections">
-                <button type="button" className="active" onClick={() => setAdminTab("overview")}>Overview</button>
-                <button type="button" onClick={() => setAdminTab("codes")}>Codes <b>{redeemCodes.length}</b></button>
-                <button type="button" onClick={() => setAdminTab("claims")}>Redeemed <b>{claims.length}</b></button>
-              </div>
               <div className="admin-metrics">
                 <div className="admin-metric"><span>REGISTERED PLAYERS</span><b>{profiles.length}</b><small>Latest 100 accounts</small></div>
                 <div className="admin-metric"><span>REDEEM CODES</span><b>{redeemCodes.length}</b><small>{redeemCodes.filter(item => item.active).length} active</small></div>
