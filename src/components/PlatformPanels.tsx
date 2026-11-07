@@ -6,7 +6,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "admin" | "settings";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
-type LeaderRow = { user_id?: string; display_name: string; cores: number; total_earned: number; updated_at: string };
+type LeaderRow = { user_id: string; display_name: string; cores: number; total_earned: number; credits: number; machine_level: number; updated_at: string; last_seen_at: string | null };
 type RedeemCodeRow = { code: string; reward: number; active: boolean; max_uses: number; uses: number; created_at: string; expires_at: string | null };
 type ClaimRow = { id: number; code: string; reward: number; created_at: string; user_id: string; display_name: string };
 
@@ -41,11 +41,11 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const supabase = getSupabaseBrowserClient();
   const isAdmin = user?.app_metadata?.role === "admin";
   const [leaders, setLeaders] = useState<LeaderRow[]>([]);
-  const [selectedPlayer, setSelectedPlayer] = useState<(LeaderRow & { coins?: number; machineLevel?: number }) | null>(null);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [redeemCodes, setRedeemCodes] = useState<RedeemCodeRow[]>([]);
   const [claims, setClaims] = useState<ClaimRow[]>([]);
-  const [adminTab, setAdminTab] = useState<"codes" | "claims">("codes");
+  const [adminTab, setAdminTab] = useState<"overview" | "codes" | "claims">("overview");
+  const [selectedPlayer, setSelectedPlayer] = useState<LeaderRow | null>(null);
   const [adminSearch, setAdminSearch] = useState("");
   const [adminMessage, setAdminMessage] = useState("");
   const [codeBusy, setCodeBusy] = useState("");
@@ -67,7 +67,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     setAdminMessage("");
     const [playersResult, codesResult, claimsResult] = await Promise.all([
       supabase.from("profiles").select("user_id,display_name,banned,created_at").order("created_at", { ascending: false }).limit(100),
-      supabase.from("redeem_codes").select("code,reward,active,max_uses,uses,created_at,expires_at").order("created_at", { ascending: false }).limit(100),
+      supabase.from("redeem_codes").select("code,reward,active,max_uses,uses,created_at,expires_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(100),
       supabase.from("redemption_claims").select("id,code,reward,created_at,user_id").order("created_at", { ascending: false }).limit(250),
     ]);
     if (playersResult.error) setAdminMessage(playersResult.error.message);
@@ -197,30 +197,79 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   async function toggleCode(row: RedeemCodeRow) {
     if (!supabase) return;
     setCodeBusy(row.code);
-    const { data, error } = await supabase.from("redeem_codes").update({ active: !row.active }).eq("code", row.code).select("code,active").maybeSingle();
+    const { data, error } = await supabase.rpc("admin_set_redeem_code_active", { p_code: row.code, p_active: !row.active });
     setCodeBusy("");
     if (error) return onToast(error.message);
-    if (!data) return onToast("No code was updated. Refresh and try again.");
-    setRedeemCodes(rows => rows.map(item => item.code === row.code ? { ...item, active: data.active } : item));
-    onToast(data.active ? "Redeem code activated." : "Redeem code deactivated.");
+    if (data !== true) return onToast("The code was not changed. Refresh and try again.");
+    setRedeemCodes(rows => rows.map(item => item.code === row.code ? { ...item, active: !row.active } : item));
+    onToast(!row.active ? "Redeem code activated." : "Redeem code disabled.");
+  }
+
+  async function deleteCode(row: RedeemCodeRow) {
+    if (!supabase || !window.confirm(`Delete ${row.code}? Used codes keep their redemption records for audit history.`)) return;
+    setCodeBusy(`DELETE:${row.code}`);
+    const { data, error } = await supabase.rpc("admin_delete_redeem_code", { p_code: row.code });
+    setCodeBusy("");
+    if (error) return onToast(error.message);
+    if (data !== "deleted" && data !== "archived") return onToast("The code could not be deleted. Refresh and try again.");
+    setRedeemCodes(rows => rows.filter(item => item.code !== row.code));
+    await refreshAdminData();
+    onToast(data === "archived" ? "Code archived. Existing redemption records were preserved." : "Unused redeem code deleted.");
+  }
+
+  function formatLastSeen(timestamp: string | null) {
+    if (!timestamp) return "No recent activity";
+    const elapsed = Math.max(0, Date.now() - new Date(timestamp).getTime());
+    if (elapsed < 90_000) return "Online now";
+    const minutes = Math.floor(elapsed / 60_000);
+    if (minutes < 60) return `Last online ${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `Last online ${hours}h ago`;
+    return new Date(timestamp).toLocaleString();
   }
 
   return <section className="platform-page">
-    {page === "leaderboard" && <><div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div><div className="platform-panel">{loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id || row.display_name + i}><b className="leader-rank">{String(i + 1).padStart(2,"0")}</b><span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span><span className="leader-name">{row.display_name}<small>{row.cores} active cores</small></span><strong>{Number(row.total_earned).toLocaleString()} <small>credits</small></strong><button type="button" className="leader-profile-trigger" aria-label={"View " + row.display_name + " details"} onClick={async () => { if (!row.user_id || !supabase) { setSelectedPlayer(row); return; } const { data } = await supabase.from("game_saves").select("coins,cores,clock,cooling,power,updated_at").eq("user_id", row.user_id).maybeSingle(); setSelectedPlayer({ ...row, coins: Number(data?.coins ?? 0), machineLevel: Math.max(1, Number(data?.cores ?? row.cores) + Number(data?.cooling ?? 0) + Number(data?.power ?? 0) + Math.floor(Number(data?.clock ?? 0)) - 13), updated_at: data?.updated_at || row.updated_at }); }}><NavIcon name="admin"/></button></div>) : <p className="panel-empty">No ranked operators yet. Start building to appear here.</p>}</div>
+    {page === "leaderboard" && <>
+      <div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div>
+      <div className="platform-panel">
+        {loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id}>
+          <b className="leader-rank">{String(i + 1).padStart(2,"0")}</b>
+          <span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span>
+          <span className="leader-name">{row.display_name}<small>LVL {row.machine_level} · {row.cores} active cores</small></span>
+          <strong>{Number(row.total_earned).toLocaleString()} <small>earned</small></strong>
+          <button type="button" className="leader-profile-trigger" aria-label={`View ${row.display_name}'s profile`} title="View player profile" onClick={() => setSelectedPlayer(row)}>
+            <NavIcon name="admin"/>
+          </button>
+        </div>) : <p className="panel-empty">No ranked operators yet. Start building to appear here.</p>}
+      </div>
       {selectedPlayer && <div className="leader-profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedPlayer(null); }}>
         <section className="leader-profile-modal" role="dialog" aria-modal="true" aria-labelledby="leader-profile-title">
-          <header className="leader-profile-head"><div className="leader-profile-avatar">{selectedPlayer.display_name.slice(0,1).toUpperCase()}</div><div><span className="panel-kicker">OPERATOR PROFILE</span><h3 id="leader-profile-title">{selectedPlayer.display_name}</h3><span className="leader-online-status offline">PLAYER DETAILS</span></div><button type="button" className="leader-profile-close" onClick={() => setSelectedPlayer(null)} aria-label="Close profile">×</button></header>
+          <header className="leader-profile-head">
+            <div className="leader-profile-avatar">{selectedPlayer.display_name.slice(0,1).toUpperCase()}</div>
+            <div>
+              <span className="panel-kicker">OPERATOR PROFILE</span>
+              <h3 id="leader-profile-title">{selectedPlayer.display_name}</h3>
+              <span className={selectedPlayer.last_seen_at && Date.now() - new Date(selectedPlayer.last_seen_at).getTime() < 90_000 ? "leader-online-status online" : "leader-online-status offline"}>
+                <i/>{selectedPlayer.last_seen_at && Date.now() - new Date(selectedPlayer.last_seen_at).getTime() < 90_000 ? "ONLINE" : "OFFLINE"}
+              </span>
+            </div>
+            <button type="button" className="leader-profile-close" onClick={() => setSelectedPlayer(null)} aria-label="Close player profile">×</button>
+          </header>
           <div className="leader-profile-stats">
-            <div><span>MACHINE LEVEL</span><b>{selectedPlayer.machineLevel ?? "—"}</b></div>
-            <div><span>AVAILABLE CREDITS</span><b>{selectedPlayer.coins === undefined ? "—" : Math.floor(selectedPlayer.coins).toLocaleString()}</b></div>
+            <div><span>USERNAME</span><b>{selectedPlayer.display_name}</b></div>
+            <div><span>MACHINE LEVEL</span><b>LVL {selectedPlayer.machine_level}</b></div>
+            <div><span>AVAILABLE CREDITS</span><b>{Number(selectedPlayer.credits).toLocaleString()}</b></div>
             <div><span>TOTAL EARNED</span><b>{Number(selectedPlayer.total_earned).toLocaleString()}</b></div>
             <div><span>ACTIVE CPU CORES</span><b>{selectedPlayer.cores}</b></div>
           </div>
-          <div className="leader-profile-lastseen"><span>LAST ACTIVITY (CLOUD SAVE)</span><b>{selectedPlayer.updated_at ? new Date(selectedPlayer.updated_at).toLocaleString() : "No activity recorded"}</b><small>Based on the latest saved game update, not a live online status.</small></div>
+          <div className="leader-profile-lastseen">
+            <span>LAST ONLINE</span>
+            <b>{formatLastSeen(selectedPlayer.last_seen_at)}</b>
+            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : "No activity has been recorded yet."}</small>
+          </div>
         </section>
       </div>}
-    </>}
-    {page === "redeem" && <><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></>}
+    </>}    {page === "redeem" && <><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></>}
     {page === "settings" && <div className="settings-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header className="settings-modal-head">
@@ -266,59 +315,81 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
         <footer className="settings-modal-footer"><span>SECURE ACCOUNT SETTINGS</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> LOG OUT</button></footer>
       </section>
     </div>}
-    {page === "admin" && <>
-      <div className="section-heading admin-heading"><div><span className="panel-kicker">NEXCORE CONTROL ROOM</span><h2>Admin dashboard</h2></div><button className="admin-refresh" type="button" onClick={() => void refreshAdminData()} disabled={loading}><span>↻</span> REFRESH DATA</button></div>
-      {!isAdmin ? <div className="platform-panel panel-empty">Administrator permission is required.</div> : <>
-        <div className="admin-metrics">
-          <div className="admin-metric"><span>REGISTERED PLAYERS</span><b>{profiles.length}</b><small>Latest 100 accounts</small></div>
-          <div className="admin-metric"><span>REDEEM CODES</span><b>{redeemCodes.length}</b><small>{redeemCodes.filter(item => item.active).length} active</small></div>
-          <div className="admin-metric"><span>TOTAL REDEMPTIONS</span><b>{claims.length}</b><small>Latest 250 claims</small></div>
-        </div>
-        {adminMessage && <p className="admin-inline-message" role="status">{adminMessage}</p>}
-        <div className="admin-grid">
-          <div className="platform-panel admin-card">
-            <span className="panel-kicker">REWARD MANAGEMENT</span><h3>Create redeem code</h3>
-            <form onSubmit={createCode}>
-              <label htmlFor="admin-new-code">CODE</label><input id="admin-new-code" value={adminCode} onChange={e => setAdminCode(e.target.value.toUpperCase())} placeholder="NEXCORE-REWARD" required maxLength={40}/>
-              <label htmlFor="admin-reward">REWARD CREDITS</label><input id="admin-reward" type="number" min="1" step="1" value={reward} onChange={e => setReward(e.target.value)} required/>
-              <label htmlFor="admin-max-uses">MAXIMUM CLAIMS</label><input id="admin-max-uses" type="number" min="1" step="1" value={maxUses} onChange={e => setMaxUses(e.target.value)} required/>
-              <button className="platform-primary" type="submit" disabled={codeBusy === "CREATE"}>{codeBusy === "CREATE" ? "CREATING…" : "CREATE CODE"} <span>＋</span></button>
-            </form>
+    {page === "admin" && <div className="admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+        <header className="admin-modal-head">
+          <div className="admin-modal-brand">
+            <span className="admin-brand-mark"><NavIcon name="admin"/></span>
+            <div><span className="panel-kicker">NEXCORE CONTROL ROOM</span><h2 id="admin-title">Admin console</h2></div>
           </div>
-          <div className="platform-panel admin-card">
-            <span className="panel-kicker">PLAYER MANAGEMENT</span><h3>Registered players</h3>
-            <p className="admin-caption">Search accounts, manage access, and reset game progress. Passwords are never displayed.</p>
-            <input className="admin-search" aria-label="Search players" placeholder="Search username or user ID…" value={adminSearch} onChange={e => setAdminSearch(e.target.value)}/>
-            {loading ? <p className="panel-empty">Loading players…</p> : profiles.filter(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(profile => <div className="admin-user-row" key={profile.user_id}>
-              <span><b>{profile.display_name}</b><small>{profile.user_id.slice(0,8)} · {profile.banned ? "Restricted" : "Active"}</small></span>
-              <div><button type="button" className={profile.banned ? "admin-action-restore" : ""} onClick={() => setBanned(profile.user_id,!profile.banned)}>{profile.banned ? "Unban" : "Ban"}</button><button type="button" className="admin-action-reset" onClick={() => resetProgress(profile.user_id)}>Reset</button></div>
-            </div>)}
-            {!loading && profiles.length === 0 && <p className="panel-empty">No player profiles found.</p>}
-          </div>
-        </div>
-        <div className="platform-panel admin-history-panel">
-          <div className="admin-history-heading"><div><span className="panel-kicker">REDEEM CONTROL</span><h3>Codes & redemption history</h3></div><div className="admin-history-tabs">
+          {isAdmin && <nav className="admin-modal-tabs" aria-label="Admin views">
+            <button type="button" className={adminTab === "overview" ? "active" : ""} onClick={() => setAdminTab("overview")}>Overview</button>
             <button type="button" className={adminTab === "codes" ? "active" : ""} onClick={() => setAdminTab("codes")}>Codes list <b>{redeemCodes.length}</b></button>
-            <button type="button" className={adminTab === "claims" ? "active" : ""} onClick={() => setAdminTab("claims")}>Redeemed <b>{claims.length}</b></button>
-          </div></div>
-          {adminTab === "codes" ? <div className="admin-code-list">
-            {loading ? <p className="panel-empty">Loading codes…</p> : redeemCodes.length ? redeemCodes.map(row => <article className="admin-code-row" key={row.code}>
-              <div className="admin-code-main"><b>{row.code}</b><small>{new Date(row.created_at).toLocaleString()} · {row.expires_at ? `Expires ${new Date(row.expires_at).toLocaleDateString()}` : "No expiry"}</small></div>
-              <div className="admin-code-reward"><b>+{Number(row.reward).toLocaleString()}</b><small>credits</small></div>
-              <div className="admin-code-usage"><b>{row.uses} / {row.max_uses}</b><small>redeemed</small></div>
-              <span className={row.active ? "admin-code-status active" : "admin-code-status inactive"}>{row.active ? "ACTIVE" : "INACTIVE"}</span>
-              <div className="admin-code-actions"><button type="button" className="admin-code-toggle" disabled={codeBusy === row.code} onClick={() => toggleCode(row)}>{codeBusy === row.code ? "…" : row.active ? "Disable" : "Enable"}</button><button type="button" className="admin-code-delete" disabled={codeBusy === row.code} onClick={async () => { if (!supabase || !window.confirm("Delete unused code " + row.code + "?")) return; if (row.uses > 0) { onToast("This code has redemption history. Disable it to preserve the audit trail."); return; } setCodeBusy(row.code); const { error } = await supabase.from("redeem_codes").delete().eq("code", row.code).eq("uses", 0); setCodeBusy(""); if (error) return onToast(error.message); setRedeemCodes(items => items.filter(item => item.code !== row.code)); onToast("Unused code deleted."); }}>{codeBusy === row.code ? "…" : "Delete"}</button></div>
-            </article>) : <p className="panel-empty">No redeem codes yet. Create one above.</p>}
-          </div> : <div className="admin-claims-list">
-            {loading ? <p className="panel-empty">Loading redemption history…</p> : claims.length ? claims.map(claim => <article className="admin-claim-row" key={claim.id}>
-              <div className="admin-claim-avatar">{claim.display_name.slice(0,1).toUpperCase()}</div>
-              <div className="admin-claim-player"><b>{claim.display_name}</b><small>{claim.user_id.slice(0,8)} · {new Date(claim.created_at).toLocaleString()}</small></div>
-              <div className="admin-claim-code"><b>{claim.code}</b><small>REDEEMED CODE</small></div>
-              <div className="admin-claim-reward"><b>+{Number(claim.reward).toLocaleString()}</b><small>credits</small></div>
-            </article>) : <p className="panel-empty">No one has redeemed a code yet.</p>}
-          </div>}
+            <button type="button" className={adminTab === "claims" ? "active" : ""} onClick={() => setAdminTab("claims")}>Redeemed records <b>{claims.length}</b></button>
+          </nav>}
+          <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close admin console">×</button>
+        </header>
+        <div className="admin-modal-body">
+          {!isAdmin ? <div className="platform-panel panel-empty">Administrator permission is required.</div> : <>
+            {adminMessage && <p className="admin-inline-message" role="status">{adminMessage}</p>}
+            {adminTab === "overview" && <>
+              <div className="admin-metrics">
+                <div className="admin-metric"><span>REGISTERED PLAYERS</span><b>{profiles.length}</b><small>Latest 100 accounts</small></div>
+                <div className="admin-metric"><span>REDEEM CODES</span><b>{redeemCodes.length}</b><small>{redeemCodes.filter(item => item.active).length} active</small></div>
+                <div className="admin-metric"><span>TOTAL REDEMPTIONS</span><b>{claims.length}</b><small>Latest 250 records</small></div>
+              </div>
+              <div className="admin-grid">
+                <div className="platform-panel admin-card">
+                  <span className="panel-kicker">REWARD MANAGEMENT</span><h3>Create redeem code</h3>
+                  <form onSubmit={createCode}>
+                    <label htmlFor="admin-new-code">CODE</label><input id="admin-new-code" value={adminCode} onChange={e => setAdminCode(e.target.value.toUpperCase())} placeholder="NEXCORE-REWARD" required maxLength={40}/>
+                    <label htmlFor="admin-reward">REWARD CREDITS</label><input id="admin-reward" type="number" min="1" step="1" value={reward} onChange={e => setReward(e.target.value)} required/>
+                    <label htmlFor="admin-max-uses">MAXIMUM CLAIMS</label><input id="admin-max-uses" type="number" min="1" step="1" value={maxUses} onChange={e => setMaxUses(e.target.value)} required/>
+                    <button className="platform-primary" type="submit" disabled={codeBusy === "CREATE"}>{codeBusy === "CREATE" ? "CREATING…" : "CREATE REDEEM CODE"} <span>＋</span></button>
+                  </form>
+                  <button className="admin-open-records" type="button" onClick={() => setAdminTab("codes")}>OPEN CODE LIST <span>→</span></button>
+                </div>
+                <div className="platform-panel admin-card">
+                  <span className="panel-kicker">PLAYER MANAGEMENT</span><h3>Registered players</h3>
+                  <p className="admin-caption">Search accounts, manage access, and reset game progress. Passwords are never displayed.</p>
+                  <input className="admin-search" aria-label="Search players" placeholder="Search username or user ID…" value={adminSearch} onChange={e => setAdminSearch(e.target.value)}/>
+                  {loading ? <p className="panel-empty">Loading players…</p> : profiles.filter(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(profile => <div className="admin-user-row" key={profile.user_id}>
+                    <span><b>{profile.display_name}</b><small>{profile.user_id.slice(0,8)} · {profile.banned ? "Restricted" : "Active"}</small></span>
+                    <div><button type="button" className={profile.banned ? "admin-action-restore" : ""} onClick={() => setBanned(profile.user_id,!profile.banned)}>{profile.banned ? "Unban" : "Ban"}</button><button type="button" className="admin-action-reset" onClick={() => resetProgress(profile.user_id)}>Reset</button></div>
+                  </div>)}
+                  {!loading && profiles.length === 0 && <p className="panel-empty">No player profiles found.</p>}
+                </div>
+              </div>
+            </>}
+            {adminTab === "codes" && <div className="platform-panel admin-record-panel">
+              <div className="admin-record-heading"><div><span className="panel-kicker">REDEEM CONTROL</span><h3>Codes list</h3><p>Manage active codes, rewards, and usage counts.</p></div><button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button></div>
+              {loading ? <p className="panel-empty">Loading codes…</p> : redeemCodes.length ? <div className="admin-code-list">
+                {redeemCodes.map(row => <article className="admin-code-row" key={row.code}>
+                  <div className="admin-code-main"><b>{row.code}</b><small>{new Date(row.created_at).toLocaleString()} · {row.expires_at ? `Expires ${new Date(row.expires_at).toLocaleDateString()}` : "No expiry"}</small></div>
+                  <div className="admin-code-reward"><b>+{Number(row.reward).toLocaleString()}</b><small>credits</small></div>
+                  <div className="admin-code-usage"><b>{row.uses} / {row.max_uses}</b><small>redeemed</small></div>
+                  <span className={row.active ? "admin-code-status active" : "admin-code-status inactive"}>{row.active ? "ACTIVE" : "INACTIVE"}</span>
+                  <div className="admin-code-actions">
+                    <button type="button" className="admin-code-toggle" disabled={codeBusy === row.code || codeBusy === `DELETE:${row.code}`} onClick={() => void toggleCode(row)}>{codeBusy === row.code ? "…" : row.active ? "Disable" : "Enable"}</button>
+                    <button type="button" className="admin-code-delete" disabled={codeBusy === row.code || codeBusy === `DELETE:${row.code}`} onClick={() => void deleteCode(row)}>{codeBusy === `DELETE:${row.code}` ? "…" : "Delete"}</button>
+                  </div>
+                </article>)}
+              </div> : <p className="panel-empty">No active code records. Create a code in Overview.</p>}
+            </div>}
+            {adminTab === "claims" && <div className="platform-panel admin-record-panel">
+              <div className="admin-record-heading"><div><span className="panel-kicker">AUDIT TRAIL</span><h3>Redeemed records</h3><p>Claims stay here, including records from deleted or archived codes.</p></div><button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button></div>
+              {loading ? <p className="panel-empty">Loading redemption history…</p> : claims.length ? <div className="admin-claims-list">
+                {claims.map(claim => <article className="admin-claim-row" key={claim.id}>
+                  <div className="admin-claim-avatar">{claim.display_name.slice(0,1).toUpperCase()}</div>
+                  <div className="admin-claim-player"><b>{claim.display_name}</b><small>{claim.user_id.slice(0,8)} · {new Date(claim.created_at).toLocaleString()}</small></div>
+                  <div className="admin-claim-code"><b>{claim.code}</b><small>REDEEMED CODE</small></div>
+                  <div className="admin-claim-reward"><b>+{Number(claim.reward).toLocaleString()}</b><small>credits</small></div>
+                </article>)}
+              </div> : <p className="panel-empty">No one has redeemed a code yet.</p>}
+            </div>}
+          </>}
         </div>
-      </>}
-    </>}
+      </section>
+    </div>}
   </section>;
 }

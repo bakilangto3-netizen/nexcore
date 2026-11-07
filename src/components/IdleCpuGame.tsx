@@ -13,12 +13,19 @@ type GameSave = {
   clock: number;
   cooling: number;
   power: number;
+  gpu: number;
+  memory: number;
+  bandwidth: number;
+  automation: number;
+  serverRack: number;
+  aiCore: number;
+  multiplierLevel: number;
   totalEarned: number;
   totalClicks: number;
   lastSaved: number;
 };
 
-type UpgradeKey = "cores" | "clock" | "cooling" | "power";
+type UpgradeKey = "cores" | "clock" | "cooling" | "power" | "gpu" | "memory" | "bandwidth" | "automation" | "serverRack" | "aiCore" | "multiplier";
 
 const SAVE_KEY = "idle-cpu-save-v1";
 const DEFAULT_SAVE: GameSave = {
@@ -27,32 +34,65 @@ const DEFAULT_SAVE: GameSave = {
   clock: 2.6,
   cooling: 2,
   power: 1,
+  gpu: 1,
+  memory: 1,
+  bandwidth: 1,
+  automation: 1,
+  serverRack: 1,
+  aiCore: 1,
+  multiplierLevel: 1,
   totalEarned: 84,
   totalClicks: 0,
   lastSaved: Date.now(),
 };
 
 const money = (value: number) => value >= 1_000_000 ? `$${(value / 1_000_000).toFixed(2)}M` : value >= 10_000 ? `$${(value / 1_000).toFixed(1)}K` : `$${value.toFixed(value < 100 ? 2 : 0)}`;
-const incomePerSecond = (s: GameSave) => s.cores * s.clock * (1 + s.cooling * 0.08) * (1 + s.power * 0.05) * 0.12;
+const incomePerSecond = (s: GameSave) =>
+  s.cores * s.clock *
+  (1 + s.cooling * 0.08) *
+  (1 + s.power * 0.05) *
+  (1 + (s.gpu - 1) * 0.12) *
+  (1 + (s.memory - 1) * 0.055) *
+  (1 + (s.bandwidth - 1) * 0.04) *
+  (1 + (s.automation - 1) * 0.15) *
+  (1 + (s.serverRack - 1) * 0.2) *
+  (1 + (s.aiCore - 1) * 0.25) *
+  (1 + (s.multiplierLevel - 1) * 0.4) * 0.12;
+
 const upgradeCost = (key: UpgradeKey, s: GameSave) => {
   if (key === "cores") return Math.round(250 + s.cores * 42);
   if (key === "clock") return Math.round(180 + s.clock * 58);
   if (key === "cooling") return Math.round(105 + s.cooling * 68);
-  return Math.round(240 + s.power * 130);
+  if (key === "power") return Math.round(240 + s.power * 130);
+  if (key === "gpu") return Math.round(320 + s.gpu * 165);
+  if (key === "memory") return Math.round(220 + s.memory * 118);
+  if (key === "bandwidth") return Math.round(190 + s.bandwidth * 105);
+  if (key === "automation") return Math.round(420 + s.automation * 205);
+  if (key === "serverRack") return Math.round(680 + s.serverRack * 310);
+  if (key === "aiCore") return Math.round(980 + s.aiCore * 440);
+  return Math.round(850 * Math.pow(1.55, s.multiplierLevel - 1));
 };
+
+const machineLevelFor = (s: GameSave) => Math.max(
+  1,
+  1 + (s.cores - 9) + Math.round((s.clock - 2.6) / 0.15) +
+  (s.cooling - 2) + (s.power - 1) + (s.gpu - 1) +
+  (s.memory - 1) + (s.bandwidth - 1) + (s.automation - 1) +
+  (s.serverRack - 1) + (s.aiCore - 1) + (s.multiplierLevel - 1)
+);
 
 interface IdleCpuGameProps {
   user: User | null;
   onSignOut: () => void;
+  onExitToHub: () => void;
 }
 
-export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
+export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGameProps) {
   const [save, setSave] = useState<GameSave>(DEFAULT_SAVE);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
-  const [selectedGame, setSelectedGame] = useState<"machine" | null>(null);
   const holdDelayRef = useRef<number | null>(null);
   const holdRepeatRef = useRef<number | null>(null);
   const resetSeenRef = useRef<string | null>(null);
@@ -71,11 +111,19 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         if (supabase) {
           const { data: profileState } = await supabase.from("profiles").select("progress_reset_at").eq("user_id", user.id).maybeSingle();
           resetSeenRef.current = profileState?.progress_reset_at ?? null;
-          const { data, error } = await supabase.from("game_saves").select("coins, cores, clock, cooling, power, total_earned, total_clicks, updated_at, reset_at").eq("user_id", user.id).maybeSingle();
+          const { data, error } = await supabase.from("game_saves").select("coins, cores, clock, cooling, power, gpu, memory, bandwidth, automation, server_rack, ai_core, multiplier_level, total_earned, total_clicks, updated_at, reset_at").eq("user_id", user.id).maybeSingle();
           if (!error && data) {
             loaded = {
               coins: Number(data.coins), cores: data.cores, clock: Number(data.clock), cooling: data.cooling,
-              power: data.power, totalEarned: Number(data.total_earned), totalClicks: data.total_clicks,
+              power: data.power,
+              gpu: Math.max(1, Number(data.gpu ?? 1)),
+              memory: Math.max(1, Number(data.memory ?? 1)),
+              bandwidth: Math.max(1, Number(data.bandwidth ?? 1)),
+              automation: Math.max(1, Number(data.automation ?? 1)),
+              serverRack: Math.max(1, Number(data.server_rack ?? 1)),
+              aiCore: Math.max(1, Number(data.ai_core ?? 1)),
+              multiplierLevel: Math.max(1, Number(data.multiplier_level ?? 1)),
+              totalEarned: Number(data.total_earned), totalClicks: data.total_clicks,
               lastSaved: data.updated_at ? new Date(data.updated_at).getTime() : Date.now(),
             };
             setSyncLabel("CLOUD SAVE");
@@ -96,7 +144,9 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
       const current = loaded ?? DEFAULT_SAVE;
       const awaySeconds = Math.max(0, Math.min(6 * 60 * 60, (Date.now() - (current.lastSaved || Date.now())) / 1000));
       const bonus = incomePerSecond(current) * awaySeconds;
-      setSave({ ...current, coins: current.coins + bonus, totalEarned: current.totalEarned + bonus, lastSaved: Date.now() });
+      const initialized = { ...DEFAULT_SAVE, ...current, coins: current.coins + bonus, totalEarned: current.totalEarned + bonus, lastSaved: Date.now() };
+      saveRef.current = initialized;
+      setSave(initialized);
       setReady(true);
     }
     loadSave();
@@ -131,6 +181,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
       if (!profileError && currentResetAt && currentResetAt !== resetSeenRef.current) {
         resetSeenRef.current = currentResetAt;
         const resetSave = { ...DEFAULT_SAVE, lastSaved: Date.now() };
+        saveRef.current = resetSave;
         setSave(resetSave);
         window.localStorage.setItem(SAVE_KEY, JSON.stringify(resetSave));
         setSyncLabel("RESET BY ADMIN");
@@ -140,8 +191,12 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
       const snapshot = saveRef.current;
       const { error } = await supabase.from("game_saves").upsert({
         user_id: user.id, coins: snapshot.coins, cores: snapshot.cores, clock: snapshot.clock,
-        cooling: snapshot.cooling, power: snapshot.power, total_earned: snapshot.totalEarned,
-        total_clicks: snapshot.totalClicks, updated_at: new Date().toISOString(),
+        cooling: snapshot.cooling, power: snapshot.power, gpu: snapshot.gpu,
+        memory: snapshot.memory, bandwidth: snapshot.bandwidth, automation: snapshot.automation,
+        server_rack: snapshot.serverRack, ai_core: snapshot.aiCore,
+        multiplier: snapshot.multiplierLevel, multiplier_level: snapshot.multiplierLevel,
+        total_earned: snapshot.totalEarned, total_clicks: snapshot.totalClicks,
+        updated_at: new Date().toISOString(),
         reset_at: resetSeenRef.current,
       }, { onConflict: "user_id" });
       setSyncLabel(error ? "LOCAL SAVE · SQL SETUP NEEDED" : "CLOUD SAVE ACTIVE");
@@ -167,6 +222,7 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
 
         resetSeenRef.current = nextResetAt;
         const resetSave = { ...DEFAULT_SAVE, lastSaved: Date.now() };
+        saveRef.current = resetSave;
         setSave(resetSave);
         window.localStorage.setItem(SAVE_KEY, JSON.stringify(resetSave));
         setSyncLabel("RESET BY ADMIN");
@@ -193,21 +249,46 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
-  const buyUpgrade = useCallback((key: UpgradeKey) => {
-    setSave(previous => {
-      const cost = upgradeCost(key, previous);
-      if (previous.coins < cost) {
-        setToast("Not enough credits — keep the system running!");
-        return previous;
-      }
-      const next = { ...previous, coins: previous.coins - cost, lastSaved: Date.now() };
-      if (key === "cores") next.cores += 1;
-      if (key === "clock") next.clock = Math.round((next.clock + 0.15) * 100) / 100;
-      if (key === "cooling") next.cooling += 1;
-      if (key === "power") next.power += 1;
-      setToast(`${key.toUpperCase()} UPGRADED`);
-      return next;
-    });
+  const buyUpgrade = useCallback((key: UpgradeKey, quiet = false) => {
+    const previous = saveRef.current;
+    const cost = upgradeCost(key, previous);
+    if (previous.coins < cost) {
+      setToast("Not enough credits. Keep the processor running!");
+      return false;
+    }
+
+    const next: GameSave = { ...previous, coins: previous.coins - cost, lastSaved: Date.now() };
+    if (key === "cores") next.cores += 1;
+    if (key === "clock") next.clock = Math.round((next.clock + 0.15) * 100) / 100;
+    if (key === "cooling") next.cooling += 1;
+    if (key === "power") next.power += 1;
+    if (key === "gpu") next.gpu += 1;
+    if (key === "memory") next.memory += 1;
+    if (key === "bandwidth") next.bandwidth += 1;
+    if (key === "automation") next.automation += 1;
+    if (key === "serverRack") next.serverRack += 1;
+    if (key === "aiCore") next.aiCore += 1;
+    if (key === "multiplier") next.multiplierLevel += 1;
+
+    saveRef.current = next;
+    setSave(next);
+    if (!quiet) {
+      const messages: Record<UpgradeKey, string> = {
+        cores: "CPU CORE ADDED",
+        clock: "PROCESSOR CLOCK BOOSTED",
+        cooling: "THERMAL SYSTEM ENHANCED",
+        power: "POWER OUTPUT INCREASED",
+        gpu: "GPU PERFORMANCE UPGRADED",
+        memory: "MEMORY CAPACITY EXPANDED",
+        bandwidth: "DATA BANDWIDTH WIDENED",
+        automation: "AUTOMATION MODULE ONLINE",
+        serverRack: "SERVER RACK EXPANDED",
+        aiCore: "AI CORE SYNCHRONIZED",
+        multiplier: "PRODUCTION MULTIPLIER RAISED",
+      };
+      setToast(messages[key]);
+    }
+    return true;
   }, []);
 
   const stopUpgradeHold = useCallback(() => {
@@ -219,10 +300,12 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
 
   const startUpgradeHold = useCallback((key: UpgradeKey) => {
     stopUpgradeHold();
-    buyUpgrade(key);
+    if (!buyUpgrade(key)) return;
     holdDelayRef.current = window.setTimeout(() => {
-      holdRepeatRef.current = window.setInterval(() => buyUpgrade(key), 260);
-    }, 420);
+      holdRepeatRef.current = window.setInterval(() => {
+        if (!buyUpgrade(key, true)) stopUpgradeHold();
+      }, 150);
+    }, 380);
   }, [buyUpgrade, stopUpgradeHold]);
 
   useEffect(() => () => stopUpgradeHold(), [stopUpgradeHold]);
@@ -233,36 +316,35 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
   }, [save.cores]);
 
   const displayName = String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Operator");
-  const machineLevel = Math.max(1, save.cores + save.cooling + save.power + Math.floor(save.clock) - 13);
-  const upgrades: { key: UpgradeKey; title: string; detail: string; level: number; cost: number; icon: string; stat: string }[] = [
-    { key: "cores", title: "Extra cores", detail: "More workers for your processor", level: save.cores, cost: upgradeCost("cores", save), icon: "▦", stat: "+1 CORE" },
-    { key: "clock", title: "Clock speed", detail: "Increase processing frequency", level: save.clock, cost: upgradeCost("clock", save), icon: "◷", stat: "+0.15 GHZ" },
-    { key: "cooling", title: "Cooling system", detail: "Keep temperatures under control", level: save.cooling, cost: upgradeCost("cooling", save), icon: "❄", stat: "+COOLING" },
-    { key: "power", title: "Power supply", detail: "Deliver more energy to your cores", level: save.power, cost: upgradeCost("power", save), icon: "ϟ", stat: "+POWER" },
+  const machineLevel = machineLevelFor(save);
+  const upgrades: { key: UpgradeKey; title: string; detail: string; level: number; cost: number; icon: string; stat: string; action: string; category: string }[] = [
+    { key: "cores", title: "CPU cores", detail: "Add another worker for parallel processing.", level: save.cores, cost: upgradeCost("cores", save), icon: "▦", stat: "+1 PROCESSOR CORE", action: "ADD CORE", category: "PROCESSING" },
+    { key: "clock", title: "Clock tuning", detail: "Push your processor to a higher frequency.", level: save.clock, cost: upgradeCost("clock", save), icon: "◷", stat: "+0.15 GHZ", action: "TUNE CLOCK", category: "FREQUENCY" },
+    { key: "cooling", title: "Liquid cooling", detail: "Control heat and stabilize sustained output.", level: save.cooling, cost: upgradeCost("cooling", save), icon: "❄", stat: "+THERMAL CONTROL", action: "BOOST COOLING", category: "THERMALS" },
+    { key: "power", title: "Power supply", detail: "Deliver stronger energy to every component.", level: save.power, cost: upgradeCost("power", save), icon: "ϟ", stat: "+POWER OUTPUT", action: "BOOST POWER", category: "ENERGY" },
+    { key: "gpu", title: "Graphics processor", detail: "Increase graphics throughput and production.", level: save.gpu, cost: upgradeCost("gpu", save), icon: "◈", stat: "+12% GPU OUTPUT", action: "BOOST GPU", category: "GRAPHICS" },
+    { key: "memory", title: "Memory modules", detail: "Expand capacity for more efficient workloads.", level: save.memory, cost: upgradeCost("memory", save), icon: "▤", stat: "+5.5% EFFICIENCY", action: "EXPAND RAM", category: "MEMORY" },
+    { key: "bandwidth", title: "Data bandwidth", detail: "Widen the data path between components.", level: save.bandwidth, cost: upgradeCost("bandwidth", save), icon: "⇄", stat: "+4% DATA FLOW", action: "WIDEN BANDWIDTH", category: "DATA" },
+    { key: "automation", title: "Automation bots", detail: "Automate repetitive processes for steady output.", level: save.automation, cost: upgradeCost("automation", save), icon: "⌘", stat: "+15% AUTOMATION", action: "AUTOMATE", category: "AUTOMATION" },
+    { key: "serverRack", title: "Server rack", detail: "Scale your machine with additional compute racks.", level: save.serverRack, cost: upgradeCost("serverRack", save), icon: "▥", stat: "+20% SERVER OUTPUT", action: "ADD SERVER", category: "INFRASTRUCTURE" },
+    { key: "aiCore", title: "AI core", detail: "Add an intelligent processing layer to your system.", level: save.aiCore, cost: upgradeCost("aiCore", save), icon: "✧", stat: "+25% AI PROCESSING", action: "UPGRADE AI CORE", category: "AI SYSTEMS" },
+    { key: "multiplier", title: "Production multiplier", detail: "Multiply the output of your full machine.", level: save.multiplierLevel, cost: upgradeCost("multiplier", save), icon: "×", stat: "+40% MULTIPLIER BONUS", action: "INCREASE MULTIPLIER", category: "MULTIPLIER" },
   ];
 
   return (
     <main className="game-shell">
       <UiFeedback theme="home"/>
-      {selectedGame && <header className="game-header">
-        <a className="brand" href="#top" onClick={() => setTab("home")}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
+      <header className="game-header">
+        <a className="brand" href="#top" onClick={event => { event.preventDefault(); setTab("home"); document.getElementById("top")?.scrollIntoView({ behavior: "smooth" }); }}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
         <div className="game-header-actions">
+          <button type="button" className="back-to-games" onClick={onExitToHub}><span>⌂</span> ALL GAMES</button>
           <WithdrawalCenter balance={save.coins}/>
           <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span></div>
         </div>
-      </header>}
-      {selectedGame && <PlatformNav page={tab} setPage={(page) => { setTab(page); if (page === "home") setSelectedGame(null); }} isAdmin={user?.app_metadata?.role === "admin"}/>}
+      </header>
+      <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"}/>
 
-      {!selectedGame && <section className="game-select-home" id="top">
-        <header className="select-home-header"><a className="brand" href="#top"><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a><div className="select-home-user"><span className="online-indicator"/>{displayName}</div></header>
-        <div className="select-home-intro"><span className="panel-kicker">NEXCORE GAME HUB</span><h1>Choose your <span>experience.</span></h1><p>One platform. Different worlds. Pick a game to access its own progress, tools, and resources.</p></div>
-        <div className="game-choice-grid">
-          <article className="game-choice-card machine-choice"><div className="choice-art"><div className="choice-orbit"/><div className="choice-chip">N</div><span className="choice-spark spark-a"/><span className="choice-spark spark-b"/></div><div className="choice-copy"><span className="choice-kicker">GAME 01 · AVAILABLE NOW</span><h2>Machine Idle</h2><p>Build your processor, expand your hardware, and grow your machine over time.</p><div className="choice-tags"><span>IDLE SIMULATION</span><span>UPGRADES</span><span>LEADERBOARD</span></div><button type="button" className="choice-play-button" onClick={() => { setSelectedGame("machine"); setTab("cpu"); }}>PLAY MACHINE IDLE <b>→</b></button></div></article>
-          <article className="game-choice-card coming-choice" aria-label="Dead End Job coming soon"><div className="coming-rgb-glow"/><div className="coming-content"><span className="choice-kicker">GAME 02 · IN DEVELOPMENT</span><h2>DEAD END JOB</h2><p>A new world is being prepared. More details coming soon.</p><span className="coming-soon-label">COMING SOON</span></div></article>
-        </div>
-        <footer className="select-home-footer"><span>© 2026 NEXCORE</span><span>POWERED BY NEXCORE</span></footer>
-      </section>}
-      <div className="game-content" id="top" style={{ display: !selectedGame || ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
+      <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
         <section className="welcome-row home-hero">
           <div className="home-hero-copy"><div className="eyebrow"><span className="pulse-dot"/> COMMAND CENTER <span className="eyebrow-muted">/ SYSTEM ONLINE</span></div><h1>Welcome back, <span>{displayName}.</span></h1><p>Your machine is running. Keep upgrading, build your processing power, and climb the rankings.</p><div className="home-hero-tags"><span>◈ MACHINE LVL {machineLevel}</span><span>● CLOUD SYNC ACTIVE</span></div></div>
           <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small><b>{money(income)}/sec</b> processing income</small><span className="wallet-progress-label">OPERATOR WALLET</span></div>
@@ -308,7 +390,35 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         <section className="upgrades-section" id="upgrades">
           <div className="section-heading"><div><span className="panel-kicker">RESEARCH & DEVELOPMENT</span><h2>Upgrade your hardware</h2></div><span className="section-caption">INVEST CREDITS · BOOST OUTPUT</span></div>
           <div className="upgrade-grid">
-            {upgrades.map(item => <article className="upgrade-card" key={item.key}><div className={`upgrade-icon ${item.key}`}>{item.icon}</div><div className="upgrade-copy"><div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div><p>{item.detail}</p><div className="upgrade-bottom"><small>{item.stat}</small><button type="button" className="upgrade-buy-button" disabled={save.coins < item.cost} onPointerDown={event => { if (event.button !== 0) return; event.preventDefault(); startUpgradeHold(item.key); }} onPointerUp={stopUpgradeHold} onPointerCancel={stopUpgradeHold} onPointerLeave={stopUpgradeHold} onContextMenu={event => event.preventDefault()} onClick={event => { if (event.detail === 0) buyUpgrade(item.key); }} aria-label="Buy upgrade; hold to purchase repeatedly"><span>{money(item.cost)}</span><b>＋</b></button></div></div></article>)}
+            {upgrades.map(item => <article className="upgrade-card" key={item.key}>
+              <div className={`upgrade-icon ${item.key}`}>{item.icon}</div>
+              <div className="upgrade-copy">
+                <div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div>
+                <p>{item.detail}</p>
+                <div className="upgrade-bottom"><small>{item.stat}</small><span className="upgrade-category">{item.category}</span></div>
+                <button
+                  type="button"
+                  className="upgrade-buy-button"
+                  disabled={save.coins < item.cost}
+                  onPointerDown={event => {
+                    if (event.button !== 0) return;
+                    event.preventDefault();
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    startUpgradeHold(item.key);
+                  }}
+                  onPointerUp={stopUpgradeHold}
+                  onPointerCancel={stopUpgradeHold}
+                  onLostPointerCapture={stopUpgradeHold}
+                  onContextMenu={event => event.preventDefault()}
+                  onClick={event => { if (event.detail === 0) buyUpgrade(item.key); }}
+                  aria-label={`${item.action}, costs ${money(item.cost)}. Hold to purchase repeatedly.`}
+                >
+                  <span className="upgrade-buy-action">{item.action}</span>
+                  <b>{money(item.cost)} <i>＋</i></b>
+                </button>
+                <small className="upgrade-hold-hint">TAP TO BUY · HOLD TO AUTO-BUY</small>
+              </div>
+            </article>)}
           </div>
         </section>
 
@@ -318,9 +428,14 @@ export default function IdleCpuGame({ user, onSignOut }: IdleCpuGameProps) {
         </section>
         <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>POWERED BY NEXCORE</span></footer>
       </div>
-      {selectedGame && <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />}
+      <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
-      {!ready && <div className="loading-cover"><div className="boot-mark">▦</div><span>LOADING YOUR MACHINE</span></div>}
+      {!ready && <div className="loading-cover" role="status" aria-live="polite">
+          <div className="boot-reactor" aria-hidden="true"><i className="boot-ring ring-a"/><i className="boot-ring ring-b"/><i className="boot-ring ring-c"/><b>N</b><span className="boot-pulse"/></div>
+          <div className="boot-copy"><span className="panel-kicker">NEXCORE INITIALIZATION</span><h2>Bringing your machine online</h2><p>RESTORING CLOUD SAVE · CALIBRATING HARDWARE</p></div>
+          <div className="boot-progress"><i/></div>
+          <div className="boot-checkpoints"><span>AUTH</span><i/><span>CLOUD SYNC</span><i/><span>HARDWARE</span><i/><span>READY</span></div>
+        </div>}
     </main>
   );
 }
