@@ -3,11 +3,7 @@
 import { FormEvent, useState } from "react";
 import { getSupabaseBrowserClient, hasSupabaseEnv } from "@/lib/supabase";
 
-interface AuthPanelProps {
-  onGuest: () => void;
-}
-
-export default function AuthPanel({ onGuest }: AuthPanelProps) {
+export default function AuthPanel() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +17,7 @@ export default function AuthPanel({ onGuest }: AuthPanelProps) {
     event.preventDefault();
     setMessage("");
     if (!configured) {
-      setMessage("Account login is not connected yet. Add your Supabase keys in .env.local, or continue as a guest.");
+      setMessage("Account sign-in is temporarily unavailable. Please try again later.");
       return;
     }
     const supabase = getSupabaseBrowserClient();
@@ -102,8 +98,7 @@ export default function AuthPanel({ onGuest }: AuthPanelProps) {
             </form>
             <div className="auth-divider"><span /> OR CONTINUE WITH <span /></div>
             <button className="google-button" onClick={googleLogin} disabled={busy}><span className="google-g">G</span> Google</button>
-            <button className="guest-button" onClick={onGuest}>CONTINUE AS GUEST <span>↗</span></button>
-            {!configured && <p className="setup-note">Guest mode is ready. Connect Supabase to activate real accounts and cloud saves.</p>}
+            {!configured && <p className="setup-note">Account services are currently unavailable. Please contact the site administrator.</p>}
           </div>
           <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>
         </div>
