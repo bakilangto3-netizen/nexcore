@@ -177,7 +177,7 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
     <main className="game-shell">
       <header className="game-header">
         <a className="brand" href="#top" onClick={() => setTab("home")}><span className="brand-icon">▦</span><span>NEX<span className="brand-accent">CORE</span><small>BUILD · UPGRADE · DOMINATE</small></span></a>
-        <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} />
+        <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} balance={save.coins} />
         <div className="profile-chip"><span className="online-indicator"/><span className="profile-name">{displayName}</span><button onClick={onSignOut} title="Sign out" aria-label="Sign out">↪</button></div>
       </header>
 
