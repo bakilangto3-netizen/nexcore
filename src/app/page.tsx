@@ -9,7 +9,8 @@ import type { User } from "@supabase/supabase-js";
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
   const [guestMode, setGuestMode] = useState(false);
-  const [authReady, setAuthReady] = useState(false);\n  const [accessBlocked, setAccessBlocked] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [accessBlocked, setAccessBlocked] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -38,7 +39,13 @@ export default function HomePage() {
     };
   }, []);
 
-  async function clearBlockedSession() {\n    const supabase = getSupabaseBrowserClient();\n    if (supabase) await supabase.auth.signOut();\n    setAccessBlocked(false);\n  }\n\n  async function signOut() {
+  async function clearBlockedSession() {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) await supabase.auth.signOut();
+    setAccessBlocked(false);
+  }
+
+  async function signOut() {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
     setUser(null);
@@ -49,7 +56,11 @@ export default function HomePage() {
     return <main className="boot-screen"><div className="boot-mark">▦</div><span>INITIALIZING SYSTEM</span><div className="boot-line"><i /></div></main>;
   }
 
-  if (accessBlocked) {\n    return <main className="boot-screen"><div className="boot-mark">!</div><h1>Account access restricted</h1><p>Please contact the NEXCORE administrator.</p><button className="platform-primary" onClick={clearBlockedSession}>BACK TO SIGN IN</button></main>;\n  }\n\n  if (!user && !guestMode) {
+  if (accessBlocked) {
+    return <main className="boot-screen"><div className="boot-mark">!</div><h1>Account access restricted</h1><p>Please contact the NEXCORE administrator.</p><button className="platform-primary" onClick={clearBlockedSession}>BACK TO SIGN IN</button></main>;
+  }
+
+  if (!user && !guestMode) {
     return <AuthPanel onGuest={() => setGuestMode(true)} />;
   }
 
