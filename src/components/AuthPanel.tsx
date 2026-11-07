@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { getSupabaseBrowserClient, hasSupabaseEnv } from "@/lib/supabase";
+import UiFeedback from "@/components/UiFeedback";
 
 export default function AuthPanel() {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -73,6 +74,7 @@ export default function AuthPanel() {
 
   return (
     <main className="auth-page">
+      <UiFeedback theme="auth"/>
       <div className="auth-orbit orbit-one" />
       <div className="auth-orbit orbit-two" />
       <div className="auth-topline"><span className="tiny-chip">▦</span><span>NEX<span className="gold">CORE</span></span><span className="auth-topline-right">SYSTEM ACCESS <b>V.01</b></span></div>
@@ -81,6 +83,12 @@ export default function AuthPanel() {
           <div className="eyebrow"><span className="pulse-dot" /> NEXCORE SYSTEM ONLINE</div>
           <h1>Build your<br /><span>own machine.</span></h1>
           <p>Start small. Upgrade smart. Turn your tiny processor into a powerful digital engine.</p>
+          <div className="auth-holo-scene" aria-hidden="true">
+            <div className="holo-orbit holo-orbit-a"></div><div className="holo-orbit holo-orbit-b"></div><div className="holo-orbit holo-orbit-c"></div>
+            <div className="holo-core"><span>N</span><i></i></div>
+            <span className="holo-node holo-node-a"></span><span className="holo-node holo-node-b"></span><span className="holo-node holo-node-c"></span>
+            <span className="holo-caption">NEXCORE // CORE ENGINE</span>
+          </div>
           <div className="intro-specs"><div><b>04</b><span>UPGRADE PATHS</span></div><i /><div><b>∞</b><span>IDLE PROGRESS</span></div></div>
         </div>
         <div className="auth-card-wrap">
@@ -103,7 +111,7 @@ export default function AuthPanel() {
           <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>
         </div>
       </section>
-      <footer className="auth-footer"><span>© 2026 NEXCORE</span><span>POWERED BY CURIOSITY</span></footer>
+      <footer className="auth-footer"><span>© 2026 NEXCORE</span><span>POWERED BY NEXCORE</span></footer>
     </main>
   );
 }
