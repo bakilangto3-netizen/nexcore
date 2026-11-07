@@ -93,6 +93,8 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   const [tab, setTab] = useState<PageKey>("home");
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
+  const holdDelayRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const holdRepeatRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
   const resetSeenRef = useRef<string | null>(null);
   const saveRef = useRef<GameSave>(save);
   saveRef.current = save;
