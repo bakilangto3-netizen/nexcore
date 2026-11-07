@@ -40,7 +40,7 @@ export default function PlatformPanels({ page, user, balance, onRedeem, onToast 
   useEffect(() => {
     if (!supabase || page !== "leaderboard") return;
     setLoading(true);
-    supabase.from("nexcore_leaderboard").select("display_name,cores,total_earned,updated_at").limit(100)
+    supabase.rpc("get_nexcore_leaderboard")
       .then(({ data, error }) => { if (error) onToast("Leaderboard is not available yet."); else setLeaders((data || []) as LeaderRow[]); setLoading(false); });
   }, [page, supabase, onToast]);
 
