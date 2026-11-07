@@ -243,7 +243,8 @@ export default function IdleCpuGame({ user, onSignOut, isGuest }: IdleCpuGamePro
         </section>
         <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>KEEP BUILDING. KEEP PROCESSING.</span></footer>
       </div>
-      <PlatformPanels page={tab} user={user} balance={save.coins} onRedeem={addRedeemReward} onToast={notify} />\n      {toast && <div className="toast-message" role="status">✦ {toast}</div>}
+      <PlatformPanels page={tab} user={user} balance={save.coins} onRedeem={addRedeemReward} onToast={notify} />
+      {toast && <div className="toast-message" role="status">✦ {toast}</div>}
       {!ready && <div className="loading-cover"><div className="boot-mark">▦</div><span>LOADING YOUR MACHINE</span></div>}
     </main>
   );
