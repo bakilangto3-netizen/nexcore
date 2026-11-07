@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/AuthPanel";
 import IdleCpuGame from "@/components/IdleCpuGame";
 import GameSelection from "@/components/GameSelection";
@@ -13,6 +13,7 @@ export default function HomePage() {
   const [accessBlocked, setAccessBlocked] = useState(false);
   const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
   const [showSessionBoot, setShowSessionBoot] = useState(false);
+  const userRef = useRef<User | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -28,23 +29,47 @@ export default function HomePage() {
         const { data: profile } = await supabase.from("profiles").select("banned").eq("user_id", data.user.id).maybeSingle();
         if (profile?.banned) { setAccessBlocked(true); setUser(null); setAuthReady(true); return; }
       }
+      userRef.current = data.user;
       setUser(data.user);
       setAuthReady(true);
     }).catch(() => {
       if (alive) setAuthReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
-      if (!nextUser) { setUser(null); return; }
-      setShowSessionBoot(true);
+      if (!nextUser) {
+        userRef.current = null;
+        setUser(null);
+        setActiveGame(null);
+        setShowSessionBoot(false);
+        return;
+      }
+
+      const isNewAccountSession = userRef.current?.id !== nextUser.id;
+      userRef.current = nextUser;
+      if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        setShowSessionBoot(true);
+      }
+
       void (async () => {
         const { data: profile } = await supabase.from("profiles").select("banned").eq("user_id", nextUser.id).maybeSingle();
-        if (profile?.banned) { setAccessBlocked(true); setUser(null); setShowSessionBoot(false); return; }
+        if (profile?.banned) {
+          userRef.current = null;
+          setAccessBlocked(true);
+          setUser(null);
+          setShowSessionBoot(false);
+          return;
+        }
+
         setUser(nextUser);
         setAccessBlocked(false);
-        setActiveGame(null);
-        window.setTimeout(() => setShowSessionBoot(false), 1450);
+        if (isNewAccountSession) setActiveGame(null);
+        if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+          window.setTimeout(() => setShowSessionBoot(false), 1450);
+        } else {
+          setShowSessionBoot(false);
+        }
       })();
     });
 
@@ -85,6 +110,7 @@ export default function HomePage() {
   async function signOut() {
     const supabase = getSupabaseBrowserClient();
     if (supabase) await supabase.auth.signOut();
+    userRef.current = null;
     setUser(null);
     setActiveGame(null);
   }
