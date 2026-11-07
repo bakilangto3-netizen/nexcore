@@ -389,13 +389,17 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
 
         <section className="upgrades-section" id="upgrades">
           <div className="section-heading"><div><span className="panel-kicker">RESEARCH & DEVELOPMENT</span><h2>Upgrade your hardware</h2></div><span className="section-caption">INVEST CREDITS · BOOST OUTPUT</span></div>
-          <div className="upgrade-grid">
-            {upgrades.map(item => <article className="upgrade-card" key={item.key}>
-              <div className={`upgrade-icon ${item.key}`}>{item.icon}</div>
-              <div className="upgrade-copy">
-                <div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div>
-                <p>{item.detail}</p>
-                <div className="upgrade-bottom"><small>{item.stat}</small><span className="upgrade-category">{item.category}</span></div>
+          <div className="upgrade-grid compact-shop-grid">
+            {upgrades.map(item => <article className="upgrade-card compact-shop-card" key={item.key}>
+              <div className="upgrade-card-head">
+                <div className={`upgrade-icon ${item.key}`}>{item.icon}</div>
+                <div className="upgrade-copy">
+                  <div className="upgrade-title-row"><h3>{item.title}</h3><span>LVL {item.level}</span></div>
+                  <p>{item.detail}</p>
+                </div>
+              </div>
+              <div className="compact-shop-footer">
+                <small>{item.stat}</small>
                 <button
                   type="button"
                   className="upgrade-buy-button"
@@ -416,9 +420,9 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                   <span className="upgrade-buy-action">{item.action}</span>
                   <b>{money(item.cost)} <i>＋</i></b>
                 </button>
-                <small className="upgrade-hold-hint">TAP TO BUY · HOLD TO AUTO-BUY</small>
               </div>
             </article>)}
+          </div>
           </div>
         </section>
 

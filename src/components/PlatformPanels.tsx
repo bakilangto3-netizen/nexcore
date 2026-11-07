@@ -3,12 +3,27 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import WalletLogo from "@/components/WalletLogo";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "admin" | "settings";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
 type LeaderRow = { user_id: string; display_name: string; cores: number; total_earned: number; credits: number; machine_level: number; updated_at: string; last_seen_at: string | null };
 type RedeemCodeRow = { code: string; reward: number; active: boolean; max_uses: number; uses: number; created_at: string; expires_at: string | null };
 type ClaimRow = { id: number; code: string; reward: number; created_at: string; user_id: string; display_name: string };
+type WithdrawalRequestRow = {
+  id: number;
+  user_id: string;
+  method: "GCash" | "PayMaya" | "Maya" | "PayPal";
+  account_label: string;
+  credits: number;
+  reference_value: number;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+  reviewed_at: string | null;
+  receipt_object_path: string | null;
+  receipt_uploaded_at: string | null;
+  display_name: string;
+};
 
 export const platformPages: { id: PageKey; label: string; icon: string }[] = [
   { id: "home", label: "Home", icon: "home" },
@@ -23,6 +38,8 @@ function NavIcon({ name }: { name: string }) {
     {name === "redeem" && <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5v-2a3 3 0 0 0 0-5v-2Z"/><path d="M13 7.5v1m0 3v1m0 3v1"/></>}
     {name === "settings" && <><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 13.5 1.1.85-1.5 2.6-1.35-.5a7.9 7.9 0 0 1-1.7 1l-.25 1.5h-3.1l-.25-1.5a7.9 7.9 0 0 1-1.7-1l-1.35.5-1.5-2.6 1.1-.85a7.5 7.5 0 0 1 0-2l-1.1-.85 1.5-2.6 1.35.5a7.9 7.9 0 0 1 1.7-1l.25-1.5h3.1l.25 1.5a7.9 7.9 0 0 1 1.7 1l1.35-.5 1.5 2.6-1.1.85a7.5 7.5 0 0 1 0 2Z"/></>}
     {name === "admin" && <><path d="M12 3 20 6v5.3c0 4.6-3.2 7.8-8 9.7-4.8-1.9-8-5.1-8-9.7V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>}
+    {name === "create" && <><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></>}
+    {name === "history" && <><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></>}
   </svg>;
 }
 
@@ -44,7 +61,12 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [redeemCodes, setRedeemCodes] = useState<RedeemCodeRow[]>([]);
   const [claims, setClaims] = useState<ClaimRow[]>([]);
-  const [adminTab, setAdminTab] = useState<"overview" | "codes" | "claims">("overview");
+  const [withdrawalRequests, setWithdrawalRequests] = useState<WithdrawalRequestRow[]>([]);
+  const [adminTab, setAdminTab] = useState<"overview" | "codes" | "claims" | "withdrawals">("overview");
+  const [showCreateCode, setShowCreateCode] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState<number | null>(null);
+  const [reviewBusy, setReviewBusy] = useState<number | null>(null);
+  const [receiptLinks, setReceiptLinks] = useState<Record<number, string>>({});
   const [selectedPlayer, setSelectedPlayer] = useState<LeaderRow | null>(null);
   const [adminSearch, setAdminSearch] = useState("");
   const [adminMessage, setAdminMessage] = useState("");
@@ -61,34 +83,88 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const [reward, setReward] = useState("500");
   const [maxUses, setMaxUses] = useState("25");
 
+
+  useEffect(() => {
+    if (!["leaderboard", "redeem", "settings", "admin"].includes(page)) return;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const root = document.documentElement;
+    const old = {
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      bodyPaddingRight: body.style.paddingRight,
+      rootOverflow: root.style.overflow,
+    };
+    const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+    root.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = "-" + scrollY + "px";
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    if (scrollbarWidth) body.style.paddingRight = scrollbarWidth + "px";
+    return () => {
+      body.style.position = old.bodyPosition;
+      body.style.top = old.bodyTop;
+      body.style.left = old.bodyLeft;
+      body.style.right = old.bodyRight;
+      body.style.width = old.bodyWidth;
+      body.style.overflow = old.bodyOverflow;
+      body.style.paddingRight = old.bodyPaddingRight;
+      root.style.overflow = old.rootOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [page]);
+
   const refreshAdminData = useCallback(async () => {
     if (!supabase || !isAdmin) return;
     setLoading(true);
     setAdminMessage("");
-    const [playersResult, codesResult, claimsResult] = await Promise.all([
+    const [playersResult, codesResult, claimsResult, withdrawalResult] = await Promise.all([
       supabase.from("profiles").select("user_id,display_name,banned,created_at").order("created_at", { ascending: false }).limit(100),
       supabase.from("redeem_codes").select("code,reward,active,max_uses,uses,created_at,expires_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(100),
       supabase.from("redemption_claims").select("id,code,reward,created_at,user_id").order("created_at", { ascending: false }).limit(250),
+      supabase.from("withdrawal_requests").select("id,user_id,method,account_label,credits,reference_value,status,created_at,reviewed_at,receipt_object_path,receipt_uploaded_at").order("created_at", { ascending: false }).limit(100),
     ]);
     if (playersResult.error) setAdminMessage(playersResult.error.message);
     else setProfiles((playersResult.data || []) as ProfileRow[]);
     if (codesResult.error) setAdminMessage(current => current || codesResult.error.message);
     else setRedeemCodes((codesResult.data || []) as RedeemCodeRow[]);
+
+    const rawClaims = (claimsResult.data || []) as Omit<ClaimRow, "display_name">[];
+    const rawRequests = (withdrawalResult.data || []) as Omit<WithdrawalRequestRow, "display_name">[];
     if (claimsResult.error) {
-      setAdminMessage(current => current || "Redemption history could not be loaded. Check the admin table permissions.");
+      setAdminMessage(current => current || "Redemption history could not be loaded. Check admin table permissions.");
       setClaims([]);
-    } else {
-      const rawClaims = (claimsResult.data || []) as Omit<ClaimRow, "display_name">[];
-      const ids = Array.from(new Set(rawClaims.map(row => row.user_id)));
-      let nameById = new Map<string, string>();
-      if (ids.length) {
-        const { data: claimProfiles } = await supabase.from("profiles").select("user_id,display_name").in("user_id", ids);
-        nameById = new Map((claimProfiles || []).map((row: { user_id: string; display_name: string }) => [row.user_id, row.display_name]));
-      }
+    }
+    if (withdrawalResult.error) {
+      setAdminMessage(current => current || "Withdrawal records could not be loaded. Check the admin review permissions.");
+      setWithdrawalRequests([]);
+    }
+
+    const ids = Array.from(new Set([
+      ...rawClaims.map(row => row.user_id),
+      ...rawRequests.map(row => row.user_id),
+    ]));
+    let nameById = new Map<string, string>();
+    if (ids.length) {
+      const { data: rows, error: namesError } = await supabase.from("profiles").select("user_id,display_name").in("user_id", ids);
+      if (namesError) setAdminMessage(current => current || "Player names could not be loaded for the activity records.");
+      nameById = new Map((rows || []).map((row: { user_id: string; display_name: string }) => [row.user_id, row.display_name]));
+    }
+    if (!claimsResult.error) {
       setClaims(rawClaims.map(row => ({ ...row, display_name: nameById.get(row.user_id) || "Unknown player" })));
     }
+    if (!withdrawalResult.error) {
+      setWithdrawalRequests(rawRequests.map(row => ({ ...row, display_name: nameById.get(row.user_id) || "Unknown player" })));
+    }
     setLoading(false);
-  }, [supabase, isAdmin]);
+  }, [supabase, isAdmin]);  }, [supabase, isAdmin]);
 
   useEffect(() => {
     if (!supabase || page !== "leaderboard") return;
@@ -100,6 +176,17 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   useEffect(() => {
     if (page === "admin" && isAdmin) void refreshAdminData();
   }, [page, isAdmin, refreshAdminData]);
+
+  useEffect(() => {
+    if (!supabase || page !== "admin" || !isAdmin) return;
+    const channel = supabase
+      .channel("nexcore-admin-withdrawal-queue")
+      .on("postgres_changes", { event: "*", schema: "public", table: "withdrawal_requests" }, () => {
+        void refreshAdminData();
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [page, isAdmin, supabase, refreshAdminData]);
 
   if (["home","cpu","lab","stats"].includes(page)) return null;
 
@@ -189,6 +276,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     setCodeBusy("");
     if (error) return onToast(error.message);
     setAdminCode("");
+    setShowCreateCode(false);
     await refreshAdminData();
     setAdminTab("codes");
     onToast("Redeem code created and added to the code list.");
@@ -215,6 +303,65 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     setRedeemCodes(rows => rows.filter(item => item.code !== row.code));
     await refreshAdminData();
     onToast(data === "archived" ? "Code archived. Existing redemption records were preserved." : "Unused redeem code deleted.");
+  }
+
+  async function uploadWithdrawalReceipt(row: WithdrawalRequestRow, file: File) {
+    if (!supabase || !isAdmin) return;
+    const allowed = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
+    if (!allowed.includes(file.type)) return onToast("Use a PNG, JPG, WEBP, or PDF receipt.");
+    if (file.size > 5 * 1024 * 1024) return onToast("Receipt files must be 5 MB or smaller.");
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-90) || "receipt";
+    const path = row.id + "/" + Date.now() + "-" + safeName;
+    setReceiptBusy(row.id);
+    const { error: uploadError } = await supabase.storage
+      .from("nexcore-withdrawal-receipts")
+      .upload(path, file, { upsert: false, contentType: file.type });
+    if (uploadError) {
+      setReceiptBusy(null);
+      return onToast("Receipt upload failed: " + uploadError.message);
+    }
+    const { data, error } = await supabase.rpc("admin_set_withdrawal_receipt", {
+      p_request_id: row.id,
+      p_receipt_object_path: path,
+    });
+    if (error || data !== true) {
+      await supabase.storage.from("nexcore-withdrawal-receipts").remove([path]);
+      setReceiptBusy(null);
+      return onToast(error?.message || "Receipt could not be attached to this request.");
+    }
+    setReceiptLinks(current => { const next = { ...current }; delete next[row.id]; return next; });
+    setReceiptBusy(null);
+    await refreshAdminData();
+    onToast("Demo receipt attached to the request.");
+  }
+
+  async function openWithdrawalReceipt(row: WithdrawalRequestRow) {
+    if (!supabase || !isAdmin || !row.receipt_object_path) return;
+    const { data, error } = await supabase.storage
+      .from("nexcore-withdrawal-receipts")
+      .createSignedUrl(row.receipt_object_path, 600);
+    if (error || !data?.signedUrl) return onToast(error?.message || "Receipt preview is unavailable.");
+    setReceiptLinks(current => ({ ...current, [row.id]: data.signedUrl }));
+  }
+
+  async function reviewWithdrawal(row: WithdrawalRequestRow, status: "approved" | "rejected") {
+    if (!supabase || !isAdmin) return;
+    if (row.status !== "pending") return onToast("This request has already been reviewed.");
+    if (status === "approved" && !row.receipt_object_path) {
+      return onToast("Attach a demo receipt before approving this request.");
+    }
+    const label = status === "approved" ? "approve" : "decline";
+    if (!window.confirm("Confirm " + label + " for request NX-" + String(row.id).padStart(6, "0") + "? This only changes the demo status; it does not transfer money.")) return;
+    setReviewBusy(row.id);
+    const { data, error } = await supabase.rpc("admin_review_withdrawal_request", {
+      p_request_id: row.id,
+      p_status: status,
+    });
+    setReviewBusy(null);
+    if (error) return onToast(error.message);
+    if (data !== true) return onToast("The request was already reviewed. Refresh the queue.");
+    await refreshAdminData();
+    onToast(status === "approved" ? "Request approved · demo status updated." : "Request declined.");
   }
 
   function formatLastSeen(timestamp: string | null) {
@@ -351,43 +498,38 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             <span className="admin-brand-mark"><NavIcon name="admin"/></span>
             <div><span className="panel-kicker">NEXCORE CONTROL ROOM</span><h2 id="admin-title">Admin console</h2></div>
           </div>
-          {isAdmin && <nav className="admin-modal-tabs" aria-label="Admin views">
-            <button type="button" className={adminTab === "overview" ? "active" : ""} onClick={() => setAdminTab("overview")}>Overview</button>
-            <button type="button" className={adminTab === "codes" ? "active" : ""} onClick={() => setAdminTab("codes")}>Codes list <b>{redeemCodes.length}</b></button>
-            <button type="button" className={adminTab === "claims" ? "active" : ""} onClick={() => setAdminTab("claims")}>Redeemed records <b>{claims.length}</b></button>
-          </nav>}
-          <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close admin console">×</button>
+          <div className="admin-header-actions">
+            {isAdmin && <>
+              <button className="admin-head-icon-button" type="button" title="Create redeem code" aria-label="Create redeem code" onClick={() => setShowCreateCode(true)}><NavIcon name="create"/></button>
+              <button className="admin-head-icon-button admin-head-withdrawals" type="button" title="Withdrawal records" aria-label="Withdrawal records" onClick={() => { setAdminTab("withdrawals"); void refreshAdminData(); }}><NavIcon name="history"/><span>Withdrawal Records</span></button>
+            </>}
+            <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close admin console">×</button>
+          </div>
         </header>
         <div className="admin-modal-body">
           {!isAdmin ? <div className="platform-panel panel-empty">Administrator permission is required.</div> : <>
             {adminMessage && <p className="admin-inline-message" role="status">{adminMessage}</p>}
             {adminTab === "overview" && <>
+              <div className="admin-content-tabs" aria-label="Admin sections">
+                <button type="button" className="active" onClick={() => setAdminTab("overview")}>Overview</button>
+                <button type="button" onClick={() => setAdminTab("codes")}>Codes <b>{redeemCodes.length}</b></button>
+                <button type="button" onClick={() => setAdminTab("claims")}>Redeemed <b>{claims.length}</b></button>
+              </div>
               <div className="admin-metrics">
                 <div className="admin-metric"><span>REGISTERED PLAYERS</span><b>{profiles.length}</b><small>Latest 100 accounts</small></div>
                 <div className="admin-metric"><span>REDEEM CODES</span><b>{redeemCodes.length}</b><small>{redeemCodes.filter(item => item.active).length} active</small></div>
                 <div className="admin-metric"><span>TOTAL REDEMPTIONS</span><b>{claims.length}</b><small>Latest 250 records</small></div>
               </div>
-              <div className="admin-grid">
-                <div className="platform-panel admin-card">
-                  <span className="panel-kicker">REWARD MANAGEMENT</span><h3>Create redeem code</h3>
-                  <form onSubmit={createCode}>
-                    <label htmlFor="admin-new-code">CODE</label><input id="admin-new-code" value={adminCode} onChange={e => setAdminCode(e.target.value.toUpperCase())} placeholder="NEXCORE-REWARD" required maxLength={40}/>
-                    <label htmlFor="admin-reward">REWARD CREDITS</label><input id="admin-reward" type="number" min="1" step="1" value={reward} onChange={e => setReward(e.target.value)} required/>
-                    <label htmlFor="admin-max-uses">MAXIMUM CLAIMS</label><input id="admin-max-uses" type="number" min="1" step="1" value={maxUses} onChange={e => setMaxUses(e.target.value)} required/>
-                    <button className="platform-primary" type="submit" disabled={codeBusy === "CREATE"}>{codeBusy === "CREATE" ? "CREATING…" : "CREATE REDEEM CODE"} <span>＋</span></button>
-                  </form>
-                  <button className="admin-open-records" type="button" onClick={() => setAdminTab("codes")}>OPEN CODE LIST <span>→</span></button>
-                </div>
-                <div className="platform-panel admin-card">
-                  <span className="panel-kicker">PLAYER MANAGEMENT</span><h3>Registered players</h3>
-                  <p className="admin-caption">Search accounts, manage access, and reset game progress. Passwords are never displayed.</p>
-                  <input className="admin-search" aria-label="Search players" placeholder="Search username or user ID…" value={adminSearch} onChange={e => setAdminSearch(e.target.value)}/>
-                  {loading ? <p className="panel-empty">Loading players…</p> : profiles.filter(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(profile => <div className="admin-user-row" key={profile.user_id}>
-                    <span><b>{profile.display_name}</b><small>{profile.user_id.slice(0,8)} · {profile.banned ? "Restricted" : "Active"}</small></span>
-                    <div><button type="button" className={profile.banned ? "admin-action-restore" : ""} onClick={() => setBanned(profile.user_id,!profile.banned)}>{profile.banned ? "Unban" : "Ban"}</button><button type="button" className="admin-action-reset" onClick={() => resetProgress(profile.user_id)}>Reset</button></div>
-                  </div>)}
-                  {!loading && profiles.length === 0 && <p className="panel-empty">No player profiles found.</p>}
-                </div>
+              <div className="platform-panel admin-card admin-player-card">
+                <span className="panel-kicker">PLAYER MANAGEMENT</span><h3>Registered players</h3>
+                <p className="admin-caption">Search accounts, manage access, and reset game progress. Passwords are never displayed.</p>
+                <input className="admin-search" aria-label="Search players" placeholder="Search username or user ID…" value={adminSearch} onChange={e => setAdminSearch(e.target.value)}/>
+                {loading ? <p className="panel-empty">Loading players…</p> : profiles.filter(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(profile => <div className="admin-user-row" key={profile.user_id}>
+                  <span><b>{profile.display_name}</b><small>{profile.user_id.slice(0,8)} · {profile.banned ? "Restricted" : "Active"}</small></span>
+                  <div><button type="button" className={profile.banned ? "admin-action-restore" : ""} onClick={() => setBanned(profile.user_id,!profile.banned)}>{profile.banned ? "Unban" : "Ban"}</button><button type="button" className="admin-action-reset" onClick={() => resetProgress(profile.user_id)}>Reset</button></div>
+                </div>)}
+                {!loading && profiles.length === 0 && <p className="panel-empty">No player profiles found.</p>}
+                {!loading && profiles.length > 0 && !profiles.some(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())) && <p className="panel-empty">No matching players found.</p>}
               </div>
             </>}
             {adminTab === "codes" && <div className="platform-panel admin-record-panel">
@@ -416,8 +558,60 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
                 </article>)}
               </div> : <p className="panel-empty">No one has redeemed a code yet.</p>}
             </div>}
+            {adminTab === "withdrawals" && <div className="platform-panel admin-record-panel admin-withdrawal-panel">
+              <div className="admin-record-heading">
+                <div><span className="panel-kicker">REQUEST REVIEW · DEMO ONLY</span><h3>Withdrawal Records</h3><p>Review status and attach a demo receipt. No funds are sent.</p></div>
+                <button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button>
+              </div>
+              {loading ? <p className="panel-empty">Loading withdrawal records…</p> : withdrawalRequests.length ? <div className="admin-withdrawal-list">
+                {withdrawalRequests.map(row => <article className="admin-withdrawal-row" key={row.id}>
+                  <div className="admin-withdrawal-main">
+                    <div className="admin-withdrawal-person">
+                      <WalletLogo brand={row.method}/>
+                      <div><b>{row.display_name}</b><small>NX-{String(row.id).padStart(6,"0")} · {new Date(row.created_at).toLocaleString()}</small></div>
+                    </div>
+                    <div className="admin-withdrawal-method"><span>{row.method}</span><small>{row.account_label}</small></div>
+                    <div className="admin-withdrawal-value"><b>{Number(row.credits).toLocaleString()}</b><small>GAME CREDITS</small></div>
+                    <div className="admin-withdrawal-reference"><b>₱{Number(row.reference_value).toFixed(2)}</b><small>DEMO REFERENCE</small></div>
+                    <span className={"admin-withdrawal-status " + row.status}>{row.status === "approved" ? "APPROVED" : row.status === "rejected" ? "DECLINED" : "PENDING"}</span>
+                  </div>
+                  <div className="admin-withdrawal-actions">
+                    {row.receipt_object_path ? <>
+                      <button type="button" className="admin-receipt-view" onClick={() => void openWithdrawalReceipt(row)}>VIEW RECEIPT</button>
+                      {receiptLinks[row.id] && <a className="admin-receipt-link" href={receiptLinks[row.id]} target="_blank" rel="noopener noreferrer">OPEN FILE ↗</a>}
+                      <small>Attached {row.receipt_uploaded_at ? new Date(row.receipt_uploaded_at).toLocaleString() : "receipt"}</small>
+                    </> : row.status === "pending" ? <label className="admin-receipt-upload">
+                      <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" disabled={receiptBusy === row.id} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadWithdrawalReceipt(row,file); event.currentTarget.value = ""; }}/>
+                      <NavIcon name="create"/><span>{receiptBusy === row.id ? "UPLOADING…" : "UPLOAD DEMO RECEIPT"}</span>
+                    </label> : <small className="admin-no-receipt">No receipt attached</small>}
+                    {row.status === "pending" && <>
+                      <button type="button" className="admin-withdraw-approve" disabled={reviewBusy === row.id || !row.receipt_object_path} title={!row.receipt_object_path ? "Attach a receipt first" : "Approve demo request"} onClick={() => void reviewWithdrawal(row,"approved")}>{reviewBusy === row.id ? "…" : "APPROVE"}</button>
+                      <button type="button" className="admin-withdraw-decline" disabled={reviewBusy === row.id} onClick={() => void reviewWithdrawal(row,"rejected")}>{reviewBusy === row.id ? "…" : "DECLINE"}</button>
+                    </>}
+                  </div>
+                  {row.reviewed_at && <small className="admin-withdrawal-reviewed">Reviewed {new Date(row.reviewed_at).toLocaleString()}</small>}
+                </article>)}
+              </div> : <div className="panel-empty">No withdrawal requests have been submitted.</div>}
+            </div>}
           </>}
         </div>
+        {showCreateCode && isAdmin && <div className="admin-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateCode(false); }}>
+          <section className="admin-create-modal" role="dialog" aria-modal="true" aria-labelledby="create-code-title">
+            <header className="admin-create-head">
+              <div><span className="panel-kicker">REWARD MANAGEMENT</span><h3 id="create-code-title">Create redeem code</h3><p>Set the reward value and claim limit.</p></div>
+              <button type="button" className="admin-modal-close" aria-label="Close create code" onClick={() => setShowCreateCode(false)}>×</button>
+            </header>
+            <form className="admin-create-form" onSubmit={createCode}>
+              <label htmlFor="admin-new-code">REDEEM CODE</label>
+              <input id="admin-new-code" value={adminCode} onChange={e => setAdminCode(e.target.value.toUpperCase())} placeholder="NEXCORE-REWARD" required maxLength={40}/>
+              <div className="admin-create-fields">
+                <div><label htmlFor="admin-reward">REWARD CREDITS</label><input id="admin-reward" type="number" min="1" step="1" value={reward} onChange={e => setReward(e.target.value)} required/></div>
+                <div><label htmlFor="admin-max-uses">MAXIMUM CLAIMS</label><input id="admin-max-uses" type="number" min="1" step="1" value={maxUses} onChange={e => setMaxUses(e.target.value)} required/></div>
+              </div>
+              <button className="platform-primary" type="submit" disabled={codeBusy === "CREATE"}>{codeBusy === "CREATE" ? "CREATING…" : "CREATE CODE"} <span>＋</span></button>
+            </form>
+          </section>
+        </div>}
       </section>
     </div>}
   </section>;

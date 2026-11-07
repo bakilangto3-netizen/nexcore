@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import WalletLogo from "@/components/WalletLogo";
 
-type Method = "GCash" | "Maya" | "MariBank" | "PayPal";
+type Method = "GCash" | "PayMaya" | "Maya" | "PayPal";
 type WithdrawalStatus = "pending" | "approved" | "rejected";
 type WithdrawalRecord = {
   id: number;
@@ -16,11 +17,11 @@ type WithdrawalRecord = {
   created_at: string;
 };
 
-const methods: { name: Method; mark: string; detail: string; tone: string }[] = [
-  { name: "GCash", mark: "G", detail: "GCash", tone: "gcash" },
-  { name: "Maya", mark: "M", detail: "Maya", tone: "maya" },
-  { name: "MariBank", mark: "MB", detail: "MariBank", tone: "maribank" },
-  { name: "PayPal", mark: "P", detail: "PayPal", tone: "paypal" },
+const methods: { name: Method; detail: string; note: string }[] = [
+  { name: "GCash", detail: "GCash", note: "Digital wallet" },
+  { name: "PayMaya", detail: "PayMaya", note: "Legacy name · now Maya" },
+  { name: "Maya", detail: "Maya", note: "Current brand" },
+  { name: "PayPal", detail: "PayPal", note: "Digital wallet" },
 ];
 const pesoFor = (credits: number) => Number((5 + ((credits - 1_000_000) / 4_000_000) * 5).toFixed(2));
 const recordLabel = (id: number) => "NX-" + String(id).padStart(6, "0");
@@ -147,7 +148,7 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
           </header>
           {historyOpen ? <div className="withdraw-history-body">
             {loading ? <div className="withdraw-empty"><span>◷</span><b>Loading requests</b><small>Syncing your account records.</small></div> : records.length === 0 ? <div className="withdraw-empty"><span>◷</span><b>No requests yet</b><small>Your submitted requests will appear here.</small></div> : records.map(record => <article className="withdraw-record" key={record.id}>
-              <div className="withdraw-record-top"><div className="withdraw-record-brand"><span className={"withdraw-logo " + record.method.toLowerCase()}>{record.method === "MariBank" ? "MB" : record.method.slice(0,1)}</span><b>{record.method}</b></div><span className={"withdraw-status " + (record.status === "pending" ? "pending" : record.status === "rejected" ? "declined" : "complete")}>{statusCopy(record.status)}</span></div>
+              <div className="withdraw-record-top"><div className="withdraw-record-brand"><WalletLogo brand={record.method}/><b>{record.method}</b></div><span className={"withdraw-status " + (record.status === "pending" ? "pending" : record.status === "rejected" ? "declined" : "complete")}>{statusCopy(record.status)}</span></div>
               <div className="withdraw-record-value"><span>{Number(record.credits).toLocaleString()} credits</span><b>₱{Number(record.reference_value).toFixed(2)}</b></div>
               <small>{recordLabel(record.id)} · {new Date(record.created_at).toLocaleString()}</small>
               <small>Wallet label: {record.account_label}</small>
@@ -161,8 +162,8 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
               <div className="withdraw-section-title"><div><span>01 / DESTINATION</span><b>Choose a wallet</b></div><small>SELECT ONE</small></div>
               <div className="withdraw-method-grid">
                 {methods.map(item => <button type="button" key={item.name} aria-pressed={method === item.name} onClick={() => setMethod(item.name)} className={"withdraw-method " + (method === item.name ? "selected" : "")}>
-                  <span className={"withdraw-logo " + item.tone}>{item.mark}</span>
-                  <span className="withdraw-method-copy"><b>{item.detail}</b><small>Request destination</small></span>
+                  <WalletLogo brand={item.name}/>
+                  <span className="withdraw-method-copy"><b>{item.detail}</b><small>{item.note}</small></span>
                   <span className="withdraw-radio">{method === item.name ? "✓" : ""}</span>
                 </button>)}
               </div>

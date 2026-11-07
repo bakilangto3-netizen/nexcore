@@ -1072,3 +1072,129 @@ button:focus-visible { outline:2px solid rgba(109,237,159,.8);outline-offset:3px
  .platform-tool-body{padding:13px}
  .platform-tool-modal .redeem-panel{padding:20px 15px}
 }
+
+
+/* Compact NEXCORE shop: dense cards with a single clear purchase action */
+.compact-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.compact-shop-card{display:flex;flex-direction:column;gap:9px;min-height:0;padding:11px;border-radius:15px;background:linear-gradient(145deg,rgba(20,29,31,.98),rgba(10,16,19,.98))}
+.upgrade-card-head{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.compact-shop-card .upgrade-icon{width:32px;height:32px;flex:0 0 32px;border-radius:10px;font-size:16px}
+.compact-shop-card .upgrade-copy{min-width:0;flex:1}
+.compact-shop-card .upgrade-title-row{align-items:flex-start;gap:5px}
+.compact-shop-card .upgrade-title-row h3{font-size:10px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.compact-shop-card .upgrade-title-row span{font-size:7px;padding:3px 5px}
+.compact-shop-card .upgrade-copy p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;min-height:0;margin:5px 0 0;font-size:7px;line-height:1.35}
+.compact-shop-footer{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:auto}
+.compact-shop-footer>small{font:6px var(--mono);letter-spacing:.2px;color:#7da88b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-shop-card .upgrade-buy-button{width:auto;min-width:112px;min-height:34px;margin:0;padding:6px 9px;gap:6px;border-radius:10px!important;box-shadow:0 5px 12px rgba(46,202,127,.1)}
+.compact-shop-card .upgrade-buy-action{font-size:6px;letter-spacing:.1px;white-space:nowrap}
+.compact-shop-card .upgrade-buy-button b{font-size:7px}
+.compact-shop-card .upgrade-buy-button b i{font-size:10px}
+.compact-shop-card:hover{transform:translateY(-1px)}
+@media(max-width:1100px){.compact-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.compact-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.compact-shop-card{padding:9px;gap:8px}.compact-shop-card .upgrade-icon{width:29px;height:29px;flex-basis:29px}.compact-shop-card .upgrade-title-row h3{font-size:9px}.compact-shop-card .upgrade-title-row span{font-size:6px}.compact-shop-footer{align-items:stretch;flex-direction:column;gap:5px}.compact-shop-card .upgrade-buy-button{width:100%;min-width:0;min-height:34px}.compact-shop-footer>small{font-size:5.5px}}
+@media(max-width:370px){.compact-shop-grid{gap:6px}.compact-shop-card{padding:7px}.compact-shop-card .upgrade-card-head{gap:6px}.compact-shop-card .upgrade-title-row h3{font-size:8px}.compact-shop-card .upgrade-copy p{font-size:6px}}
+
+/* Prevent the page behind dialogs from dragging or bouncing on touch devices */
+html,body{max-width:100%;overflow-x:hidden}
+.game-shell{width:100%;max-width:100%;overflow-x:clip}
+.admin-overlay,.settings-overlay,.withdraw-overlay{overscroll-behavior:none;touch-action:none}
+.admin-modal,.settings-modal,.withdraw-modal{touch-action:pan-y;overscroll-behavior:contain}
+.admin-modal-body,.settings-modal,.withdraw-content,.withdraw-history-body{overscroll-behavior:contain;touch-action:pan-y}
+
+/* Small icon actions beside the admin close button */
+.admin-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto}
+.admin-head-icon-button{height:36px;min-width:36px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(105,224,154,.24);border-radius:11px;background:rgba(66,230,163,.065);color:#a4ebc1}
+.admin-head-icon-button:hover{border-color:rgba(105,224,154,.52);background:rgba(66,230,163,.13)}
+.admin-head-icon-button .nav-icon-svg{width:17px;height:17px}
+.admin-head-withdrawals{font-size:8px;font-weight:800;letter-spacing:.45px;white-space:nowrap}
+.admin-modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.admin-content-tabs{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:0 0 14px;padding:4px;border:1px solid rgba(255,255,255,.07);border-radius:999px;background:rgba(0,0,0,.2)}
+.admin-content-tabs button{padding:8px 13px;border:0;border-radius:999px;background:transparent;color:#91a297;font-size:8px;font-weight:800;white-space:nowrap}
+.admin-content-tabs button b{margin-left:3px;font:8px var(--mono)}
+.admin-content-tabs button.active{color:#0b2416;background:linear-gradient(120deg,#a6f3c5,#4cda93)}
+.admin-player-card{margin-top:14px}
+.admin-create-overlay{position:fixed;inset:0;z-index:170;display:grid;place-items:center;padding:12px;background:rgba(1,7,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none}
+.admin-create-modal{width:min(100%,490px);max-height:min(88dvh,680px);overflow-y:auto;overscroll-behavior:contain;padding:20px;border:1px solid rgba(115,215,159,.25);border-radius:20px;background:radial-gradient(ellipse at 0 0,rgba(66,230,163,.08),transparent 38%),linear-gradient(145deg,#15221e,#0a1110 72%);box-shadow:0 35px 100px rgba(0,0,0,.7);touch-action:pan-y}
+.admin-create-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.admin-create-head h3{margin:5px 0;font-size:17px;color:#e9f6ed}
+.admin-create-head p{margin:0;color:#83978a;font-size:9px}
+.admin-create-form{display:flex;flex-direction:column;gap:9px;margin-top:17px}
+.admin-create-form label,.admin-create-fields label{color:#91a39a;font:8px var(--mono);letter-spacing:1px}
+.admin-create-form input,.admin-create-fields input{width:100%;height:42px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#080e10;color:#eef5f0;padding:0 12px;outline:none}
+.admin-create-form input:focus,.admin-create-fields input:focus{border-color:rgba(66,230,163,.6)}
+.admin-create-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-create-fields>div{display:flex;flex-direction:column;gap:8px}
+.admin-create-form .platform-primary{width:100%;margin-top:7px;border-radius:11px!important}
+.admin-withdrawal-panel{margin-top:0}
+.admin-withdrawal-list{display:flex;flex-direction:column;padding:6px 16px 14px}
+.admin-withdrawal-row{padding:14px 3px;border-bottom:1px solid rgba(255,255,255,.06)}
+.admin-withdrawal-row:last-child{border-bottom:0}
+.admin-withdrawal-main{display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(100px,.9fr) auto auto auto;align-items:center;gap:13px}
+.admin-withdrawal-person{display:flex;align-items:center;gap:9px;min-width:0}
+.admin-withdrawal-person>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-withdrawal-person b{color:#e5f2e9;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-withdrawal-person small,.admin-withdrawal-method small,.admin-withdrawal-value small,.admin-withdrawal-reference small{color:#7b8e83;font-size:8px;line-height:1.4}
+.admin-withdrawal-method{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-withdrawal-method span{color:#dcebe1;font-size:9px;font-weight:700}
+.admin-withdrawal-method small{overflow-wrap:anywhere}
+.admin-withdrawal-value,.admin-withdrawal-reference{display:flex;flex-direction:column;gap:4px;text-align:right}
+.admin-withdrawal-value b{font:10px var(--mono);color:#a3eec1}
+.admin-withdrawal-reference b{font:10px var(--mono);color:#d7e6dc}
+.admin-withdrawal-status{padding:5px 7px;border-radius:7px;font:7px var(--mono);letter-spacing:.5px;white-space:nowrap}
+.admin-withdrawal-status.pending{color:#e8cd83;background:rgba(233,189,85,.09)}
+.admin-withdrawal-status.approved{color:#97edb7;background:rgba(66,230,163,.09)}
+.admin-withdrawal-status.rejected{color:#e6a0a0;background:rgba(225,90,90,.09)}
+.admin-withdrawal-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+.admin-withdrawal-actions button,.admin-receipt-upload{min-height:32px;padding:7px 11px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.035);color:#c3d5ca;font-size:7px;font-weight:800;letter-spacing:.5px}
+.admin-receipt-upload{display:inline-flex;align-items:center;gap:6px;border-color:rgba(110,220,157,.3);background:rgba(66,230,163,.07);color:#a3eac0;cursor:pointer}
+.admin-receipt-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.admin-receipt-upload .nav-icon-svg{width:14px;height:14px}
+.admin-withdrawal-actions .admin-withdraw-approve{border-color:rgba(91,218,140,.28);background:rgba(66,230,163,.1);color:#a6efc2}
+.admin-withdrawal-actions .admin-withdraw-decline{border-color:rgba(232,115,115,.24);background:rgba(232,115,115,.07);color:#e8aaaa}
+.admin-withdrawal-actions button:disabled{opacity:.35;cursor:not-allowed}
+.admin-withdrawal-actions small,.admin-no-receipt,.admin-withdrawal-reviewed{color:#778b7e;font-size:8px}
+.admin-withdrawal-actions .admin-receipt-view{border-color:rgba(110,220,157,.28);color:#a8edc2}
+.admin-receipt-link{color:#8ed7ff;font:8px var(--mono);text-decoration:underline}
+.admin-withdrawal-reviewed{display:block;margin-top:8px}
+.wallet-brand-icon{display:inline-grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border:1px solid rgba(255,255,255,.11);border-radius:12px;background:#f8fbff;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.wallet-brand-icon svg{width:31px;height:31px;display:block}
+.wallet-brand-gcash{background:#f5faff;border-color:rgba(0,119,255,.2)}
+.wallet-brand-paymaya{background:#f2fff9;border-color:rgba(18,166,122,.18)}
+.wallet-brand-maya{background:#f0fffb;border-color:rgba(0,165,142,.2)}
+.wallet-brand-paypal{background:#f5f8ff;border-color:rgba(0,48,135,.18)}
+.withdraw-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.withdraw-method{min-height:72px}
+.withdraw-method-copy small{white-space:normal}
+.withdraw-record-brand{display:flex;align-items:center;gap:9px}
+.withdraw-record-brand .wallet-brand-icon{width:34px;height:34px;flex-basis:34px}
+.withdraw-record-brand .wallet-brand-icon svg{width:27px;height:27px}
+@media(max-width:850px){
+ .admin-withdrawal-main{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ .admin-withdrawal-method{grid-column:1}
+ .admin-withdrawal-status{grid-column:2;grid-row:1;justify-self:end}
+ .admin-withdrawal-value,.admin-withdrawal-reference{grid-row:2;text-align:left}
+ .admin-withdrawal-reference{justify-self:end}
+}
+@media(max-width:600px){
+ .admin-header-actions{gap:5px}
+ .admin-head-icon-button{width:34px;height:34px;min-width:34px;padding:0}
+ .admin-head-withdrawals span{display:none}
+ .admin-modal-head{gap:7px;padding:12px}
+ .admin-modal-brand{min-width:0}
+ .admin-modal-brand h2{font-size:14px}
+ .admin-modal-body{padding:11px}
+ .admin-content-tabs{width:100%;justify-content:space-between}
+ .admin-content-tabs button{flex:1;padding:8px 5px;font-size:7px}
+ .admin-create-modal{padding:15px;border-radius:17px}
+ .admin-create-fields{gap:7px}
+ .admin-withdrawal-list{padding:4px 10px 10px}
+ .admin-withdrawal-main{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ .admin-withdrawal-person{grid-column:1}
+ .admin-withdrawal-method{grid-column:1}
+ .admin-withdrawal-value{grid-column:1;grid-row:3}
+ .admin-withdrawal-reference{grid-column:2;grid-row:3;justify-self:end}
+ .admin-withdrawal-status{grid-column:2;grid-row:1}
+ .admin-withdrawal-actions{gap:6px}
+ .admin-withdrawal-actions button,.admin-receipt-upload{font-size:6px;padding:7px 8px}
+}
