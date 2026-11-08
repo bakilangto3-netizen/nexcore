@@ -42,6 +42,8 @@ export default function HomePage() {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       if (!nextUser) {
+        window.sessionStorage.removeItem("nexcore-auth-pending");
+        window.sessionStorage.removeItem("nexcore-auth-kind");
         if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
         sessionBootTimerRef.current = null;
         sessionBootStartedAtRef.current = null;
