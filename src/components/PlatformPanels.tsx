@@ -138,14 +138,19 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
     y: Math.max(36, viewport.height - 58),
   };
   const radius = Math.min(142, Math.max(96, Math.min(viewport.width || 360, viewport.height || 760) * 0.28));
+  const itemHalfSize = (viewport.width || 360) <= 360 ? 38 : (viewport.width || 360) <= 540 ? 41 : 44;
+  const itemSafeX = itemHalfSize + 5;
+  const itemSafeY = itemHalfSize + 5;
   const radialItems = entries.map((item, index) => {
     const angle = -Math.PI / 2 + (index * Math.PI * 2) / entries.length;
-    const target = clampDockPoint(
-      viewPosition.x + Math.cos(angle) * radius,
-      viewPosition.y + Math.sin(angle) * radius,
-      viewport.width || 360,
-      viewport.height || 760,
-    );
+    const width = viewport.width || 360;
+    const height = viewport.height || 760;
+    const rawX = viewPosition.x + Math.cos(angle) * radius;
+    const rawY = viewPosition.y + Math.sin(angle) * radius;
+    const target = {
+      x: Math.min(Math.max(rawX, itemSafeX), Math.max(itemSafeX, width - itemSafeX)),
+      y: Math.min(Math.max(rawY, itemSafeY), Math.max(itemSafeY, height - itemSafeY)),
+    };
     return { item, index, dx: target.x - viewPosition.x, dy: target.y - viewPosition.y };
   });
 
