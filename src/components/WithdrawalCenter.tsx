@@ -12,8 +12,8 @@ type WithdrawalRecord = {
   method: Method;
   account_label: string;
   credits: number;
-  reference_value: number;
   status: WithdrawalStatus;
+  receipt_object_path: string | null;
   created_at: string;
 };
 
@@ -23,12 +23,25 @@ const methods: { name: Method; detail: string; note: string }[] = [
   { name: "Maya", detail: "Maya", note: "Current brand" },
   { name: "PayPal", detail: "PayPal", note: "Digital wallet" },
 ];
-const pesoFor = (credits: number) => Number((5 + ((credits - 1_000_000) / 4_000_000) * 5).toFixed(2));
 const recordLabel = (id: number) => "NX-" + String(id).padStart(6, "0");
 
-export default function WithdrawalCenter({ balance, user }: { balance: number; user: User | null }) {
+export default function WithdrawalCenter({
+  balance,
+  user,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  balance: number;
+  user: User | null;
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
+  hideTrigger?: boolean;
+}) {
   const supabase = getSupabaseBrowserClient();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [method, setMethod] = useState<Method>("GCash");
   const [accountLabel, setAccountLabel] = useState("");
@@ -38,6 +51,8 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
   const [clock, setClock] = useState(Date.now());
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState<number | null>(null);
+  const [receiptLinks, setReceiptLinks] = useState<Record<number, string>>({});
   const [message, setMessage] = useState("");
 
   const loadRecords = useCallback(async () => {
@@ -49,7 +64,7 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
     setLoading(true);
     const { data, error } = await supabase
       .from("withdrawal_requests")
-      .select("id,method,account_label,credits,reference_value,status,created_at")
+      .select("id,method,account_label,credits,status,created_at,receipt_object_path")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -95,6 +110,26 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
     return hours + "h " + minutes + "m remaining";
   }, [cooldown, remainingMs]);
 
+  async function viewReceipt(record: WithdrawalRecord) {
+    if (!supabase || !record.receipt_object_path) return;
+    const previewTab = window.open("about:blank", "_blank");
+    setReceiptBusy(record.id);
+    const { data, error } = await supabase.storage
+      .from("nexcore-withdrawal-receipts")
+      .createSignedUrl(record.receipt_object_path, 600);
+    setReceiptBusy(null);
+    if (error || !data?.signedUrl) {
+      previewTab?.close();
+      setMessage(error?.message || "Receipt is not available for this request.");
+      return;
+    }
+    if (previewTab) {
+      previewTab.opener = null;
+      previewTab.location.href = data.signedUrl;
+    }
+    setReceiptLinks(current => ({ ...current, [record.id]: data.signedUrl }));
+  }
+
   async function submitRequest() {
     if (!supabase || !user) return setMessage("Sign in to submit a request.");
     if (accountLabel.trim().length < 2) return setMessage("Enter a wallet label first.");
@@ -122,14 +157,14 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
   }
 
   const statusCopy = (status: WithdrawalStatus) => status === "approved"
-    ? "APPROVED · STATUS ONLY"
+    ? "APPROVED"
     : status === "rejected" ? "DECLINED" : "PENDING REVIEW";
 
   return (
     <>
-      <button className="withdraw-nav-button" onClick={() => { setOpen(true); setHistoryOpen(false); setMessage(""); void loadRecords(); }}>
+      {!hideTrigger && <button className="withdraw-nav-button" onClick={() => { setOpen(true); setHistoryOpen(false); setMessage(""); void loadRecords(); }}>
         <span className="withdraw-nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8h16"/><path d="M20 11h-4.5a2.5 2.5 0 0 0 0 5H20"/><path d="M15.5 13.5h.01"/><path d="M8 5V3.5h8V5"/></svg></span><span>Withdrawal</span>
-      </button>
+      </button>}
       {open && <div className="withdraw-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
         <section className="withdraw-modal" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
           <header className="withdraw-modal-head">
@@ -149,9 +184,14 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
           {historyOpen ? <div className="withdraw-history-body">
             {loading ? <div className="withdraw-empty"><span>◷</span><b>Loading requests</b><small>Syncing your account records.</small></div> : records.length === 0 ? <div className="withdraw-empty"><span>◷</span><b>No requests yet</b><small>Your submitted requests will appear here.</small></div> : records.map(record => <article className="withdraw-record" key={record.id}>
               <div className="withdraw-record-top"><div className="withdraw-record-brand"><WalletLogo brand={record.method}/><b>{record.method}</b></div><span className={"withdraw-status " + (record.status === "pending" ? "pending" : record.status === "rejected" ? "declined" : "complete")}>{statusCopy(record.status)}</span></div>
-              <div className="withdraw-record-value"><span>{Number(record.credits).toLocaleString()} credits</span><b>₱{Number(record.reference_value).toFixed(2)}</b></div>
+              <div className="withdraw-record-value"><span>REQUESTED CREDITS</span><b>{Number(record.credits).toLocaleString()}</b></div>
               <small>{recordLabel(record.id)} · {new Date(record.created_at).toLocaleString()}</small>
               <small>Wallet label: {record.account_label}</small>
+              {record.receipt_object_path && <div className="withdraw-record-receipt">
+                {receiptLinks[record.id]
+                  ? <a className="withdraw-view-receipt" href={receiptLinks[record.id]} target="_blank" rel="noopener noreferrer">VIEW RECEIPT ↗</a>
+                  : <button type="button" className="withdraw-view-receipt" disabled={receiptBusy === record.id} onClick={() => void viewReceipt(record)}>{receiptBusy === record.id ? "OPENING…" : "VIEW RECEIPT"}</button>}
+              </div>}
             </article>)}
           </div> : <div className="withdraw-content">
             <div className="withdraw-summary-row">
@@ -177,12 +217,12 @@ export default function WithdrawalCenter({ balance, user }: { balance: number; u
               <div className="withdraw-range"><span>MINIMUM 1,000,000</span><span>MAXIMUM 5,000,000</span></div>
             </section>
             <div className="withdraw-review-row">
-              <div><span>REFERENCE VALUE · DEMO</span><b>₱{validAmount ? pesoFor(credits).toFixed(2) : "—"}</b></div>
+              <div><span>REQUEST STATUS</span><b>Awaiting review</b></div>
               <div><span>REQUEST COOLDOWN</span><b className={cooldown ? "cooldown-active" : ""}>{cooldownText}</b></div>
             </div>
             {message && <p className="withdraw-message" role="status">{message}</p>}
-            <button className="withdraw-submit" onClick={() => void submitRequest()} disabled={submitting || loading || cooldown || !validAmount || balance < credits}><span>{submitting ? "SAVING REQUEST…" : "SUBMIT FOR REVIEW"}</span><span className="withdraw-submit-arrow">→</span></button>
-            <p className="withdraw-footnote"><span>ⓘ</span> Demo request and status tracking only. No money or game credits are transferred by submission or approval.</p>
+            <button className="withdraw-submit" onClick={() => void submitRequest()} disabled={submitting || loading || cooldown || !validAmount || balance < credits}><span>{submitting ? "SAVING REQUEST…" : "SUBMIT REQUEST"}</span><span className="withdraw-submit-arrow">→</span></button>
+            <p className="withdraw-footnote"><span>ⓘ</span> Request status is for record keeping only. No money is sent to a wallet.</p>
           </div>}
         </section>
       </div>}

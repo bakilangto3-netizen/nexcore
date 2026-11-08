@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WalletLogo from "@/components/WalletLogo";
@@ -16,7 +16,6 @@ type WithdrawalRequestRow = {
   method: "GCash" | "PayMaya" | "Maya" | "PayPal";
   account_label: string;
   credits: number;
-  reference_value: number;
   status: "pending" | "approved" | "rejected";
   created_at: string;
   reviewed_at: string | null;
@@ -37,18 +36,62 @@ function NavIcon({ name }: { name: string }) {
     {name === "leaderboard" && <><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4"/><path d="M12 12v5m-4 3h8m-7-3h6"/></>}
     {name === "redeem" && <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5v-2a3 3 0 0 0 0-5v-2Z"/><path d="M13 7.5v1m0 3v1m0 3v1"/></>}
     {name === "settings" && <><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 13.5 1.1.85-1.5 2.6-1.35-.5a7.9 7.9 0 0 1-1.7 1l-.25 1.5h-3.1l-.25-1.5a7.9 7.9 0 0 1-1.7-1l-1.35.5-1.5-2.6 1.1-.85a7.5 7.5 0 0 1 0-2l-1.1-.85 1.5-2.6 1.35.5a7.9 7.9 0 0 1 1.7-1l.25-1.5h3.1l.25 1.5a7.9 7.9 0 0 1 1.7 1l1.35-.5 1.5 2.6-1.1.85a7.5 7.5 0 0 1 0 2Z"/></>}
+    {name === "wallet" && <><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8h16"/><path d="M20 11h-4.5a2.5 2.5 0 0 0 0 5H20"/><path d="M15.5 13.5h.01"/></>}
     {name === "admin" && <><path d="M12 3 20 6v5.3c0 4.6-3.2 7.8-8 9.7-4.8-1.9-8-5.1-8-9.7V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>}
     {name === "create" && <><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></>}
     {name === "history" && <><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></>}
   </svg>;
 }
 
-export function PlatformNav({ page, setPage, isAdmin }: { page: PageKey; setPage: (page: PageKey) => void; isAdmin: boolean }) {
+export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdrawal }: {
+  page: PageKey;
+  setPage: (page: PageKey) => void;
+  isAdmin: boolean;
+  onExitToHub: () => void;
+  onOpenWithdrawal: () => void;
+}) {
   const items = [platformPages[0], platformPages[1], { id: "settings" as PageKey, label: "Settings", icon: "settings" }, platformPages[2], ...(isAdmin ? [{ id: "admin" as PageKey, label: "Admin", icon: "admin" }] : [])];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanScrollLeft(track.scrollLeft > 2);
+    setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    updateScrollState();
+    track.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      track.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState]);
+
+  const slide = (direction: -1 | 1) => {
+    trackRef.current?.scrollBy({ left: direction * 220, behavior: "smooth" });
+  };
+
   return <nav className="glass-nav bottom-nav" aria-label="Main navigation">
-    {items.map(item => <button type="button" key={item.id} className={page === item.id ? "nav-active" : ""} aria-current={page === item.id ? "page" : undefined} onClick={() => { setPage(item.id); if (item.id === "home") document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-      <NavIcon name={item.icon}/><span>{item.label}</span>
-    </button>)}
+    <button type="button" className="nav-slide-arrow" aria-label="Slide navigation left" title="Previous navigation items" disabled={!canScrollLeft} onClick={() => slide(-1)}>‹</button>
+    <div className="nav-track" ref={trackRef}>
+      <button type="button" className="nav-special" onClick={onExitToHub}>
+        <NavIcon name="home"/><span>All Games</span>
+      </button>
+      <button type="button" className="nav-special" onClick={onOpenWithdrawal}>
+        <NavIcon name="wallet"/><span>Withdrawal</span>
+      </button>
+      {items.map(item => <button type="button" key={item.id} className={page === item.id ? "nav-active" : ""} aria-current={page === item.id ? "page" : undefined} onClick={() => { setPage(item.id); if (item.id === "home") document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+        <NavIcon name={item.icon}/><span>{item.label}</span>
+      </button>)}
+    </div>
+    <button type="button" className="nav-slide-arrow" aria-label="Slide navigation right" title="Next navigation items" disabled={!canScrollRight} onClick={() => slide(1)}>›</button>
   </nav>;
 }
 
@@ -129,7 +172,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
       supabase.from("profiles").select("user_id,display_name,banned,created_at").order("created_at", { ascending: false }).limit(100),
       supabase.from("redeem_codes").select("code,reward,active,max_uses,uses,created_at,expires_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(100),
       supabase.from("redemption_claims").select("id,code,reward,created_at,user_id").order("created_at", { ascending: false }).limit(250),
-      supabase.from("withdrawal_requests").select("id,user_id,method,account_label,credits,reference_value,status,created_at,reviewed_at,receipt_object_path,receipt_uploaded_at").order("created_at", { ascending: false }).limit(100),
+      supabase.from("withdrawal_requests").select("id,user_id,method,account_label,credits,status,created_at,reviewed_at,receipt_object_path,receipt_uploaded_at").order("created_at", { ascending: false }).limit(100),
     ]);
     if (playersResult.error) setAdminMessage(playersResult.error.message);
     else setProfiles((playersResult.data || []) as ProfileRow[]);
@@ -332,7 +375,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     setReceiptLinks(current => { const next = { ...current }; delete next[row.id]; return next; });
     setReceiptBusy(null);
     await refreshAdminData();
-    onToast("Demo receipt attached to the request.");
+    onToast("Receipt attached. The player can now view it in their request records.");
   }
 
   async function openWithdrawalReceipt(row: WithdrawalRequestRow) {
@@ -348,10 +391,10 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     if (!supabase || !isAdmin) return;
     if (row.status !== "pending") return onToast("This request has already been reviewed.");
     if (status === "approved" && !row.receipt_object_path) {
-      return onToast("Attach a demo receipt before approving this request.");
+      return onToast("Attach a receipt before approving this request.");
     }
     const label = status === "approved" ? "approve" : "decline";
-    if (!window.confirm("Confirm " + label + " for request NX-" + String(row.id).padStart(6, "0") + "? This only changes the demo status; it does not transfer money.")) return;
+    if (!window.confirm("Confirm " + label + " for request NX-" + String(row.id).padStart(6, "0") + "? This changes the request status only; it does not transfer money.")) return;
     setReviewBusy(row.id);
     const { data, error } = await supabase.rpc("admin_review_withdrawal_request", {
       p_request_id: row.id,
@@ -361,7 +404,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     if (error) return onToast(error.message);
     if (data !== true) return onToast("The request was already reviewed. Refresh the queue.");
     await refreshAdminData();
-    onToast(status === "approved" ? "Request approved · demo status updated." : "Request declined.");
+    onToast(status === "approved" ? "Request approved · status updated." : "Request declined.");
   }
 
   function formatLastSeen(timestamp: string | null) {
@@ -560,7 +603,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             </div>}
             {adminTab === "withdrawals" && <div className="platform-panel admin-record-panel admin-withdrawal-panel">
               <div className="admin-record-heading">
-                <div><span className="panel-kicker">REQUEST REVIEW · DEMO ONLY</span><h3>Withdrawal Records</h3><p>Review status and attach a demo receipt. No funds are sent.</p></div>
+                <div><span className="panel-kicker">REQUEST REVIEW</span><h3>Withdrawal Records</h3><p>Review request status and attach a receipt for the player. No funds are sent.</p></div>
                 <button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button>
               </div>
               {loading ? <p className="panel-empty">Loading withdrawal records…</p> : withdrawalRequests.length ? <div className="admin-withdrawal-list">
@@ -572,8 +615,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
                     </div>
                     <div className="admin-withdrawal-method"><span>{row.method}</span><small>{row.account_label}</small></div>
                     <div className="admin-withdrawal-value"><b>{Number(row.credits).toLocaleString()}</b><small>GAME CREDITS</small></div>
-                    <div className="admin-withdrawal-reference"><b>₱{Number(row.reference_value).toFixed(2)}</b><small>DEMO REFERENCE</small></div>
-                    <span className={"admin-withdrawal-status " + row.status}>{row.status === "approved" ? "APPROVED" : row.status === "rejected" ? "DECLINED" : "PENDING"}</span>
+                                        <span className={"admin-withdrawal-status " + row.status}>{row.status === "approved" ? "APPROVED" : row.status === "rejected" ? "DECLINED" : "PENDING"}</span>
                   </div>
                   <div className="admin-withdrawal-actions">
                     {row.receipt_object_path ? <>
@@ -582,10 +624,10 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
                       <small>Attached {row.receipt_uploaded_at ? new Date(row.receipt_uploaded_at).toLocaleString() : "receipt"}</small>
                     </> : row.status === "pending" ? <label className="admin-receipt-upload">
                       <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" disabled={receiptBusy === row.id} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadWithdrawalReceipt(row,file); event.currentTarget.value = ""; }}/>
-                      <NavIcon name="create"/><span>{receiptBusy === row.id ? "UPLOADING…" : "UPLOAD DEMO RECEIPT"}</span>
+                      <NavIcon name="create"/><span>{receiptBusy === row.id ? "UPLOADING…" : "UPLOAD RECEIPT"}</span>
                     </label> : <small className="admin-no-receipt">No receipt attached</small>}
                     {row.status === "pending" && <>
-                      <button type="button" className="admin-withdraw-approve" disabled={reviewBusy === row.id || !row.receipt_object_path} title={!row.receipt_object_path ? "Attach a receipt first" : "Approve demo request"} onClick={() => void reviewWithdrawal(row,"approved")}>{reviewBusy === row.id ? "…" : "APPROVE"}</button>
+                      <button type="button" className="admin-withdraw-approve" disabled={reviewBusy === row.id || !row.receipt_object_path} title={!row.receipt_object_path ? "Attach a receipt first" : "Approve request"} onClick={() => void reviewWithdrawal(row,"approved")}>{reviewBusy === row.id ? "…" : "APPROVE"}</button>
                       <button type="button" className="admin-withdraw-decline" disabled={reviewBusy === row.id} onClick={() => void reviewWithdrawal(row,"rejected")}>{reviewBusy === row.id ? "…" : "DECLINE"}</button>
                     </>}
                   </div>

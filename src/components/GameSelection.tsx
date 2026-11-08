@@ -1,6 +1,7 @@
 "use client";
 
 import UiFeedback from "@/components/UiFeedback";
+import MachineIdleLogo from "@/components/MachineIdleLogo";
 
 type GameSelectionProps = {
   userName: string;
@@ -47,7 +48,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
           </div>
           <div className="hub-game-info">
             <span className="hub-game-type">IDLE / STRATEGY / BUILD</span>
-            <h2>Machine <strong>Idle</strong></h2>
+            <div className="hub-machine-title"><MachineIdleLogo variant="hub"/></div>
             <p>Build your processor from the ground up. Upgrade hardware, optimize production, and grow your machine.</p>
             <button type="button" className="hub-play-button" onClick={onPlayMachineIdle}>
               <span className="hub-play-icon">▶</span>
@@ -66,7 +67,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
             <div className="hub-coming-shape shape-one"/>
             <div className="hub-coming-shape shape-two"/>
             <div className="hub-coming-shape shape-three"/>
-            <span className="hub-rgb-word" data-text="NEXT LEVEL">NEXT LEVEL</span>
+            <span className="hub-rgb-word" data-text="DEAD END JOB">DEAD END JOB</span>
             <span className="hub-rgb-sub">UNKNOWN WORLD // 02</span>
             <div className="hub-scanlines"/>
           </div>
