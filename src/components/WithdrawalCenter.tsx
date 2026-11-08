@@ -132,8 +132,8 @@ export default function WithdrawalCenter({
 
   async function submitRequest() {
     if (!supabase || !user) return setMessage("Sign in to submit a request.");
-    if (method === "GCash" && !/^(?:\\+63|63|0)?9\\d{9}$/.test(accountLabel.replace(/[\\s-]/g, ""))) return setMessage("Enter a valid GCash mobile number.");
-    if (method === "PayPal" && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(accountLabel.trim())) return setMessage("Enter a valid PayPal email address.");
+    if (method === "GCash" && !/^(?:\+63|63|0)?9\d{9}$/.test(accountLabel.replace(/[\s-]/g, ""))) return setMessage("Enter a valid GCash mobile number.");
+    if (method === "PayPal" && !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(accountLabel.trim())) return setMessage("Enter a valid PayPal email address.");
     if (!validAmount) return setMessage("Amount must be between 1,000,000 and 5,000,000 whole credits.");
     if (cooldown) return setMessage("The 24-hour request cooldown is still active.");
     if (balance < credits) return setMessage("Not enough available game credits.");
