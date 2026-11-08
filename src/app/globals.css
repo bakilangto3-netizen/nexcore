@@ -1486,3 +1486,76 @@ html,body{max-width:100%;overflow-x:hidden}
  .session-loader-bar span,.session-loader-ring-glow{animation:none!important}
  .session-loader-bar span{left:30%;width:40%;opacity:.75}
 }
+
+
+/* NEXCORE player profile menu and dedicated profile page */
+.hub-user{position:relative}
+.hub-user-name{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-header-actions{display:flex;align-items:center;gap:12px}
+.nex-profile-menu{position:relative;z-index:80}
+.nex-profile-trigger{display:flex;align-items:center;gap:9px;min-height:42px;padding:5px 10px 5px 6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#e6eee9;border-radius:8px;cursor:pointer}
+.nex-profile-trigger:hover,.nex-profile-trigger[aria-expanded=true]{border-color:rgba(66,230,163,.42);background:rgba(66,230,163,.07)}
+.nex-profile-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;display:grid;place-items:center;flex:none}
+.nex-profile-initial{background:linear-gradient(135deg,#8af0bd,#277b5a);color:#07130e;font-weight:800}
+.nex-profile-trigger-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:112px}
+.nex-profile-trigger-copy b{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nex-profile-trigger-copy small{font:7px var(--mono);letter-spacing:1px;color:#78958a}
+.nex-profile-chevron{color:#85d9b0;font-size:15px;margin-left:3px}
+.nex-profile-dropdown{position:absolute;right:0;top:calc(100% + 9px);width:230px;padding:7px;border:1px solid rgba(120,170,146,.25);border-radius:10px;background:rgba(10,17,16,.98);box-shadow:0 18px 55px rgba(0,0,0,.55);backdrop-filter:blur(20px)}
+.nex-profile-dropdown-head{padding:11px 10px 13px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px;margin-bottom:5px}
+.nex-profile-dropdown-head b{font-size:12px;color:#f1f6f2}
+.nex-profile-dropdown-head span{font-size:9px;color:#84918a;overflow:hidden;text-overflow:ellipsis}
+.nex-profile-dropdown a,.nex-profile-dropdown>button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:6px;background:transparent;color:#cbd7d0;text-decoration:none;text-align:left;font-size:11px;cursor:pointer}
+.nex-profile-dropdown a:hover,.nex-profile-dropdown>button:hover{background:rgba(66,230,163,.09);color:#9af3ce}
+.nex-profile-dropdown a span,.nex-profile-dropdown>button span{color:#77d9a7;font-size:15px}
+.nex-profile-dropdown a b{margin-left:auto;color:#71877c;font-size:10px}
+.nex-profile-page{min-height:100vh;padding:0 clamp(16px,5vw,70px);background:radial-gradient(ellipse at 17% 30%,rgba(48,131,94,.13),transparent 38%),radial-gradient(ellipse at 90% 85%,rgba(64,107,89,.1),transparent 34%),#080c0e;color:#edf3ef}
+.nex-profile-page-header{height:76px;max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+.nex-profile-brand{display:flex;align-items:center;gap:9px;color:#edf3ef;text-decoration:none;font:12px var(--mono);letter-spacing:1.4px}
+.nex-profile-brand>span{width:31px;height:31px;display:grid;place-items:center;border:1px solid rgba(66,230,163,.5);color:#76e8b1;font-size:18px}
+.nex-profile-brand small{margin-left:6px;color:#718078;font:7px var(--mono);letter-spacing:1px}
+.nex-profile-back{color:#93a49a;text-decoration:none;font:8px var(--mono);letter-spacing:1px}
+.nex-profile-back:hover{color:#9af3ce}
+.nex-profile-layout{max-width:1100px;margin:0 auto;padding:clamp(35px,7vh,75px) 0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(340px,1fr);gap:clamp(35px,7vw,90px);align-items:start}
+.nex-profile-kicker{color:#73dba8;font:8px var(--mono);letter-spacing:1.5px}
+.nex-profile-intro h1{font-size:clamp(38px,5vw,62px);letter-spacing:-2.8px;line-height:1.04;margin:22px 0 14px}
+.nex-profile-intro h1 em{font-style:normal;color:#83e8b6}
+.nex-profile-intro>p{max-width:340px;color:#82918a;font-size:12px;line-height:1.8}
+.nex-profile-preview{margin-top:45px;display:flex;align-items:center;gap:14px}
+.nex-profile-preview>span,.nex-profile-preview img{width:58px;height:58px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#8af0bd,#277b5a);color:#07130e;font-size:24px;font-weight:800}
+.nex-profile-preview>div{display:flex;flex-direction:column;gap:5px}
+.nex-profile-preview b{font-size:14px}
+.nex-profile-preview small{color:#7b9b8a;font:8px var(--mono);letter-spacing:1px}
+.nex-profile-card{padding:clamp(20px,4vw,34px);border:1px solid rgba(126,174,148,.2);background:linear-gradient(145deg,rgba(21,31,29,.96),rgba(10,16,17,.97));box-shadow:0 25px 80px rgba(0,0,0,.25)}
+.nex-profile-card-heading{margin-bottom:25px}
+.nex-profile-card-heading>span,.nex-profile-email>span,.nex-profile-security>span{color:#7fcca4;font:8px var(--mono);letter-spacing:1.3px}
+.nex-profile-card-heading h2{font-size:21px;margin:8px 0 5px}
+.nex-profile-card-heading p{color:#819087;font-size:10px;margin:0;line-height:1.6}
+.nex-profile-card>label{display:flex;flex-direction:column;gap:8px;margin:16px 0;color:#aab8b0;font:8px var(--mono);letter-spacing:1px}
+.nex-profile-card input,.nex-profile-card textarea{width:100%;border:1px solid rgba(255,255,255,.11);background:rgba(0,0,0,.23);border-radius:5px;padding:12px;color:#eff7f1;font:12px var(--sans);letter-spacing:0;outline:none;resize:vertical}
+.nex-profile-card input:focus,.nex-profile-card textarea:focus{border-color:rgba(89,219,153,.65);box-shadow:0 0 0 3px rgba(66,230,163,.07)}
+.nex-profile-card label>small{font:8px var(--sans);letter-spacing:0;color:#71827a}
+.nex-profile-email{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);margin:20px 0}
+.nex-profile-email b{font-size:10px;color:#c5d2ca;overflow-wrap:anywhere;text-align:right}
+.nex-profile-save{width:100%;height:45px;border:0;border-radius:4px;background:linear-gradient(100deg,#9af3ce,#4bd99c);color:#07150f;font:800 9px var(--mono);letter-spacing:1px;cursor:pointer}
+.nex-profile-save:disabled{opacity:.55;cursor:wait}
+.nex-profile-error,.nex-profile-success{padding:10px 12px;border-radius:4px;font-size:10px;line-height:1.5}
+.nex-profile-error{background:rgba(255,95,95,.08);border:1px solid rgba(255,95,95,.22);color:#ffaaa2}
+.nex-profile-success{background:rgba(66,230,163,.08);border:1px solid rgba(66,230,163,.22);color:#9af3ce}
+.nex-profile-security{margin-top:25px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)}
+.nex-profile-security p{font-size:10px;color:#829087;line-height:1.6}
+.nex-profile-security button{border:1px solid rgba(255,255,255,.13);background:transparent;color:#aab9b0;border-radius:4px;padding:9px 12px;font:8px var(--mono);letter-spacing:1px}
+.nex-profile-footer{max-width:1100px;margin:auto;padding:18px 0 25px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;color:#68776e;font:7px var(--mono);letter-spacing:1px}
+@media(max-width:760px){
+ .nex-profile-layout{grid-template-columns:1fr;gap:26px;padding-top:35px}
+ .nex-profile-intro h1{font-size:42px;margin:14px 0 10px}
+ .nex-profile-preview{margin-top:20px}
+ .nex-profile-page-header{height:64px}
+ .nex-profile-brand small{display:none}
+ .nex-profile-back{font-size:7px}
+ .nex-profile-dropdown{width:210px}
+ .hub-user-name{display:none}
+ .game-header-actions{gap:5px}
+ .nex-profile-trigger{min-height:38px;padding-right:7px}
+ .nex-profile-trigger-copy{max-width:70px}
+}

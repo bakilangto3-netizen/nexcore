@@ -8,6 +8,7 @@ import PlatformPanels, { PlatformNav, type PageKey } from "@/components/Platform
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
 import SessionLoadingScreen from "@/components/SessionLoadingScreen";
+import ProfileMenu from "@/components/ProfileMenu";
 
 type GameSave = {
   coins: number;
@@ -340,6 +341,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
             <span className="profile-name">{displayName}</span>
             <span className="profile-credit">({money(save.coins)})</span>
           </div>
+          <ProfileMenu displayName={displayName} email={user?.email || ""} avatarUrl={typeof user?.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : null} onSignOut={onSignOut}/>
         </div>
       </header>
       <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} onExitToHub={onExitToHub} onOpenWithdrawal={() => setWithdrawalOpen(true)}/>

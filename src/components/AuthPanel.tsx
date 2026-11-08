@@ -15,6 +15,7 @@ export default function AuthPanel() {
   const [loadingMode, setLoadingMode] = useState<"login" | "signup" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const configured = hasSupabaseEnv();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/+$/, "") || (typeof window !== "undefined" ? window.location.origin : "");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +62,7 @@ export default function AuthPanel() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase || !email.trim()) { setMessage("Enter your email address first."); return; }
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${siteUrl}/` });
     setMessage(error ? error.message : "If an account exists for that email, a password reset link will be sent.");
     setBusy(false);
   }

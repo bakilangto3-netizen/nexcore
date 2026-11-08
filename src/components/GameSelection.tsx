@@ -2,14 +2,17 @@
 
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
+import ProfileMenu from "@/components/ProfileMenu";
 
 type GameSelectionProps = {
   userName: string;
+  email: string;
+  avatarUrl?: string | null;
   onPlayMachineIdle: () => void;
   onSignOut: () => void;
 };
 
-export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
+export default function GameSelection({ userName, email, avatarUrl, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
   return (
     <main className="game-hub">
       <UiFeedback theme="home"/>
@@ -20,8 +23,8 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
         </div>
         <div className="hub-user">
           <span className="hub-online-dot"/>
-          <span>{userName || "Operator"}</span>
-          <button type="button" onClick={onSignOut} aria-label="Sign out">SIGN OUT</button>
+          <span className="hub-user-name">{userName || "Operator"}</span>
+          <ProfileMenu displayName={userName || "Operator"} email={email} avatarUrl={avatarUrl} onSignOut={onSignOut}/>
         </div>
       </header>
 

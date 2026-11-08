@@ -156,7 +156,7 @@ export default function HomePage() {
 
   if (!activeGame) {
     const userName = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Operator");
-    return <GameSelection userName={userName} onPlayMachineIdle={() => setActiveGame("machine-idle")} onSignOut={signOut}/>;
+    return <GameSelection userName={userName} email={user.email || ""} avatarUrl={typeof user.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : null} onPlayMachineIdle={() => setActiveGame("machine-idle")} onSignOut={signOut}/>;
   }
 
   return <IdleCpuGame user={user} onSignOut={signOut} onExitToHub={() => setActiveGame(null)} />;
