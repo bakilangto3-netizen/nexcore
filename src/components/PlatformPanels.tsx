@@ -399,53 +399,53 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
 
   async function redeem(event: FormEvent) {
     event.preventDefault();
-    if (!supabase || !user) return onToast("Sign in to redeem a code.");
+    if (!supabase || !user) return onToast(t("redeem.loginRequired"));
     const { data, error } = await supabase.rpc("redeem_nexcore_code", { p_code: code });
     if (error) return onToast(error.message);
     const amount = Number(data?.reward || 0);
     onRedeem(amount);
     setCode("");
-    onToast(`Code accepted · +${amount.toLocaleString()} credits`);
+    onToast(t("redeem.success").replace("{amount}", amount.toLocaleString()));
   }
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
     if (!supabase || !user) return;
     const name = displayName.trim().slice(0, 24);
-    if (!name) return setSettingsMessage("Enter a username first.");
+    if (!name) return setSettingsMessage(t("settings.usernameRequired"));
     setSettingsBusy(true);
     const { error: authError } = await supabase.auth.updateUser({ data: { display_name: name } });
     if (authError) { setSettingsBusy(false); return setSettingsMessage(authError.message); }
     const { error } = await supabase.from("profiles").upsert({ user_id: user.id, display_name: name }, { onConflict: "user_id" });
     setSettingsBusy(false);
-    setSettingsMessage(error ? error.message : "Username updated successfully.");
+    setSettingsMessage(error ? error.message : t("settings.usernameUpdated"));
   }
 
   async function updateEmail(event: FormEvent) {
     event.preventDefault();
     if (!supabase || !user) return;
     const email = newEmail.trim().toLowerCase();
-    if (!email || email === user.email?.toLowerCase()) return setSettingsMessage("Enter a different email address.");
+    if (!email || email === user.email?.toLowerCase()) return setSettingsMessage(t("settings.differentEmail"));
     setSettingsBusy(true);
     const { error } = await supabase.auth.updateUser({ email });
     setSettingsBusy(false);
     if (error) return setSettingsMessage(error.message);
     setNewEmail("");
-    setSettingsMessage("Email confirmation sent. Your new address will take effect after it is verified.");
+    setSettingsMessage(t("settings.emailConfirmation"));
   }
 
   async function updatePassword(event: FormEvent) {
     event.preventDefault();
     if (!supabase || !user) return;
-    if (newPassword.length < 8) return setSettingsMessage("Use a password with at least 8 characters.");
-    if (newPassword !== confirmPassword) return setSettingsMessage("The new passwords do not match.");
+    if (newPassword.length < 8) return setSettingsMessage(t("settings.passwordTooShort"));
+    if (newPassword !== confirmPassword) return setSettingsMessage(t("settings.passwordMismatch"));
     setSettingsBusy(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     setSettingsBusy(false);
     if (error) return setSettingsMessage(error.message);
     setNewPassword("");
     setConfirmPassword("");
-    setSettingsMessage("Password updated successfully.");
+    setSettingsMessage(t("settings.passwordUpdated"));
   }
 
   async function setBanned(id: string, banned: boolean) {
@@ -594,7 +594,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
               <p className="platform-tool-description">{t("leaderboard.description")}</p>
             </div>
           </div>
-          <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close Leaderboard">×</button>
+          <button className="admin-modal-close" type="button" onClick={onClose} aria-label={t("common.close")}>×</button>
         </header>
         <div className="admin-modal-body platform-tool-body">
       <div className="section-heading"><div><span className="panel-kicker">{t("leaderboard.kicker")}</span><h2>{t("leaderboard.title")}</h2></div><span className="section-caption">{t("leaderboard.top")}</span></div>
@@ -604,7 +604,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span>
           <span className="leader-name">{row.display_name}<small>{t("game.upgradeLevel")} {row.machine_level} · {row.cores} {t("game.activeCores").toLowerCase()}</small></span>
           <strong>{Number(row.total_earned).toLocaleString()} <small>{t("leaderboard.earned")}</small></strong>
-          <button type="button" className="leader-profile-trigger" aria-label={`View ${row.display_name}'s profile`} title="View player profile" onClick={() => setSelectedPlayer(row)}>
+          <button type="button" className="leader-profile-trigger" aria-label={`View ${row.display_name}'s profile`} title={t("leaderboard.profile")} onClick={() => setSelectedPlayer(row)}>
             <NavIcon name="admin"/>
           </button>
         </div>) : <p className="panel-empty">{t("leaderboard.empty")}</p>}
@@ -686,7 +686,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           }}><i/>{soundEnabled ? t("settings.soundOn") : t("settings.soundOff")}</button>
         </div>
         <div className="settings-info-grid">
-          <div className="settings-info-item"><span>{t("settings.username")}</span><b>{displayName || "Operator"}</b></div>
+          <div className="settings-info-item"><span>{t("settings.username")}</span><b>{displayName || t("settings.operator")}</b></div>
           <div className="settings-info-item"><span>{t("settings.email")}</span><b>{user?.email || "—"}</b></div>
           <div className="settings-info-item settings-id-item"><span>{t("settings.userId")}</span><b>{user?.id || "—"}</b></div>
           <div className="settings-info-item"><span>{t("settings.machineLevel")}</span><b>LVL {machineLevel}</b></div>
