@@ -93,7 +93,6 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<PageKey>("home");
   const [withdrawalOpen, setWithdrawalOpen] = useState(false);
-  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
   const holdDelayRef = useRef<number | null>(null);
