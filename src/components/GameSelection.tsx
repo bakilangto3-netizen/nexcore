@@ -2,17 +2,14 @@
 
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
-import ProfileMenu from "@/components/ProfileMenu";
 
 type GameSelectionProps = {
   userName: string;
-  email: string;
-  avatarUrl?: string | null;
   onPlayMachineIdle: () => void;
   onSignOut: () => void;
 };
 
-export default function GameSelection({ userName, email, avatarUrl, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
+export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
   return (
     <main className="game-hub">
       <UiFeedback theme="home"/>
@@ -21,10 +18,9 @@ export default function GameSelection({ userName, email, avatarUrl, onPlayMachin
           <span className="hub-brand-mark">N</span>
           <span>NEX<span>CORE</span><small>GAME NETWORK</small></span>
         </div>
-        <div className="hub-user">
+        <div className="hub-user hub-player-status">
           <span className="hub-online-dot"/>
-          <span className="hub-user-name">{userName || "Operator"}</span>
-          <ProfileMenu displayName={userName || "Operator"} email={email} avatarUrl={avatarUrl} onSignOut={onSignOut}/>
+          <span><small>PLAYER</small><b>{userName || "Operator"}</b></span>
         </div>
       </header>
 
@@ -92,6 +88,12 @@ export default function GameSelection({ userName, email, avatarUrl, onPlayMachin
         <span>NEXCORE / MULTI-GAME NETWORK</span>
         <span>POWERED BY NEXCORE</span>
       </footer>
+      <nav className="hub-bottom-nav" aria-label="Game hub navigation">
+        <span className="hub-bottom-caption"><i/> NETWORK ONLINE</span>
+        <a className="hub-bottom-active" href="/" aria-current="page"><span>⌂</span> ARCADE</a>
+        <a href="/profile"><span>◎</span> SETTINGS</a>
+        <button type="button" onClick={onSignOut}><span>↪</span> SIGN OUT</button>
+      </nav>
     </main>
   );
 }

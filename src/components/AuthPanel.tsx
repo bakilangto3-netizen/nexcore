@@ -67,22 +67,29 @@ export default function AuthPanel() {
     setBusy(false);
   }
 
-  async function googleLogin() {
+  async function socialLogin(provider: "google" | "apple" | "discord") {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setMessage("Connect Supabase first to enable Google sign-in.");
+      setMessage("Account services are unavailable right now. Please try again later.");
       return;
     }
+    setMessage("");
     setBusy(true);
     setLoadingMode("login");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/` },
+        provider,
+        options: { redirectTo: `${siteUrl}/` },
       });
-      if (error) setMessage(error.message);
+      if (error) {
+        const providerName = provider === "google" ? "Google" : provider === "apple" ? "Apple" : "Discord";
+        const detail = error.message.toLowerCase().includes("provider")
+          ? `${providerName} sign-in is not configured in Supabase yet. Ask the administrator to enable this provider.`
+          : error.message;
+        setMessage(detail);
+      }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Google sign-in could not be started.");
+      setMessage(error instanceof Error ? error.message : "Social sign-in could not be started.");
     } finally {
       setBusy(false);
       setLoadingMode(null);
@@ -126,7 +133,11 @@ export default function AuthPanel() {
               <button className="gold-button" type="submit" disabled={busy}>{busy ? "PLEASE WAIT…" : mode === "login" ? "SIGN IN  →" : "CREATE ACCOUNT  →"}</button>
             </form>
             <div className="auth-divider"><span /> OR CONTINUE WITH <span /></div>
-            <button className="google-button" onClick={googleLogin} disabled={busy}><span className="google-g">G</span> Google</button>
+            <div className="auth-social-grid" aria-label="Other sign-in methods">
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("google")} disabled={busy}><span className="auth-social-mark google-mark">G</span><span>Google</span></button>
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("apple")} disabled={busy}><span className="auth-social-mark apple-mark">A</span><span>Apple</span></button>
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("discord")} disabled={busy}><span className="auth-social-mark discord-mark">D</span><span>Discord</span></button>
+            </div>
             {!configured && <p className="setup-note">Account services are currently unavailable. Please contact the site administrator.</p>}
           </div>
           <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>

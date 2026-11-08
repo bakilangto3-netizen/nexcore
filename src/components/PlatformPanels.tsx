@@ -122,9 +122,15 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const [confirmPassword, setConfirmPassword] = useState("");
   const [settingsMessage, setSettingsMessage] = useState("");
   const [settingsBusy, setSettingsBusy] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [adminCode, setAdminCode] = useState("");
   const [reward, setReward] = useState("500");
   const [maxUses, setMaxUses] = useState("25");
+
+  useEffect(() => {
+    setSoundEnabled(window.localStorage.getItem("nexcore-sfx") !== "off");
+  }, []);
+
 
 
   useEffect(() => {
@@ -500,6 +506,16 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="profile-avatar-large">{displayName.slice(0,1).toUpperCase() || "N"}</div>
           <div className="settings-profile-info"><b>{displayName || "Operator"}</b><span>{user?.email || "No email available"}</span><small><i/> ACCOUNT CONNECTED</small></div>
           <div className="settings-level-badge"><span>MACHINE LEVEL</span><b>{machineLevel}</b></div>
+          <a className="settings-profile-edit" href="/profile">EDIT PLAYER PROFILE <span>↗</span></a>
+        </div>
+        <div className="settings-audio-card">
+          <div><span>INTERFACE AUDIO</span><b>Typing and click feedback</b><small>Subtle sounds on each keypress and interface action.</small></div>
+          <button type="button" className={soundEnabled ? "sound-toggle is-on" : "sound-toggle"} aria-pressed={soundEnabled} onClick={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            window.localStorage.setItem("nexcore-sfx", next ? "on" : "off");
+            window.dispatchEvent(new Event("nexcore:sfx-change"));
+          }}><i/>{soundEnabled ? "SOUND ON" : "SOUND OFF"}</button>
         </div>
         <div className="settings-info-grid">
           <div className="settings-info-item"><span>USERNAME</span><b>{displayName || "Operator"}</b></div>
