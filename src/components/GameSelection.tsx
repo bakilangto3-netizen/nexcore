@@ -2,6 +2,7 @@
 
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
+import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 type GameSelectionProps = {
   userName: string;
@@ -10,6 +11,7 @@ type GameSelectionProps = {
 };
 
 export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
+  const { t } = useNexcorePreferences();
   return (
     <main className="game-hub">
       <UiFeedback theme="home"/>
@@ -20,20 +22,20 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
         </div>
         <div className="hub-user hub-player-status">
           <span className="hub-online-dot"/>
-          <span><small>PLAYER</small><b>{userName || "Operator"}</b></span>
+          <span><small>{t("hub.player")}</small><b>{userName || "Operator"}</b></span>
         </div>
       </header>
 
       <section className="hub-intro">
-        <span className="hub-kicker"><i/> NEXCORE ARCADE / SELECT A GAME</span>
-        <h1>Choose your <em>next world.</em></h1>
-        <p>Pick an experience to enter. Every game has its own progression, upgrades, and resources.</p>
+        <span className="hub-kicker"><i/> {t("hub.kicker")}</span>
+        <h1>{t("hub.title")}</h1>
+        <p>{t("hub.description")}</p>
       </section>
 
       <section className="hub-games" aria-label="Available games">
         <article className="hub-game-card hub-machine-card">
           <div className="hub-card-topline">
-            <span className="hub-game-state"><i/> AVAILABLE NOW</span>
+            <span className="hub-game-state"><i/> {t("hub.available")}</span>
             <span className="hub-game-number">GAME 01 / 02</span>
           </div>
           <div className="hub-machine-art" aria-hidden="true">
@@ -51,7 +53,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
             <p>Build your processor from the ground up. Upgrade hardware, optimize production, and grow your machine.</p>
             <button type="button" className="hub-play-button" onClick={onPlayMachineIdle}>
               <span className="hub-play-icon">▶</span>
-              <span>PLAY MACHINE IDLE</span>
+              <span>{t("hub.play")}</span>
               <b>↗</b>
             </button>
           </div>
@@ -59,7 +61,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
 
         <article className="hub-game-card hub-coming-card" aria-label="Second game coming soon">
           <div className="hub-card-topline">
-            <span className="hub-coming-state">IN DEVELOPMENT</span>
+            <span className="hub-coming-state">{t("hub.development")}</span>
             <span className="hub-game-number">GAME 02 / 02</span>
           </div>
           <div className="hub-coming-art" aria-hidden="true">
@@ -72,10 +74,10 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
           </div>
           <div className="hub-game-info">
             <span className="hub-game-type">NEW EXPERIENCE / 2026</span>
-            <h2 className="hub-coming-title">COMING <strong>SOON</strong></h2>
+            <h2 className="hub-coming-title">{t("hub.comingSoon")}</h2>
             <p>A new game is being prepared for the NEXCORE network. Its world, progression, and resources will be separate.</p>
             <button type="button" className="hub-coming-button" disabled>
-              <span>LOCKED</span>
+              <span>{t("hub.locked")}</span>
               <b>COMING SOON</b>
               <i>✦</i>
             </button>
@@ -89,7 +91,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
         <span>POWERED BY NEXCORE</span>
       </footer>
       <nav className="hub-bottom-nav" aria-label="Game hub navigation">
-        <span className="hub-bottom-caption"><i/> NETWORK ONLINE</span>
+        <span className="hub-bottom-caption"><i/> {t("hub.network")}</span>
         <a className="hub-bottom-active" href="/" aria-current="page"><span>⌂</span> ARCADE</a>
         <a href="/profile"><span>◎</span> SETTINGS</a>
         <button type="button" onClick={onSignOut}><span>↪</span> SIGN OUT</button>
