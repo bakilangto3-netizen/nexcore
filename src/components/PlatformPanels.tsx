@@ -51,6 +51,7 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
   onExitToHub: () => void;
   onOpenWithdrawal: () => void;
 }) {
+  const { t } = useNexcorePreferences();
   const items = [platformPages[0], platformPages[1], { id: "settings" as PageKey, label: "Settings", icon: "settings" }, platformPages[2], ...(isAdmin ? [{ id: "admin" as PageKey, label: "Admin", icon: "admin" }] : [])];
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -83,13 +84,13 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
     <button type="button" className="nav-slide-arrow" aria-label="Slide navigation left" title="Previous navigation items" disabled={!canScrollLeft} onClick={() => slide(-1)}>‹</button>
     <div className="nav-track" ref={trackRef}>
       <button type="button" className="nav-special" onClick={onExitToHub}>
-        <NavIcon name="home"/><span>All Games</span>
+        <NavIcon name="home"/><span>{t("nav.allGames")}</span>
       </button>
       <button type="button" className="nav-special" onClick={onOpenWithdrawal}>
-        <NavIcon name="wallet"/><span>Withdrawal</span>
+        <NavIcon name="wallet"/><span>{t("nav.withdrawal")}</span>
       </button>
       {items.map(item => <button type="button" key={item.id} className={page === item.id ? "nav-active" : ""} aria-current={page === item.id ? "page" : undefined} onClick={() => { setPage(item.id); if (item.id === "home") document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-        <NavIcon name={item.icon}/><span>{item.label}</span>
+        <NavIcon name={item.icon}/><span>{t("nav." + item.id)}</span>
       </button>)}
     </div>
     <button type="button" className="nav-slide-arrow" aria-label="Slide navigation right" title="Next navigation items" disabled={!canScrollRight} onClick={() => slide(1)}>›</button>
