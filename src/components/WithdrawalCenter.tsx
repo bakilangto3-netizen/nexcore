@@ -5,23 +5,22 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WalletLogo from "@/components/WalletLogo";
 
-type Method = "GCash" | "PayMaya" | "Maya" | "PayPal";
+type Method = "GCash" | "PayPal" | "PayMaya" | "Maya";
 type WithdrawalStatus = "pending" | "approved" | "rejected";
 type WithdrawalRecord = {
   id: number;
   method: Method;
   account_label: string;
   credits: number;
+  reference_value?: number;
   status: WithdrawalStatus;
   receipt_object_path: string | null;
   created_at: string;
 };
 
 const methods: { name: Method; detail: string; note: string }[] = [
-  { name: "GCash", detail: "GCash", note: "Digital wallet" },
-  { name: "PayMaya", detail: "PayMaya", note: "Legacy name · now Maya" },
-  { name: "Maya", detail: "Maya", note: "Current brand" },
-  { name: "PayPal", detail: "PayPal", note: "Digital wallet" },
+  { name: "GCash", detail: "GCash", note: "Mobile wallet" },
+  { name: "PayPal", detail: "PayPal", note: "PayPal account" },
 ];
 const recordLabel = (id: number) => "NX-" + String(id).padStart(6, "0");
 
@@ -45,7 +44,7 @@ export default function WithdrawalCenter({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [method, setMethod] = useState<Method>("GCash");
   const [accountLabel, setAccountLabel] = useState("");
-  const [amount, setAmount] = useState("1000000");
+  const [amountChoice, setAmountChoice] = useState<"5" | "10">("5");
   const [records, setRecords] = useState<WithdrawalRecord[]>([]);
   const [lastRequest, setLastRequest] = useState(0);
   const [clock, setClock] = useState(Date.now());
@@ -64,7 +63,7 @@ export default function WithdrawalCenter({
     setLoading(true);
     const { data, error } = await supabase
       .from("withdrawal_requests")
-      .select("id,method,account_label,credits,status,created_at,receipt_object_path")
+      .select("id,method,account_label,credits,reference_value,status,created_at,receipt_object_path")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -99,8 +98,9 @@ export default function WithdrawalCenter({
     return () => window.clearInterval(timer);
   }, []);
 
-  const credits = Number(amount);
-  const validAmount = Number.isFinite(credits) && Number.isInteger(credits) && credits >= 1_000_000 && credits <= 5_000_000;
+  const credits = amountChoice === "5" ? 1_000_000 : 5_000_000;
+  const pesoAmount = Number(amountChoice);
+  const validAmount = amountChoice === "5" || amountChoice === "10";
   const remainingMs = Math.max(0, lastRequest + 24 * 60 * 60 * 1000 - clock);
   const cooldown = lastRequest > 0 && remainingMs > 0;
   const cooldownText = useMemo(() => {
@@ -132,7 +132,8 @@ export default function WithdrawalCenter({
 
   async function submitRequest() {
     if (!supabase || !user) return setMessage("Sign in to submit a request.");
-    if (accountLabel.trim().length < 2) return setMessage("Enter a wallet label first.");
+    if (method === "GCash" && !/^(?:\\+63|63|0)?9\\d{9}$/.test(accountLabel.replace(/[\\s-]/g, ""))) return setMessage("Enter a valid GCash mobile number.");
+    if (method === "PayPal" && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(accountLabel.trim())) return setMessage("Enter a valid PayPal email address.");
     if (!validAmount) return setMessage("Amount must be between 1,000,000 and 5,000,000 whole credits.");
     if (cooldown) return setMessage("The 24-hour request cooldown is still active.");
     if (balance < credits) return setMessage("Not enough available game credits.");
@@ -173,7 +174,7 @@ export default function WithdrawalCenter({
               <div>
                 <span className="withdraw-kicker">NEXCORE <i>/</i> WALLET CENTER</span>
                 <h2 id="withdraw-title">{historyOpen ? "Request records" : "Withdrawal request"}</h2>
-                <p className="withdraw-subtitle">{historyOpen ? "Status updates for your submitted requests" : "Choose a destination and submit a review request"}</p>
+                <p className="withdraw-subtitle">{historyOpen ? "Status updates for your submitted requests" : "Choose GCash or PayPal, then select a fixed request value"}</p>
               </div>
             </div>
             <div className="withdraw-head-actions">
@@ -184,9 +185,9 @@ export default function WithdrawalCenter({
           {historyOpen ? <div className="withdraw-history-body">
             {loading ? <div className="withdraw-empty"><span>◷</span><b>Loading requests</b><small>Syncing your account records.</small></div> : records.length === 0 ? <div className="withdraw-empty"><span>◷</span><b>No requests yet</b><small>Your submitted requests will appear here.</small></div> : records.map(record => <article className="withdraw-record" key={record.id}>
               <div className="withdraw-record-top"><div className="withdraw-record-brand"><WalletLogo brand={record.method}/><b>{record.method}</b></div><span className={"withdraw-status " + (record.status === "pending" ? "pending" : record.status === "rejected" ? "declined" : "complete")}>{statusCopy(record.status)}</span></div>
-              <div className="withdraw-record-value"><span>REQUESTED CREDITS</span><b>{Number(record.credits).toLocaleString()}</b></div>
+              <div className="withdraw-record-value"><span>REQUEST VALUE</span><b>₱{Number(record.reference_value ?? 0).toFixed(2)}</b></div>
               <small>{recordLabel(record.id)} · {new Date(record.created_at).toLocaleString()}</small>
-              <small>Wallet label: {record.account_label}</small>
+              <small>Payment account: {record.account_label}</small>
               {record.receipt_object_path && <div className="withdraw-record-receipt">
                 {receiptLinks[record.id]
                   ? <a className="withdraw-view-receipt" href={receiptLinks[record.id]} target="_blank" rel="noopener noreferrer">VIEW RECEIPT ↗</a>
@@ -196,7 +197,7 @@ export default function WithdrawalCenter({
           </div> : <div className="withdraw-content">
             <div className="withdraw-summary-row">
               <div className="withdraw-balance"><span>AVAILABLE GAME CREDITS</span><b>{Math.floor(balance).toLocaleString()}</b><small>Current game wallet</small></div>
-              <div className="withdraw-limit-card"><span>REQUEST RANGE</span><b>1M — 5M</b><small>Credits per request</small></div>
+              <div className="withdraw-limit-card"><span>FIXED OPTIONS</span><b>₱5 / ₱10</b><small>Choose one request tier</small></div>
             </div>
             <section className="withdraw-section">
               <div className="withdraw-section-title"><div><span>01 / DESTINATION</span><b>Choose a wallet</b></div><small>SELECT ONE</small></div>
@@ -210,11 +211,14 @@ export default function WithdrawalCenter({
             </section>
             <section className="withdraw-section withdraw-details-section">
               <div className="withdraw-section-title"><div><span>02 / REQUEST DETAILS</span><b>Enter your information</b></div></div>
-              <div className="withdraw-form-grid">
-                <div className="withdraw-field"><label className="withdraw-field-label" htmlFor="withdraw-account">WALLET LABEL</label><input id="withdraw-account" className="withdraw-input" value={accountLabel} onChange={event => setAccountLabel(event.target.value)} placeholder="Enter a display label" maxLength={50} /></div>
-                <div className="withdraw-field"><label className="withdraw-field-label" htmlFor="withdraw-amount">CREDITS TO REQUEST</label><input id="withdraw-amount" className="withdraw-input" type="number" min={1000000} max={5000000} step={1} value={amount} onChange={event => setAmount(event.target.value)} /></div>
+              <div className="withdraw-amount-options" role="group" aria-label="Choose withdrawal request value">
+                <button type="button" className={amountChoice === "5" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "5"} onClick={() => setAmountChoice("5")}><small>OPTION 01</small><b>₱5</b><span>1,000,000 credits</span></button>
+                <button type="button" className={amountChoice === "10" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "10"} onClick={() => setAmountChoice("10")}><small>OPTION 02</small><b>₱10</b><span>5,000,000 credits</span></button>
               </div>
-              <div className="withdraw-range"><span>MINIMUM 1,000,000</span><span>MAXIMUM 5,000,000</span></div>
+              <div className="withdraw-form-grid">
+                <div className="withdraw-field withdraw-field-wide"><label className="withdraw-field-label" htmlFor="withdraw-account">{method === "GCash" ? "GCASH MOBILE NUMBER" : "PAYPAL EMAIL ADDRESS"}</label><input id="withdraw-account" className="withdraw-input" type={method === "PayPal" ? "email" : "tel"} inputMode={method === "PayPal" ? "email" : "tel"} autoComplete="off" value={accountLabel} onChange={event => setAccountLabel(event.target.value)} placeholder={method === "GCash" ? "09XXXXXXXXX" : "name@example.com"} maxLength={50} /></div>
+              </div>
+              <div className="withdraw-range"><span>SELECTED VALUE · ₱{pesoAmount}</span><span>{credits.toLocaleString()} CREDITS</span></div>
             </section>
             <div className="withdraw-review-row">
               <div><span>REQUEST STATUS</span><b>Awaiting review</b></div>
