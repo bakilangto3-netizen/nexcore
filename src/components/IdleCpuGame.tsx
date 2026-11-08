@@ -345,7 +345,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
           </div>
         </div>
       </header>
-      {!["leaderboard", "redeem", "settings", "admin"].includes(tab) && !withdrawalOpen && <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} onExitToHub={onExitToHub} onOpenWithdrawal={() => setWithdrawalOpen(true)}/>}
+      <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} onExitToHub={onExitToHub} onOpenWithdrawal={() => setWithdrawalOpen(true)}/>
       <WithdrawalCenter balance={save.coins} user={user} open={withdrawalOpen} onOpenChange={setWithdrawalOpen} hideTrigger/>
 
       <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
