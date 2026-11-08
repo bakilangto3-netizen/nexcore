@@ -422,13 +422,13 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                   <div className={`upgrade-icon ${item.key}`}>{item.icon}</div>
                   <div className="upgrade-copy">
                     <div className="upgrade-title-row">
-                      <h3>{t(({cores:"game.cpuCores",clock:"game.clockTuning",cooling:"game.liquidCooling",power:"game.powerSupply"} as const)[item.key])}</h3>
+                      <h3>{t(({cores:"game.cpuCores",clock:"game.clockTuning",cooling:"game.liquidCooling",power:"game.powerSupply"} as Record<string, string>)[item.key])}</h3>
                       <span>{t("game.upgradeLevel")} {item.level}</span>
                     </div>
-                    <p>{t(({cores:"game.cpuCoresDetail",clock:"game.clockTuningDetail",cooling:"game.liquidCoolingDetail",power:"game.powerSupplyDetail"} as const)[item.key])}</p>
+                    <p>{t(({cores:"game.cpuCoresDetail",clock:"game.clockTuningDetail",cooling:"game.liquidCoolingDetail",power:"game.powerSupplyDetail"} as Record<string, string>)[item.key])}</p>
                   </div>
                 </div>
-                <small className="compact-shop-stat">{t(({cores:"game.processorCore",clock:"game.clockBoost",cooling:"game.thermalControl",power:"game.powerOutput"} as const)[item.key])}</small>
+                <small className="compact-shop-stat">{t(({cores:"game.processorCore",clock:"game.clockBoost",cooling:"game.thermalControl",power:"game.powerOutput"} as Record<string, string>)[item.key])}</small>
                 <div className="compact-shop-footer">
                   <button
                     type="button"
