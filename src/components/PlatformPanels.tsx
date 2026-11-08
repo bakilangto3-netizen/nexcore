@@ -579,7 +579,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
     if (minutes < 60) return t("leaderboard.lastOnlineMinutes").replace("{n}", String(minutes));
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return t("leaderboard.lastOnlineHours").replace("{n}", String(hours));
-    return new Date(timestamp).toLocaleString();
+    return new Date(timestamp).toLocaleString(({en:"en-US",tl:"fil-PH",es:"es-ES",ja:"ja-JP",zh:"zh-CN"} as const)[language]);
   }
 
   return <section className="platform-page">
@@ -632,7 +632,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="leader-profile-lastseen">
             <span>{t("leaderboard.lastOnline")}</span>
             <b>{formatLastSeen(selectedPlayer.last_seen_at)}</b>
-            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : t("leaderboard.noActivity")}</small>
+            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString(({en:"en-US",tl:"fil-PH",es:"es-ES",ja:"ja-JP",zh:"zh-CN"} as const)[language]) : t("leaderboard.noActivity")}</small>
           </div>
         </section>
       </div>}
@@ -658,19 +658,19 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
         <header className="settings-modal-head">
           <div className="settings-heading-mark"><NavIcon name="settings"/></div>
           <div><span className="panel-kicker">{t("settings.eyebrow")}</span><h2 id="settings-title">{t("settings.title")}</h2><p>{t("settings.description")}</p></div>
-          <button className="settings-close" onClick={onClose} aria-label="Close settings">×</button>
+          <button className="settings-close" onClick={onClose} aria-label={t("common.close")}>×</button>
         </header>
         <div className="settings-profile-card">
           <div className="profile-avatar-large">{displayName.slice(0,1).toUpperCase() || "N"}</div>
-          <div className="settings-profile-info"><b>{displayName || "Operator"}</b><span>{user?.email || "No email available"}</span><small><i/> {t("settings.connected")}</small></div>
+          <div className="settings-profile-info"><b>{displayName || t("settings.operator")}</b><span>{user?.email || t("settings.noEmail")}</span><small><i/> {t("settings.connected")}</small></div>
           <div className="settings-level-badge"><span>{t("settings.machineLevel")}</span><b>{machineLevel}</b></div>
           <a className="settings-profile-edit" href="/profile">{t("settings.editProfile")} <span>↗</span></a>
         </div>
         <div className="settings-preference-grid">
-          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.language")}</span><b>{t("settings.languageDescription")}</b></div><div className="settings-language-options" role="group" aria-label="Language">
+          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.language")}</span><b>{t("settings.languageDescription")}</b></div><div className="settings-language-options" role="group" aria-label={t("settings.language")}>
             {([{id:"en",flag:"🇺🇸",label:"English"},{id:"tl",flag:"🇵🇭",label:"Filipino"},{id:"es",flag:"🇪🇸",label:"Español"},{id:"ja",flag:"🇯🇵",label:"日本語"},{id:"zh",flag:"🇨🇳",label:"中文"}] as const).map(item => <button key={item.id} type="button" className={language === item.id ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === item.id} onClick={() => setLanguage(item.id)}><span>{item.flag}</span>{item.label}</button>)}
           </div></section>
-          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.appearance")}</span><b>{t("settings.appearanceDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Appearance"><button type="button" className={theme === "dark" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><span className="theme-choice-icon">◐</span>{t("settings.dark")}</button><button type="button" className={theme === "light" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><span className="theme-choice-icon">☼</span>{t("settings.light")}</button></div></section>
+          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.appearance")}</span><b>{t("settings.appearanceDescription")}</b></div><div className="settings-choice-row" role="group" aria-label={t("settings.appearance")}><button type="button" className={theme === "dark" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><span className="theme-choice-icon">◐</span>{t("settings.dark")}</button><button type="button" className={theme === "light" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><span className="theme-choice-icon">☼</span>{t("settings.light")}</button></div></section>
         </div>
         <div className="settings-experience-grid">
           <section className="settings-experience-card"><div><b>{t("settings.compact")}</b><small>{t("settings.compactDescription")}</small></div><button type="button" className={compactMode ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={compactMode} onClick={() => setCompactMode(value => !value)}><i/>{compactMode ? t("settings.on") : t("settings.off")}</button></section>
@@ -702,7 +702,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <form className="settings-form-card" onSubmit={updateEmail}>
             <div className="settings-form-title"><span>02</span><div><b>{t("settings.changeEmail")}</b><small>{t("settings.confirmEmail")}</small></div></div>
             <label htmlFor="settings-email">{t("settings.newEmail")}</label>
-            <input id="settings-email" type="email" value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder="newaddress@gmail.com" autoComplete="email" required/>
+            <input id="settings-email" type="email" value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder={t("settings.emailPlaceholder")} autoComplete="email" required/>
             <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.updateEmail")}</button>
           </form>
           <form className="settings-form-card" onSubmit={updatePassword}>
