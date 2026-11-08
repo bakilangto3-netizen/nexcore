@@ -46,7 +46,6 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
   const [creditDirection, setCreditDirection] = useState<"add" | "subtract">("add");
   const [creditAmount, setCreditAmount] = useState("100");
   const [creditReason, setCreditReason] = useState("Admin adjustment");
-  const [playerEmail, setPlayerEmail] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [codeValue, setCodeValue] = useState("");
   const [codeReward, setCodeReward] = useState("500");
@@ -355,7 +354,6 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
 
   function openPlayer(item: AdminUser) {
     setSelected(item);
-    setPlayerEmail(item.email);
     setNewEmail("");
   }
 
@@ -411,7 +409,7 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
               <form className="nex-admin-form-card" onSubmit={createCode}>
                 <div className="nex-admin-form-title"><b>Create new redeem code</b><small>Reward and usage cap apply to all claims.</small></div>
                 <label>CODE<input required minLength={3} maxLength={40} value={codeValue} onChange={event => setCodeValue(event.target.value.toUpperCase())} placeholder="PICOZKK-REWARD"/></label>
-                <div className="nex-admin-form-row"><label>REWARD CREDITS<input type="number" min="1" step="1" value={codeReward} onChange={event => setCodeReward(event.target.value}/></label><label>MAXIMUM USES<input type="number" min="1" step="1" value={codeLimit} onChange={event => setCodeLimit(event.target.value}/></label></div>
+                <div className="nex-admin-form-row"><label>REWARD CREDITS<input type="number" min="1" step="1" value={codeReward} onChange={event => setCodeReward(event.target.value)}/></label><label>MAXIMUM USES<input type="number" min="1" step="1" value={codeLimit} onChange={event => setCodeLimit(event.target.value)}/></label></div>
                 <button className="nex-admin-primary" type="submit" disabled={busy === "code-create"}>{busy === "code-create" ? "CREATING…" : "＋ CREATE CODE"}</button>
               </form>
               <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">CODE INVENTORY</span><h3>Active and archived codes</h3></div><span>{codes.length} records</span></div>
@@ -429,7 +427,7 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
               <form className="nex-admin-maintenance-card" onSubmit={saveMaintenance}>
                 <div className="nex-admin-maintenance-status"><div><span className="nex-admin-eyebrow">MACHINE IDLE / GAME 01</span><h3>{maintenanceEnabled ? "Maintenance mode enabled" : "Game is open"}</h3><p>{maintenanceEnabled ? "Players who are not administrators will see the maintenance screen." : "Players can enter Machine Idle normally."}</p></div><label className="nex-admin-switch"><input type="checkbox" checked={maintenanceEnabled} onChange={event => setMaintenanceEnabled(event.target.checked)}/><span/></label></div>
                 <label>MAINTENANCE TITLE<input maxLength={90} value={maintenanceTitle} onChange={event => setMaintenanceTitle(event.target.value)}/></label>
-                <label>PLAYER MESSAGE<textarea maxLength={260} rows={3} value={maintenanceMessage} onChange={event => setMaintenanceMessage(event.target.value}/></label>
+                <label>PLAYER MESSAGE<textarea maxLength={260} rows={3} value={maintenanceMessage} onChange={event => setMaintenanceMessage(event.target.value)}/></label>
                 <div className="nex-admin-maintenance-preview"><span>PLAYER SCREEN PREVIEW</span><b>{maintenanceTitle}</b><small>{maintenanceMessage}</small></div>
                 <button className="nex-admin-primary" type="submit" disabled={savingMaintenance}>{savingMaintenance ? "SAVING…" : "SAVE MAINTENANCE SETTINGS"}</button>
               </form>
