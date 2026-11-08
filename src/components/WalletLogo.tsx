@@ -6,7 +6,7 @@ export type WalletBrand = "GCash" | "PayMaya" | "Maya" | "PayPal";
 
 const logoSource: Record<WalletBrand, string> = {
   GCash: "https://upload.wikimedia.org/wikipedia/commons/5/52/GCash_logo.svg",
-  PayMaya: "https://www.maya.ph/hubfs/Maya/Change%20in%20Management/maya%20consumer%20logo.svg",
+  PayMaya: "https://commons.wikimedia.org/wiki/Special:FilePath/Paymaya_logo.svg",
   Maya: "https://www.maya.ph/hubfs/Maya/Change%20in%20Management/maya%20consumer%20logo.svg",
   PayPal: "https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-mark-color.svg",
 };
