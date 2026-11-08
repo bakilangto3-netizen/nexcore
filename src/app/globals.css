@@ -1825,3 +1825,94 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   .auth-holo-scene *, .hub-machine-core,.hub-orbit-one,.hub-orbit-two,.hub-orbit-three{animation:none!important}
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* NEXCORE preferences and visual refinement */
+.auth-brand-svg{width:20px;height:20px;display:block;flex:none}
+.auth-social-button{gap:9px;justify-content:center}
+.auth-social-button .auth-brand-apple{color:#f3f6f7}
+.settings-preference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.settings-preference-card{min-width:0;padding:16px;border:1px solid rgba(135,194,185,.16);border-radius:15px;background:linear-gradient(135deg,rgba(22,44,47,.78),rgba(11,22,29,.9));box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.settings-preference-copy{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.settings-preference-copy>span{color:#80dcb8;font:700 8px var(--mono);letter-spacing:1.3px}
+.settings-preference-copy>b{color:#dcebe8;font-size:10px;line-height:1.55}
+.settings-choice-row{display:flex;gap:8px}
+.settings-choice{flex:1;min-width:0;min-height:42px;padding:8px 9px;border:1px solid rgba(165,190,195,.17);border-radius:10px;background:rgba(255,255,255,.035);color:#9aafb0;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.settings-choice:hover{transform:translateY(-1px);border-color:rgba(120,231,184,.36);color:#d8f7e9}
+.settings-choice.is-selected{border-color:rgba(120,231,184,.48);background:linear-gradient(120deg,rgba(120,231,184,.17),rgba(128,184,255,.1));color:#c7f9e3;box-shadow:inset 0 0 0 1px rgba(120,231,184,.08),0 5px 18px rgba(39,169,126,.08)}
+.theme-choice-icon{font-size:16px;line-height:1}
+.nex-profile-static-loading{max-width:1100px;margin:80px auto;padding:25px;border:1px solid rgba(130,170,175,.16);border-radius:14px;color:#86a9a7;font:9px var(--mono);letter-spacing:1px}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid rgba(112,231,184,.78);outline-offset:3px}
+.platform-primary,.gold-button,.hub-play-button,.settings-choice,.sound-toggle,.settings-logout,.admin-primary{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.platform-primary:hover:not(:disabled),.gold-button:hover:not(:disabled),.hub-play-button:hover:not(:disabled),.admin-primary:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 9px 24px rgba(72,195,153,.2)}
+.platform-primary:active:not(:disabled),.gold-button:active:not(:disabled),.hub-play-button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.settings-modal,.admin-modal,.withdraw-modal,.platform-tool-modal{backdrop-filter:blur(22px);box-shadow:0 32px 100px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.035)}
+.settings-form-card,.settings-info-item,.admin-metric,.withdraw-method{transition:border-color .2s,transform .2s,background .2s}
+.settings-form-card:hover,.withdraw-method:hover{border-color:rgba(120,231,184,.27)}
+/* Light appearance applies to the full platform, not only the selected toggle */
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"] body{background:#edf3f5;color:#17252d}
+html[data-theme="light"] .auth-session-check{background:#edf3f5}
+html[data-theme="light"] .auth-page{background:radial-gradient(ellipse at 76% 18%,rgba(85,157,204,.15),transparent 32%),radial-gradient(ellipse at 8% 76%,rgba(62,175,139,.14),transparent 35%),linear-gradient(140deg,#f5f9fb,#e8f1f4 52%,#f4f8fa)}
+html[data-theme="light"] .auth-page:before,html[data-theme="light"] .auth-page:after{border-color:rgba(41,105,117,.1)}
+html[data-theme="light"] .auth-topline,html[data-theme="light"] .auth-card h2{color:#182b33}
+html[data-theme="light"] .auth-topline-right,html[data-theme="light"] .auth-card-heading p,html[data-theme="light"] .auth-intro>p{color:#617780}
+html[data-theme="light"] .auth-card{border-color:rgba(67,129,134,.2);background:linear-gradient(150deg,#fff,#edf6f7);box-shadow:0 22px 65px rgba(34,76,89,.13),inset 0 1px #fff}
+html[data-theme="light"] .auth-tabs{background:rgba(33,71,82,.06);border-color:rgba(43,97,108,.13)}
+html[data-theme="light"] .auth-tabs button{color:#5b7279}
+html[data-theme="light"] .auth-tabs button.active{color:#12634c;background:rgba(47,169,126,.12)}
+html[data-theme="light"] .auth-form label{color:#465e65}
+html[data-theme="light"] .auth-form input{color:#1b3038;background:#fff;border-color:rgba(48,98,109,.2)}
+html[data-theme="light"] .auth-social-button{color:#243b43;background:rgba(255,255,255,.75);border-color:rgba(47,94,105,.18)}
+html[data-theme="light"] .auth-social-button .auth-brand-apple{color:#101820}
+html[data-theme="light"] .auth-divider,html[data-theme="light"] .auth-footer,html[data-theme="light"] .auth-footnote{color:#71878c}
+html[data-theme="light"] .game-hub{color:#182b33;background:radial-gradient(ellipse at 14% 4%,rgba(91,192,151,.15),transparent 34%),radial-gradient(ellipse at 88% 38%,rgba(87,151,214,.11),transparent 34%),linear-gradient(150deg,#f3f8f9,#e9f1f4 48%,#f7fafb)}
+html[data-theme="light"] .game-hub:before{opacity:.12}
+html[data-theme="light"] .hub-brand,html[data-theme="light"] .hub-intro h1{color:#172d35}
+html[data-theme="light"] .hub-player-status b,html[data-theme="light"] .hub-intro p{color:#587078}
+html[data-theme="light"] .hub-game-card{background:linear-gradient(150deg,#fff,#ebf5f6);border-color:rgba(66,129,129,.2);box-shadow:0 18px 50px rgba(40,83,89,.11)}
+html[data-theme="light"] .hub-game-info p,html[data-theme="light"] .hub-coming-overlay{color:#647c81}
+html[data-theme="light"] .hub-bottom-nav{background:rgba(255,255,255,.94);border-color:rgba(57,117,120,.22);box-shadow:0 15px 44px rgba(37,75,86,.16)}
+html[data-theme="light"] .hub-bottom-nav>a,html[data-theme="light"] .hub-bottom-nav>button{color:#506970}
+html[data-theme="light"] .hub-footer{color:#71878c}
+html[data-theme="light"] .game-shell{color:#182b33;background:radial-gradient(ellipse at 50% -18%,rgba(70,164,142,.11),transparent 42%),#edf4f6}
+html[data-theme="light"] .game-header{background:rgba(248,252,253,.94);border-color:rgba(52,102,110,.13)}
+html[data-theme="light"] .profile-identity-chip{background:linear-gradient(120deg,#f5fbf9,#e9f4f5);border-color:rgba(57,139,117,.2);color:#233d43}
+html[data-theme="light"] .profile-identity-chip .profile-name{color:#203a40}
+html[data-theme="light"] .profile-identity-chip .profile-credit{color:#16815f}
+html[data-theme="light"] .game-content{color:#20353d}
+html[data-theme="light"] .welcome-row h1,html[data-theme="light"] .section-heading h2,html[data-theme="light"] .platform-page h2{color:#1b3038}
+html[data-theme="light"] .welcome-row p,html[data-theme="light"] .section-heading p{color:#627a81}
+html[data-theme="light"] .wallet-card{background:linear-gradient(135deg,#f9fffc,#e6f5ef);border-color:rgba(50,151,112,.2)}
+html[data-theme="light"] .metric-card,html[data-theme="light"] .panel-frame,html[data-theme="light"] .platform-panel,html[data-theme="light"] .upgrade-card{background:linear-gradient(145deg,#fff,#edf4f6);border-color:rgba(56,109,116,.15);color:#233a42}
+html[data-theme="light"] .metric-card b,html[data-theme="light"] .metric-card strong,html[data-theme="light"] .panel-frame h3,html[data-theme="light"] .platform-panel h3,html[data-theme="light"] .upgrade-card h3{color:#1f353d}
+html[data-theme="light"] .bottom-nav{background:linear-gradient(140deg,#fff,#edf6f8);border-color:rgba(57,117,120,.22);box-shadow:0 16px 48px rgba(30,72,84,.16)}
+html[data-theme="light"] .bottom-nav .nav-track>button{color:#61777d}
+html[data-theme="light"] .bottom-nav .nav-track>button:not(.nav-active):hover{background:rgba(37,153,116,.08);color:#1e5045}
+html[data-theme="light"] .settings-overlay,html[data-theme="light"] .admin-overlay,html[data-theme="light"] .withdraw-overlay{background:rgba(214,228,232,.72)}
+html[data-theme="light"] .settings-modal,html[data-theme="light"] .admin-modal,html[data-theme="light"] .withdraw-modal,html[data-theme="light"] .platform-tool-modal{background:radial-gradient(ellipse at 3% 0%,rgba(77,180,145,.08),transparent 34%),linear-gradient(145deg,#fff,#edf4f6);border-color:rgba(62,126,130,.22);color:#213941;box-shadow:0 30px 95px rgba(42,74,84,.22)}
+html[data-theme="light"] .settings-modal-head h2,html[data-theme="light"] .admin-modal-head h2,html[data-theme="light"] .settings-profile-info>b{color:#1c333b}
+html[data-theme="light"] .settings-modal-head p,html[data-theme="light"] .settings-preference-copy>b,html[data-theme="light"] .settings-audio-card>div>b{color:#4c6770}
+html[data-theme="light"] .settings-info-item,html[data-theme="light"] .settings-form-card,html[data-theme="light"] .settings-audio-card,html[data-theme="light"] .settings-preference-card,html[data-theme="light"] .admin-metric,html[data-theme="light"] .admin-history-panel{background:linear-gradient(130deg,#fff,#eff6f7);border-color:rgba(57,118,123,.17)}
+html[data-theme="light"] .settings-info-item span,html[data-theme="light"] .settings-form-card label,html[data-theme="light"] .settings-audio-card>div>small{color:#71868c}
+html[data-theme="light"] .settings-info-item b,html[data-theme="light"] .settings-form-card b,html[data-theme="light"] .admin-metric span,html[data-theme="light"] .admin-history-heading h3{color:#2b444c}
+html[data-theme="light"] .settings-form-card input,html[data-theme="light"] .admin-search,html[data-theme="light"] .admin-form input,html[data-theme="light"] .admin-form select,html[data-theme="light"] .withdraw-input,html[data-theme="light"] .nex-profile-card input,html[data-theme="light"] .nex-profile-card textarea{background:#fff;color:#1d333b;border-color:rgba(54,108,116,.21)}
+html[data-theme="light"] .settings-profile-card{background:linear-gradient(115deg,#effaf4,#eef7fc);border-color:rgba(62,138,120,.2)}
+html[data-theme="light"] .settings-choice{background:rgba(255,255,255,.8);color:#536c72;border-color:rgba(50,106,115,.18)}
+html[data-theme="light"] .settings-choice.is-selected{color:#145f49;background:linear-gradient(120deg,rgba(89,202,157,.16),rgba(115,170,224,.12));border-color:rgba(35,145,111,.34)}
+html[data-theme="light"] .settings-profile-edit{color:#176b50;background:#e7f6ef}
+html[data-theme="light"] .settings-modal-footer{border-color:rgba(48,99,107,.14)}
+html[data-theme="light"] .settings-modal-footer>span{color:#738a8d}
+html[data-theme="light"] .admin-table,html[data-theme="light"] .admin-player-row,html[data-theme="light"] .admin-list-row{color:#263e46}
+html[data-theme="light"] .withdraw-modal-head h2,html[data-theme="light"] .withdraw-section-title,html[data-theme="light"] .withdraw-method-copy b{color:#203a41}
+html[data-theme="light"] .withdraw-method{background:#fff;color:#263e46;border-color:rgba(57,113,122,.17)}
+html[data-theme="light"] .withdraw-footnote,html[data-theme="light"] .withdraw-method-copy small{color:#70858a}
+html[data-theme="light"] .nex-profile-page{background:radial-gradient(ellipse at 17% 30%,rgba(48,131,107,.08),transparent 38%),radial-gradient(ellipse at 90% 85%,rgba(76,136,188,.08),transparent 34%),#edf4f6;color:#20373e}
+html[data-theme="light"] .nex-profile-page-header{border-color:rgba(51,103,112,.15)}
+html[data-theme="light"] .nex-profile-brand,html[data-theme="light"] .nex-profile-intro h1,html[data-theme="light"] .nex-profile-preview b,html[data-theme="light"] .nex-profile-card-heading h2{color:#20373e}
+html[data-theme="light"] .nex-profile-intro>p,html[data-theme="light"] .nex-profile-card-heading p,html[data-theme="light"] .nex-profile-security p{color:#667e84}
+html[data-theme="light"] .nex-profile-card{background:linear-gradient(145deg,#fff,#eff6f7);border-color:rgba(65,127,132,.2);box-shadow:0 22px 65px rgba(35,74,83,.12)}
+html[data-theme="light"] .nex-profile-card>label,html[data-theme="light"] .nex-profile-email b{color:#456169}
+html[data-theme="light"] .nex-profile-footer{border-color:rgba(55,105,113,.15);color:#71888c}
+@media(max-width:640px){.settings-preference-grid{grid-template-columns:1fr}.settings-preference-card{padding:13px}.settings-choice{min-height:43px;font-size:9px}}
