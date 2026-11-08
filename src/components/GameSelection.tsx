@@ -25,7 +25,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
         <div className="hub-user hub-player-status">
           <span className="hub-online-dot"/>
           <span><small>{t("hub.player")}</small><b>{userName || "Operator"}</b></span>
-          <button type="button" className="hub-signout-button" onClick={onSignOut} aria-label="Sign out" title="Sign out">↗</button>
+          <button type="button" className="hub-signout-button" onClick={onSignOut} aria-label={t("settings.logout")} title={t("settings.logout")}>↗</button>
         </div>
       </header>
 
@@ -38,8 +38,8 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
       <section className="hub-games" aria-label="Available games">
         <article className="hub-game-card hub-machine-card">
           <div className="hub-card-topline">
-            <span className={maintenanceEnabled ? "hub-game-state is-maintenance" : "hub-game-state"}><i/> {maintenanceEnabled ? "MAINTENANCE" : t("hub.available")}</span>
-            <span className="hub-game-number">GAME 01 / 02</span>
+            <span className={maintenanceEnabled ? "hub-game-state is-maintenance" : "hub-game-state"}><i/> {maintenanceEnabled ? t("hub.maintenance") : t("hub.available")}</span>
+            <span className="hub-game-number">{t("hub.firstGame")}</span>
           </div>
           <div className="hub-machine-art" aria-hidden="true">
             <div className="hub-machine-grid"/>
@@ -48,15 +48,15 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
             <div className="hub-machine-orbit hub-orbit-three"/>
             <div className="hub-machine-core"><span>N</span><i/></div>
             <b className="hub-art-tag art-tag-a">CPU // 01</b>
-            <b className="hub-art-tag art-tag-b">SYSTEM ONLINE</b>
+            <b className="hub-art-tag art-tag-b">{t("game.online")}</b>
           </div>
           <div className="hub-game-info">
-            <span className="hub-game-type">IDLE / STRATEGY / BUILD</span>
+            <span className="hub-game-type">{t("hub.idleStrategy")}</span>
             <div className="hub-machine-title"><MachineIdleLogo variant="hub"/></div>
-            <p>Build your processor from the ground up. Upgrade hardware, optimize production, and grow your machine.</p>
+            <p>{t("hub.machineDescription")}</p>
             <button type="button" className="hub-play-button" onClick={onPlayMachineIdle} disabled={maintenanceEnabled && !isAdmin}>
               <span className="hub-play-icon">▶</span>
-              <span>{maintenanceEnabled ? (isAdmin ? "OPEN ADMIN PREVIEW" : "GAME UNDER MAINTENANCE") : t("hub.play")}</span>
+              <span>{maintenanceEnabled ? (isAdmin ? t("hub.adminPreview") : t("hub.gameMaintenance")) : t("hub.play")}</span>
               <b>↗</b>
             </button>
           </div>
@@ -65,23 +65,23 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
         <article className="hub-game-card hub-coming-card" aria-label="Second game coming soon">
           <div className="hub-card-topline">
             <span className="hub-coming-state">{t("hub.development")}</span>
-            <span className="hub-game-number">GAME 02 / 02</span>
+            <span className="hub-game-number">{t("hub.secondGame")}</span>
           </div>
           <div className="hub-coming-art" aria-hidden="true">
             <div className="hub-coming-shape shape-one"/>
             <div className="hub-coming-shape shape-two"/>
             <div className="hub-coming-shape shape-three"/>
             <span className="hub-rgb-word" data-text="DEAD END JOB">DEAD END JOB</span>
-            <span className="hub-rgb-sub">UNKNOWN WORLD // 02</span>
+            <span className="hub-rgb-sub">{t("hub.unknownWorld")}</span>
             <div className="hub-scanlines"/>
           </div>
           <div className="hub-game-info">
-            <span className="hub-game-type">NEW EXPERIENCE / 2026</span>
+            <span className="hub-game-type">{t("hub.newExperience")}</span>
             <h2 className="hub-coming-title">{t("hub.comingSoon")}</h2>
-            <p>A new game is being prepared for the NEXCORE network. Its world, progression, and resources will be separate.</p>
+            <p>{t("hub.newGameDescription")}</p>
             <button type="button" className="hub-coming-button" disabled>
               <span>{t("hub.locked")}</span>
-              <b>COMING SOON</b>
+              <b>{t("hub.comingSoon")}</b>
               <i>✦</i>
             </button>
           </div>
@@ -90,8 +90,8 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
       </section>
 
       <footer className="hub-footer">
-        <span>NEXCORE / MULTI-GAME NETWORK</span>
-        <span>POWERED BY NEXCORE</span>
+        <span>{t("hub.networkFooter")}</span>
+        <span>{t("game.powered")}</span>
       </footer>
 
     </main>
