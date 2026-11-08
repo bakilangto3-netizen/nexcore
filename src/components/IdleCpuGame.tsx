@@ -7,6 +7,7 @@ import WithdrawalCenter from "@/components/WithdrawalCenter";
 import PlatformPanels, { PlatformNav, type PageKey } from "@/components/PlatformPanels";
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
+import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 type GameSave = {
   coins: number;
@@ -95,6 +96,8 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   const [withdrawalOpen, setWithdrawalOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
+  const [chipPulse, setChipPulse] = useState(0);
+  const { t } = useNexcorePreferences();
   const holdDelayRef = useRef<number | null>(null);
   const holdRepeatRef = useRef<number | null>(null);
   const resetSeenRef = useRef<string | null>(null);
@@ -315,6 +318,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   const clickCpu = useCallback(() => {
     const reward = 0.4 + save.cores * 0.02;
     setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, totalClicks: previous.totalClicks + 1, lastSaved: Date.now() }));
+    setChipPulse(value => value + 1);
   }, [save.cores]);
 
   const displayName = String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Operator");
@@ -341,54 +345,76 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
           </div>
         </div>
       </header>
-      <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} onExitToHub={onExitToHub} onOpenWithdrawal={() => setWithdrawalOpen(true)}/>
+      {!["leaderboard", "redeem", "settings", "admin"].includes(tab) && !withdrawalOpen && <PlatformNav page={tab} setPage={setTab} isAdmin={user?.app_metadata?.role === "admin"} onExitToHub={onExitToHub} onOpenWithdrawal={() => setWithdrawalOpen(true)}/>}
       <WithdrawalCenter balance={save.coins} user={user} open={withdrawalOpen} onOpenChange={setWithdrawalOpen} hideTrigger/>
 
       <div className="game-content" id="top" style={{ display: ["leaderboard", "redeem", "settings", "admin"].includes(tab) ? "none" : "block" }}>
         <section className="welcome-row home-hero">
-          <div className="home-hero-copy"><div className="eyebrow"><span className="pulse-dot"/> COMMAND CENTER <span className="eyebrow-muted">/ SYSTEM ONLINE</span></div><h1>Welcome back, <span>{displayName}.</span></h1><p>Your machine is running. Keep upgrading, build your processing power, and climb the rankings.</p><div className="home-hero-tags"><span>◈ MACHINE LVL {machineLevel}</span><span>● CLOUD SYNC ACTIVE</span></div></div>
-          <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small><b>{money(income)}/sec</b> processing income</small><span className="wallet-progress-label">OPERATOR WALLET</span></div>
+          <div className="home-hero-copy"><div className="eyebrow"><span className="pulse-dot"/> {t("game.command")} <span className="eyebrow-muted">/ {t("game.online")}</span></div><h1>{t("game.welcome")} <span>{displayName}.</span></h1><p>{t("game.welcomeDescription")}</p><div className="home-hero-tags"><span>◈ MACHINE LVL {machineLevel}</span><span>● {t("game.cloudSync")}</span></div></div>
+          <div className="wallet-card"><span className="wallet-label">AVAILABLE CREDITS</span><strong>{money(save.coins)}</strong><small><b>{money(income)}/sec</b> {t("game.processingIncome")}</small><span className="wallet-progress-label">{t("game.operatorWallet")}</span></div>
         </section>
 
-        <section className="metric-strip" aria-label="System overview">
-          <div className="metric-card"><span className="metric-icon green">ϟ</span><div><small>PROCESSING POWER</small><strong>{money(income)}<em>/sec</em></strong></div><span className="metric-trend">LIVE</span></div>
-          <div className="metric-card"><span className="metric-icon blue">▦</span><div><small>ACTIVE CORES</small><strong>{save.cores}<em> units</em></strong></div></div>
-          <div className="metric-card"><span className="metric-icon gold">◷</span><div><small>CLOCK SPEED</small><strong>{save.clock.toFixed(2)}<em> GHz</em></strong></div></div>
-          <div className="metric-card"><span className="metric-icon orange">♨</span><div><small>CPU TEMPERATURE</small><strong>{heat}<em>°C</em></strong></div></div>
+        <section className="metric-strip" aria-label={t("game.systemOverview")}>
+          <div className="metric-card"><span className="metric-icon green">ϟ</span><div><small>{t("game.processingPower")}</small><strong>{money(income)}<em>/sec</em></strong></div><span className="metric-trend">LIVE</span></div>
+          <div className="metric-card"><span className="metric-icon blue">▦</span><div><small>{t("game.activeCores")}</small><strong>{save.cores}<em> units</em></strong></div></div>
+          <div className="metric-card"><span className="metric-icon gold">◷</span><div><small>{t("game.clockSpeed")}</small><strong>{save.clock.toFixed(2)}<em> GHz</em></strong></div></div>
+          <div className="metric-card"><span className="metric-icon orange">♨</span><div><small>{t("game.cpuTemperature")}</small><strong>{heat}<em>°C</em></strong></div></div>
         </section>
 
         <section className="machine-layout" id="cpu">
           <div className="machine-panel panel-frame">
-            <div className="panel-heading"><div><span className="panel-kicker">MAINFRAME / 001</span><h2>CPU Core Engine</h2></div><span className="live-pill"><i/> LIVE</span></div>
+            <div className="panel-heading"><div><span className="panel-kicker">{t("game.mainframe")}</span><h2>{t("game.cpuCoreEngine")}</h2></div><span className="live-pill"><i/> LIVE</span></div>
             <div className="board-scene">
               <div className="board-grid" />
-              <div className="board-side side-left"><div className="sensor-box"><small>CLOCK</small><b>{save.clock.toFixed(2)}</b><span>GHZ</span><div className="waveform">∿∿∿∿</div></div><div className="sensor-box"><small>MEMORY</small><b>{save.cores * 2}</b><span>GB</span><div className="memory-meter"><i style={{ width: `${Math.min(95, save.cores * 5)}%` }}/></div></div></div>
+              <div className="board-ambient ambient-one"/>
+              <div className="board-ambient ambient-two"/>
+              <div className="board-side side-left">
+                <div className="sensor-box clock-box"><small>{t("game.clock")}</small><b>{save.clock.toFixed(2)}</b><span>GHZ</span><div className="waveform">∿∿∿∿</div><div className="sensor-signal"><i/><i/><i/><i/><i/><i/><i/></div></div>
+                <div className="sensor-box memory-box"><small>{t("game.memory")}</small><b>{save.cores * 2}</b><span>GB</span><div className="memory-meter"><i style={{ width: `${Math.min(95, save.cores * 5)}%` }}/></div><div className="memory-cells"><i/><i/><i/><i/><i/><i/></div></div>
+              </div>
               <div className="cpu-stage">
                 <div className="cpu-connectors top-connectors"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                <div className="cpu-chip-button" role="button" tabIndex={0} onClick={clickCpu} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") clickCpu(); }} aria-label="Click CPU to earn credits">
-                  <div className="chip-frame"><div className="chip-inner"><span className="chip-brand">IDLE</span><span className="chip-core">▦</span><span className="chip-model">CORE ENGINE</span></div></div>
-                  <span className="chip-click-hint">CLICK TO PROCESS <b>＋</b></span>
-                </div>
+                <button type="button" className="cpu-chip-button" onClick={clickCpu} aria-label={t("game.clickToProcess")} title={t("game.clickToProcess")}>
+                  <span className="chip-holo-ring chip-holo-ring-a"/>
+                  <span className="chip-holo-ring chip-holo-ring-b"/>
+                  <span className="chip-frame">
+                    <span className="chip-inner">
+                      <span className="chip-brand">NEXCORE / IDLE</span>
+                      <span className="chip-core">▦</span>
+                      <span className="chip-model">{t("game.cpuCoreEngine").toUpperCase()}</span>
+                      <span className="chip-status"><i/> PROCESSOR ACTIVE</span>
+                      <span className="chip-flash" key={chipPulse}/>
+                    </span>
+                  </span>
+                  <span className="chip-click-hint">{t("game.clickToProcess")} <b>＋</b></span>
+                </button>
                 <div className="cpu-connectors bottom-connectors"><i/><i/><i/><i/><i/><i/><i/><i/></div>
                 <div className="data-pipe"><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/></div>
               </div>
-              <div className="board-side side-right"><div className="sensor-box heat-box"><small>HEAT OUTPUT</small><b>{heat}°</b><span>{heat > 75 ? "HIGH" : "NORMAL"}</span><div className="heat-bars">{Array.from({ length: 8 }).map((_, i) => <i key={i} className={i < Math.round(heat / 13) ? "filled" : ""}/>)}</div></div><div className="fan-stack"><div className="fan">✥</div><div className="fan">✥</div></div></div>
-              <div className="board-label label-left">DENSE COOLING +{save.cooling * 5}%</div><div className="board-label label-right">POWER BUS / {save.power.toFixed(0)} KW</div>
+              <div className="board-side side-right">
+                <div className="sensor-box heat-box"><small>{t("game.heatOutput")}</small><b>{heat}°</b><span>{heat > 75 ? t("game.high") : t("game.normal")}</span><div className="heat-bars">{Array.from({ length: 8 }).map((_, i) => <i key={i} className={i < Math.round(heat / 13) ? "filled" : ""}/>)}</div><div className="heat-label">THERMAL / SENSOR 03</div></div>
+                <div className="fan-stack"><div className="fan">✥</div><div className="fan">✥</div></div>
+              </div>
+              <div className="board-label label-left">{t("game.denseCooling")} +{save.cooling * 5}%</div>
+              <div className="board-label label-right">{t("game.powerBus")} / {save.power.toFixed(0)} KW</div>
+              <div className="board-circuit-line circuit-line-a"/>
+              <div className="board-circuit-line circuit-line-b"/>
+              <div className="board-scene-code">NXC / PROC-{String(save.cores).padStart(2,"0")} / ONLINE</div>
             </div>
-            <div className="machine-footer"><div><span className="status-dot"/> CORE ACTIVITY <b>{Math.min(99, 42 + save.cores * 2)}%</b></div><div className="activity-meter">{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ opacity: 0.25 + ((i * 7 + save.cores) % 10) / 13 }}/>)}</div><div className="machine-users">USERS <b>01</b></div></div>
+            <div className="machine-footer"><div><span className="status-dot"/> {t("game.coreActivity")} <b>{Math.min(99, 42 + save.cores * 2)}%</b></div><div className="activity-meter">{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ opacity: 0.25 + ((i * 7 + save.cores) % 10) / 13 }}/>)}</div><div className="machine-users">USERS <b>01</b></div></div>
           </div>
 
           <aside className="telemetry-panel">
-            <div className="side-panel-title"><span>◈</span> SYSTEM TELEMETRY</div>
-            <div className="telemetry-card"><div className="telemetry-head"><span>COOLING EFFICIENCY</span><b>{Math.min(99, 54 + save.cooling * 7)}%</b></div><div className="progress-track"><i style={{ width: `${Math.min(99, 54 + save.cooling * 7)}%` }}/></div><small>Thermal management is stable</small></div>
-            <div className="telemetry-card"><div className="telemetry-head"><span>POWER CAPACITY</span><b>{Math.min(99, 40 + save.power * 10)}%</b></div><div className="progress-track blue-track"><i style={{ width: `${Math.min(99, 40 + save.power * 10)}%` }}/></div><small>Energy delivery optimal</small></div>
-            <div className="telemetry-card"><div className="telemetry-head"><span>CORE UTILIZATION</span><b>{Math.min(99, 35 + save.cores * 4)}%</b></div><div className="progress-track purple-track"><i style={{ width: `${Math.min(99, 35 + save.cores * 4)}%` }}/></div><small>All processors are available</small></div>
-            <div className="quick-note"><span>✦ OPERATOR TIP</span><p>Upgrade cooling to support a bigger, faster CPU without overheating.</p></div>
+            <div className="side-panel-title"><span>◈</span> {t("game.systemTelemetry")}</div>
+            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.coolingEfficiency")}</span><b>{Math.min(99, 54 + save.cooling * 7)}%</b></div><div className="progress-track"><i style={{ width: `${Math.min(99, 54 + save.cooling * 7)}%` }}/></div><small>{t("game.thermalStable")}</small></div>
+            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.powerCapacity")}</span><b>{Math.min(99, 40 + save.power * 10)}%</b></div><div className="progress-track blue-track"><i style={{ width: `${Math.min(99, 40 + save.power * 10)}%` }}/></div><small>{t("game.energyOptimal")}</small></div>
+            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.coreUtilization")}</span><b>{Math.min(99, 35 + save.cores * 4)}%</b></div><div className="progress-track purple-track"><i style={{ width: `${Math.min(99, 35 + save.cores * 4)}%` }}/></div><small>{t("game.processorsAvailable")}</small></div>
+            <div className="quick-note"><span>✦ {t("game.operatorTip")}</span><p>{t("game.coolingTip")}</p></div>
           </aside>
         </section>
 
         <section className="upgrades-section" id="upgrades">
-          <div className="section-heading"><div><span className="panel-kicker">RESEARCH & DEVELOPMENT</span><h2>Upgrade your hardware</h2></div><span className="section-caption">INVEST CREDITS · BOOST OUTPUT</span></div>
+          <div className="section-heading"><div><span className="panel-kicker">{t("game.research")}</span><h2>{t("game.upgradeHardware")}</h2></div><span className="section-caption">{t("game.investCredits")}</span></div>
           <div className="upgrade-grid compact-shop-grid">
             {upgrades.map(item => (
               <article className="upgrade-card compact-shop-card" key={item.key}>
@@ -397,12 +423,12 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                   <div className="upgrade-copy">
                     <div className="upgrade-title-row">
                       <h3>{item.title}</h3>
-                      <span>LVL {item.level}</span>
+                      <span>{t("game.upgradeLevel")} {item.level}</span>
                     </div>
-                    <p>{item.detail}</p>
+                    <p>{t(({cores:"game.cpuCoresDetail",clock:"game.clockTuningDetail",cooling:"game.liquidCoolingDetail",power:"game.powerSupplyDetail"} as const)[item.key])}</p>
                   </div>
                 </div>
-                <small className="compact-shop-stat">{item.stat}</small>
+                <small className="compact-shop-stat">{t(({cores:"game.processorCore",clock:"game.clockBoost",cooling:"game.thermalControl",power:"game.powerOutput"} as const)[item.key])}</small>
                 <div className="compact-shop-footer">
                   <button
                     type="button"
@@ -419,7 +445,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                     onLostPointerCapture={stopUpgradeHold}
                     onContextMenu={event => event.preventDefault()}
                     onClick={event => { if (event.detail === 0) buyUpgrade(item.key); }}
-                    aria-label={`${item.action}, costs ${money(item.cost)}. Hold to purchase repeatedly.`}
+                    aria-label={`${t("game.buy")}, costs ${money(item.cost)}. Hold to purchase repeatedly.`}
                   >
                     <span className="upgrade-buy-action">{item.action}</span>
                     <b>{money(item.cost)} <i>＋</i></b>
@@ -431,10 +457,10 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
         </section>
 
         <section className="stats-section" id="stats">
-          <div className="section-heading"><div><span className="panel-kicker">YOUR PROGRESS</span><h2>System statistics</h2></div><span className="section-caption">SESSION OVERVIEW</span></div>
-          <div className="stats-grid"><div className="stat-box"><small>TOTAL CREDITS GENERATED</small><strong>{money(save.totalEarned)}</strong><span>↗ Lifetime production</span></div><div className="stat-box"><small>MANUAL PROCESS CLICKS</small><strong>{save.totalClicks.toLocaleString()}</strong><span>▦ CPU interactions</span></div><div className="stat-box"><small>HARDWARE LEVEL</small><strong>{machineLevel}</strong><span>Combined upgrade levels</span></div><div className="stat-box"><small>SAVE STATUS</small><strong className="save-status">{syncLabel}</strong><span>{user ? "Account linked" : "This device only"}</span></div></div>
+          <div className="section-heading"><div><span className="panel-kicker">{t("game.yourProgress")}</span><h2>{t("game.systemStats")}</h2></div><span className="section-caption">{t("game.sessionOverview")}</span></div>
+          <div className="stats-grid"><div className="stat-box"><small>{t("game.totalGenerated")}</small><strong>{money(save.totalEarned)}</strong><span>{t("game.lifetimeProduction")}</span></div><div className="stat-box"><small>{t("game.manualClicks")}</small><strong>{save.totalClicks.toLocaleString()}</strong><span>{t("game.cpuInteractions")}</span></div><div className="stat-box"><small>{t("game.hardwareLevel")}</small><strong>{machineLevel}</strong><span>{t("game.combinedLevels")}</span></div><div className="stat-box"><small>{t("game.saveStatus")}</small><strong className="save-status">{syncLabel}</strong><span>{user ? t("game.accountLinked") : t("game.deviceOnly")}</span></div></div>
         </section>
-        <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>POWERED BY NEXCORE</span></footer>
+        <footer className="game-footer"><span>▦ NEXCORE <i>NEXCORE IDLE CPU</i></span><span>{t("game.powered")}</span></footer>
       </div>
       <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
