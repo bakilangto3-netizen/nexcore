@@ -138,6 +138,7 @@ export default function AuthPanel() {
               <button type="button" className="auth-social-button" onClick={() => socialLogin("apple")} disabled={busy}><span className="auth-social-mark apple-mark">A</span><span>Apple</span></button>
               <button type="button" className="auth-social-button" onClick={() => socialLogin("discord")} disabled={busy}><span className="auth-social-mark discord-mark">D</span><span>Discord</span></button>
             </div>
+            <p className="auth-social-note">Apple and Discord sign-in become active after their providers are configured in Supabase.</p>
             {!configured && <p className="setup-note">Account services are currently unavailable. Please contact the site administrator.</p>}
           </div>
           <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>

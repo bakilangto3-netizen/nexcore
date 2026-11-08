@@ -47,8 +47,7 @@ export default function InteractionSounds() {
       play("click");
     }
 
-    function handleKeydown(event: KeyboardEvent) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+    function handleBeforeInput(event: InputEvent) {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       const isTextField = target instanceof HTMLInputElement ||
@@ -62,13 +61,13 @@ export default function InteractionSounds() {
     }
 
     document.addEventListener("click", handleClick, true);
-    document.addEventListener("keydown", handleKeydown, true);
+    document.addEventListener("beforeinput", handleBeforeInput, true);
     window.addEventListener("nexcore:sfx-change", syncSetting);
     window.addEventListener("storage", syncSetting);
 
     return () => {
       document.removeEventListener("click", handleClick, true);
-      document.removeEventListener("keydown", handleKeydown, true);
+      document.removeEventListener("beforeinput", handleBeforeInput, true);
       window.removeEventListener("nexcore:sfx-change", syncSetting);
       window.removeEventListener("storage", syncSetting);
       if (audioRef.current) void audioRef.current.close();
