@@ -13,6 +13,8 @@ export default function HomePage() {
   const [authReady, setAuthReady] = useState(false);
   const [accessBlocked, setAccessBlocked] = useState(false);
   const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
+  const [maintenance, setMaintenance] = useState<{ enabled: boolean; title: string; message: string }>({ enabled: false, title: "Machine Idle is under maintenance", message: "We are improving the game. Please check back soon." });
+  const [maintenanceBypass, setMaintenanceBypass] = useState(false);
   const [sessionBootMode, setSessionBootMode] = useState<"login" | "signup" | null>(null);
   const userRef = useRef<User | null>(null);
   const sessionBootStartedAtRef = useRef<number | null>(null);
@@ -111,6 +113,38 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    if (!user) { setMaintenanceBypass(false); return; }
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let alive = true;
+    const readMaintenance = async () => {
+      const { data } = await supabase.from("game_maintenance")
+        .select("enabled,title,message")
+        .eq("game_key", "machine-idle")
+        .maybeSingle();
+      if (!alive || !data) return;
+      setMaintenance({
+        enabled: Boolean(data.enabled),
+        title: String(data.title || "Machine Idle is under maintenance"),
+        message: String(data.message || "We are improving the game. Please check back soon."),
+      });
+      if (!data.enabled) setMaintenanceBypass(false);
+    };
+    void readMaintenance();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void readMaintenance();
+    }, 10_000);
+    const channel = supabase.channel("nexcore-machine-idle-maintenance")
+      .on("postgres_changes", { event: "*", schema: "public", table: "game_maintenance", filter: "game_key=eq.machine-idle" }, () => { void readMaintenance(); })
+      .subscribe();
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      void supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+  useEffect(() => {
     if (!user) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
@@ -144,6 +178,7 @@ export default function HomePage() {
     userRef.current = null;
     setUser(null);
     setActiveGame(null);
+    setMaintenanceBypass(false);
   }
 
   if (!authReady) {
@@ -162,7 +197,26 @@ export default function HomePage() {
 
   if (!activeGame) {
     const userName = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Operator");
-    return <GameSelection userName={userName} onPlayMachineIdle={() => setActiveGame("machine-idle")} onSignOut={signOut}/>;
+    return <GameSelection userName={userName} onPlayMachineIdle={() => { setMaintenanceBypass(false); setActiveGame("machine-idle"); }} onSignOut={signOut} maintenanceEnabled={maintenance.enabled} isAdmin={user.app_metadata?.role === "admin"}/>;
+  }
+
+  if (activeGame === "machine-idle" && maintenance.enabled && !maintenanceBypass) {
+    const isAdmin = user.app_metadata?.role === "admin";
+    return <main className="maintenance-screen">
+      <div className="maintenance-orbit maintenance-orbit-one"/><div className="maintenance-orbit maintenance-orbit-two"/>
+      <section className="maintenance-card">
+        <span className="maintenance-kicker"><i/> NEXCORE / MACHINE IDLE</span>
+        <div className="maintenance-symbol">⌁</div>
+        <span className="maintenance-status">SYSTEM MAINTENANCE</span>
+        <h1>{maintenance.title}</h1>
+        <p>{maintenance.message}</p>
+        <div className="maintenance-progress"><i/></div>
+        <small>GAME ACCESS TEMPORARILY PAUSED</small>
+        <button type="button" className="maintenance-back" onClick={() => { setMaintenanceBypass(false); setActiveGame(null); }}>BACK TO GAME SELECTION</button>
+        {isAdmin && <button type="button" className="maintenance-bypass" onClick={() => setMaintenanceBypass(true)}>ADMIN BYPASS · ENTER MACHINE IDLE ↗</button>}
+      </section>
+      <footer>made by p1c0zkk</footer>
+    </main>;
   }
 
   return <IdleCpuGame user={user} onSignOut={signOut} onExitToHub={() => setActiveGame(null)} />;
