@@ -119,7 +119,7 @@ export default function PlayerProfilePage() {
           <div className="nex-profile-email"><span>{t("profile.accountEmail")}</span><b>{user.email || "Not available"}</b></div>
           {errorMessage && <p className="nex-profile-error" role="alert">{errorMessage}</p>}
           {message && <p className="nex-profile-success" role="status">{message}</p>}
-          <button className="nex-profile-save" type="submit" disabled={busy}>{busy ? "SAVING PROFILE…" : "{t("profile.save")}"}</button>
+          <button className="nex-profile-save" type="submit" disabled={busy}>{busy ? "SAVING PROFILE…" : t("profile.save")}</button>
           <div className="nex-profile-security" id="account-security"><span>{t("profile.security")}</span><p>Password and email changes are available from the Machine Idle Settings panel.</p><button type="button" onClick={signOut}>{t("profile.signOut")}</button></div>
         </form>
       </section>
