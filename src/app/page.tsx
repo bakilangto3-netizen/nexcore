@@ -15,6 +15,7 @@ export default function HomePage() {
   const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
   const [maintenance, setMaintenance] = useState<{ enabled: boolean; title: string; message: string }>({ enabled: false, title: "Machine Idle is under maintenance", message: "We are improving the game. Please check back soon." });
   const [maintenanceBypass, setMaintenanceBypass] = useState(false);
+  const [maintenanceLoaded, setMaintenanceLoaded] = useState(false);
   const [sessionBootMode, setSessionBootMode] = useState<"login" | "signup" | null>(null);
   const userRef = useRef<User | null>(null);
   const sessionBootStartedAtRef = useRef<number | null>(null);
@@ -113,16 +114,18 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (!user) { setMaintenanceBypass(false); return; }
+    if (!user) { setMaintenanceBypass(false); setMaintenanceLoaded(false); return; }
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let alive = true;
     const readMaintenance = async () => {
-      const { data } = await supabase.from("game_maintenance")
+      const { data, error } = await supabase.from("game_maintenance")
         .select("enabled,title,message")
         .eq("game_key", "machine-idle")
         .maybeSingle();
-      if (!alive || !data) return;
+      if (!alive || error) return;
+      setMaintenanceLoaded(true);
+      if (!data) return;
       setMaintenance({
         enabled: Boolean(data.enabled),
         title: String(data.title || "Machine Idle is under maintenance"),
@@ -190,6 +193,10 @@ export default function HomePage() {
   }
 
   if (!user) return <AuthPanel />;
+
+  if (!maintenanceLoaded) {
+    return <main className="maintenance-check-screen"><div className="maintenance-check-mark">N</div><b>VERIFYING GAME ACCESS</b><span>Checking current maintenance status…</span></main>;
+  }
 
   if (sessionBootMode) {
     return <SessionLoadingScreen mode={sessionBootMode} />;
