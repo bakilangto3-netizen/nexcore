@@ -2150,3 +2150,289 @@ html[data-theme=light] .maintenance-screen{background:radial-gradient(ellipse at
 html[data-theme=light] .maintenance-card{background:rgba(255,255,255,.9);border-color:rgba(45,119,78,.2)}
 html[data-theme=light] .maintenance-card h1{color:#193c2b}
 html[data-theme=light] .maintenance-card p{color:#657d6d}
+
+
+/* MACHINE IDLE — two real withdrawal destinations, sized for mobile */
+.withdraw-method-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 11px;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.withdraw-method {
+  min-width: 0;
+  min-height: 82px;
+  padding: 11px 13px;
+  gap: 10px;
+  border-radius: 13px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.withdraw-method .wallet-brand-icon {
+  width: 48px;
+  height: 36px;
+  flex: 0 0 48px;
+  padding: 3px 4px;
+  border-radius: 9px;
+}
+.withdraw-method-copy {
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 13px;
+}
+.withdraw-method-copy b {
+  max-width: 100%;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.withdraw-method-copy small {
+  max-width: 100%;
+  font-size: 8px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.withdraw-method .withdraw-radio {
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+}
+@media (max-width: 540px) {
+  .withdraw-overlay { padding: 10px; }
+  .withdraw-modal {
+    width: min(100%, 520px);
+    max-height: min(90dvh, 780px);
+    border-radius: 16px;
+  }
+  .withdraw-modal-head { padding: 18px 17px 15px; }
+  .withdraw-content { padding: 17px 16px 20px; }
+  .withdraw-summary-row { gap: 8px; margin-bottom: 17px; }
+  .withdraw-balance, .withdraw-limit-card { padding: 12px 11px; }
+  .withdraw-method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+  .withdraw-method {
+    min-height: 72px;
+    padding: 9px 9px;
+    gap: 7px;
+  }
+  .withdraw-method .wallet-brand-icon {
+    width: 42px;
+    height: 32px;
+    flex-basis: 42px;
+  }
+  .withdraw-method-copy { padding-right: 12px; }
+  .withdraw-method-copy b { font-size: 9px; }
+  .withdraw-method-copy small { font-size: 7px; }
+}
+@media (max-width: 360px) {
+  .withdraw-method { gap: 6px; padding: 8px 7px; }
+  .withdraw-method .wallet-brand-icon {
+    width: 37px;
+    height: 29px;
+    flex-basis: 37px;
+  }
+  .withdraw-method-copy b { font-size: 8px; }
+  .withdraw-method-copy small { font-size: 6.5px; }
+}
+
+/* MACHINE IDLE — draggable assistive ball with a circular radial launcher */
+.nex-command-dock {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  pointer-events: none;
+}
+.nex-command-menu,
+.nex-command-menu.is-open,
+html[data-theme=light] .nex-command-menu {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  transform: none;
+  transform-origin: center;
+  transition: none;
+}
+.nex-command-item {
+  position: absolute;
+  display: flex;
+  width: 88px;
+  height: 88px;
+  min-height: 88px;
+  min-width: 88px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 6px;
+  border: 1px solid rgba(160, 239, 199, .3);
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgba(29, 48, 43, .97), rgba(9, 19, 18, .97));
+  color: #d8eee2;
+  box-shadow: 0 13px 35px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .12);
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(7px);
+  transform-origin: center;
+  transition:
+    opacity .24s ease,
+    transform .52s cubic-bezier(.16, 1, .3, 1),
+    filter .3s ease,
+    border-color .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+  will-change: transform, opacity, filter;
+}
+.nex-command-item.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  filter: blur(0);
+}
+.nex-command-item svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+}
+.nex-command-item span {
+  max-width: 76px;
+  color: inherit;
+  font: 700 7.5px/1.2 var(--mono);
+  letter-spacing: .15px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nex-command-item:hover {
+  color: #f5fff9;
+  border-color: rgba(151, 255, 199, .65);
+  background: linear-gradient(150deg, rgba(42, 75, 61, .99), rgba(13, 33, 25, .99));
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .52), 0 0 22px rgba(66, 230, 163, .16);
+}
+.nex-command-item[aria-current=page] {
+  border-color: rgba(125, 233, 174, .75);
+  color: #f0fff6;
+  background: linear-gradient(150deg, rgba(42, 73, 57, .99), rgba(14, 35, 25, .99));
+}
+.nex-command-item.is-home {
+  border-color: rgba(185, 255, 218, .9);
+  background: linear-gradient(145deg, #b8f8d7, #48dba2);
+  color: #071711;
+  box-shadow: 0 10px 30px rgba(66, 230, 163, .24), inset 0 1px rgba(255, 255, 255, .7);
+}
+.nex-command-item.is-home:hover {
+  background: linear-gradient(145deg, #d0ffe6, #6be9b5);
+  color: #06140d;
+}
+.nex-command-item.is-admin { color: #f0dca8; }
+.nex-command-toggle {
+  position: absolute;
+  z-index: 3;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 1px solid rgba(165, 255, 205, .6);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #c2ffdf, #49dba2 72%, #28bb86);
+  color: #071710;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .48), 0 0 27px rgba(65, 225, 158, .22), inset 0 1px rgba(255, 255, 255, .8);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  transition:
+    transform .36s cubic-bezier(.2, .85, .25, 1),
+    box-shadow .25s ease,
+    background .25s ease,
+    border-color .25s ease;
+}
+.nex-command-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(134, 244, 188, .28);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: nex-assistive-pulse 2.8s ease-out infinite;
+}
+.nex-command-toggle:active { cursor: grabbing; }
+.nex-command-toggle span {
+  position: relative;
+  display: block;
+  font: 500 36px/1 var(--sans);
+  transform: translateY(-2px);
+  transition: transform .42s cubic-bezier(.2, .85, .25, 1), font-size .25s ease;
+}
+.nex-command-toggle:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  box-shadow: 0 15px 42px rgba(0, 0, 0, .52), 0 0 36px rgba(65, 225, 158, .29), inset 0 1px rgba(255, 255, 255, .8);
+}
+.nex-command-toggle.is-open {
+  background: linear-gradient(145deg, #263c34, #0b1713);
+  color: #d9ffe9;
+  border-color: rgba(157, 235, 194, .52);
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.nex-command-toggle.is-open span {
+  font-size: 38px;
+  transform: translateY(-1px) rotate(-90deg);
+}
+.nex-command-toggle.is-open:hover {
+  transform: translate(-50%, -50%) rotate(90deg) scale(1.05);
+}
+.nex-command-toggle:focus-visible,
+.nex-command-item:focus-visible {
+  outline: 2px solid #9af3ce;
+  outline-offset: 4px;
+}
+@keyframes nex-assistive-pulse {
+  0% { transform: scale(.92); opacity: .7; }
+  75%, 100% { transform: scale(1.36); opacity: 0; }
+}
+@media (max-width: 540px) {
+  .nex-command-dock { width: 100vw; height: 100dvh; }
+  .nex-command-toggle { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+  .nex-command-item { width: 82px; height: 82px; min-width: 82px; min-height: 82px; }
+  .nex-command-item svg { width: 19px; height: 19px; }
+  .nex-command-item span { max-width: 70px; font-size: 7px; }
+}
+@media (max-width: 360px) {
+  .nex-command-toggle { width: 53px; height: 53px; min-width: 53px; min-height: 53px; }
+  .nex-command-item { width: 76px; height: 76px; min-width: 76px; min-height: 76px; }
+  .nex-command-item span { max-width: 65px; font-size: 6.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nex-command-item, .nex-command-toggle, .nex-command-toggle::before {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
