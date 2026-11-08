@@ -206,7 +206,7 @@ export default function WithdrawalCenter({
               <div className="withdraw-method-grid">
                 {methods.map(item => <button type="button" key={item.name} aria-pressed={method === item.name} onClick={() => setMethod(item.name)} className={"withdraw-method " + (method === item.name ? "selected" : "")}>
                   <WalletLogo brand={item.name}/>
-                  <span className="withdraw-method-copy"><b>{item.detail}</b><small>{item.note}</small></span>
+                  <span className="withdraw-method-copy"><b>{item.name}</b><small>{item.name === "GCash" ? t("withdraw.methodMobile") : t("withdraw.methodPaypal")}</small></span>
                   <span className="withdraw-radio">{method === item.name ? "✓" : ""}</span>
                 </button>)}
               </div>
@@ -214,8 +214,8 @@ export default function WithdrawalCenter({
             <section className="withdraw-section withdraw-details-section">
               <div className="withdraw-section-title"><div><span>{t("withdraw.details")}</span><b>{t("withdraw.enterInformation")}</b></div></div>
               <div className="withdraw-amount-options" role="group" aria-label={t("withdraw.chooseValue")}>
-                <button type="button" className={amountChoice === "5" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "5"} onClick={() => setAmountChoice("5")}><small>{t("withdraw.optionOne")}</small><b>₱5</b><span>1,000,000 credits</span></button>
-                <button type="button" className={amountChoice === "10" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "10"} onClick={() => setAmountChoice("10")}><small>{t("withdraw.optionTwo")}</small><b>₱10</b><span>5,000,000 credits</span></button>
+                <button type="button" className={amountChoice === "5" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "5"} onClick={() => setAmountChoice("5")}><small>{t("withdraw.optionOne")}</small><b>₱5</b><span>1,000,000 {t("withdraw.credits")}</span></button>
+                <button type="button" className={amountChoice === "10" ? "withdraw-amount-choice selected" : "withdraw-amount-choice"} aria-pressed={amountChoice === "10"} onClick={() => setAmountChoice("10")}><small>{t("withdraw.optionTwo")}</small><b>₱10</b><span>5,000,000 {t("withdraw.credits")}</span></button>
               </div>
               <div className="withdraw-form-grid">
                 <div className="withdraw-field withdraw-field-wide"><label className="withdraw-field-label" htmlFor="withdraw-account">{method === "GCash" ? t("withdraw.mobile") : t("withdraw.paypalEmail")}</label><input id="withdraw-account" className="withdraw-input" type={method === "PayPal" ? "email" : "tel"} inputMode={method === "PayPal" ? "email" : "tel"} autoComplete="off" value={accountLabel} onChange={event => setAccountLabel(event.target.value)} placeholder={method === "GCash" ? "09XXXXXXXXX" : "name@example.com"} maxLength={50} /></div>
@@ -228,7 +228,7 @@ export default function WithdrawalCenter({
             </div>
             {message && <p className="withdraw-message" role="status">{message}</p>}
             <button className="withdraw-submit" onClick={() => void submitRequest()} disabled={submitting || loading || cooldown || !validAmount || balance < credits}><span>{submitting ? t("withdraw.saving") : t("withdraw.submit")}</span><span className="withdraw-submit-arrow">→</span></button>
-            <p className="withdraw-footnote"><span>ⓘ</span> Request status is for record keeping only. No money is sent to a wallet.</p>
+            <p className="withdraw-footnote"><span>ⓘ</span> {t("withdraw.note")}</p>
           </div>}
         </section>
       </div>}
