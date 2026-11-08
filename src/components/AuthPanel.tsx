@@ -24,7 +24,7 @@ export default function AuthPanel() {
     event.preventDefault();
     setMessage("");
     if (!configured) {
-      setMessage("Account sign-in is temporarily unavailable. Please try again later.");
+      setMessage(t("auth.serviceUnavailable"));
       return;
     }
     const supabase = getSupabaseBrowserClient();
@@ -50,7 +50,7 @@ export default function AuthPanel() {
           window.sessionStorage.removeItem("nexcore-auth-kind");
           setLoadingMode("signup");
           await new Promise<void>(resolve => window.setTimeout(resolve, 3600));
-          setMessage("Account created! Check your email for the confirmation link, then come back to log in.");
+          setMessage(t("auth.confirmationSent"));
           setMode("login");
         }
       }
@@ -66,17 +66,17 @@ export default function AuthPanel() {
 
   async function resetPassword() {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase || !email.trim()) { setMessage("Enter your email address first."); return; }
+    if (!supabase || !email.trim()) { setMessage(t("auth.enterEmailFirst")); return; }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${siteUrl}/` });
-    setMessage(error ? error.message : "If an account exists for that email, a password reset link will be sent.");
+    setMessage(error ? error.message : t("auth.resetLinkSent"));
     setBusy(false);
   }
 
   async function socialLogin(provider: "google" | "apple" | "discord") {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
-      setMessage("Account services are unavailable right now. Please try again later.");
+      setMessage(t("auth.serviceUnavailable"));
       return;
     }
     setMessage("");
@@ -101,7 +101,7 @@ export default function AuthPanel() {
     } catch (error) {
       window.sessionStorage.removeItem("nexcore-auth-pending");
       window.sessionStorage.removeItem("nexcore-auth-kind");
-      setMessage(error instanceof Error ? error.message : "Social sign-in could not be started.");
+      setMessage(error instanceof Error ? error.message : t("auth.socialFailed"));
     } finally {
       setBusy(false);
       setLoadingMode(null);
@@ -129,7 +129,7 @@ export default function AuthPanel() {
             <span className="holo-node holo-node-a"></span><span className="holo-node holo-node-b"></span><span className="holo-node holo-node-c"></span>
             <span className="holo-caption">NEXCORE // CORE ENGINE</span>
           </div>
-          <div className="intro-specs"><div><b>04</b><span>UPGRADE PATHS</span></div><i /><div><b>∞</b><span>IDLE PROGRESS</span></div></div>
+          <div className="intro-specs"><div><b>04</b><span>{t("auth.upgradePaths")}</span></div><i /><div><b>∞</b><span>{t("auth.idleProgress")}</span></div></div>
         </div>
         <div className="auth-card-wrap">
           <div className="auth-card">
@@ -139,7 +139,7 @@ export default function AuthPanel() {
             <form onSubmit={handleSubmit} className="auth-form">
               {mode === "signup" && <label>{t("auth.displayName")}<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("auth.displayNamePlaceholder")} autoComplete="nickname" /></label>}
               <label>{t("auth.email")}<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
-              <label>{t("auth.password")}<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("auth.passwordPlaceholder")} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
+              <label>{t("auth.password")}<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("auth.passwordPlaceholder")} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? t("auth.hide") : t("auth.show")}</button></div></label>
               {mode === "login" && <button type="button" className="forgot-password" onClick={resetPassword} disabled={busy}>{t("auth.forgot")}</button>}
               {message && <div className="auth-message" role="status">{message}</div>}
               <button className="gold-button" type="submit" disabled={busy}>{busy ? t("auth.wait") : mode === "login" ? t("auth.submitLogin") : t("auth.submitSignup")}</button>
@@ -151,9 +151,9 @@ export default function AuthPanel() {
               <button type="button" className="auth-social-button" onClick={() => socialLogin("discord")} disabled={busy}><BrandIcon brand="discord"/><span>Discord</span></button>
             </div>
             <p className="auth-social-note">{t("auth.socialNote")}</p>
-            {!configured && <p className="setup-note">Account services are currently unavailable. Please contact the site administrator.</p>}
+            {!configured && <p className="setup-note">{t("auth.serviceUnavailable")}</p>}
           </div>
-          <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>
+          <div className="auth-footnote"><span>{t("auth.encrypted")}</span><span>● {t("auth.secureAccess")}</span></div>
         </div>
       </section>
       <footer className="auth-footer"><span>© 2026 NEXCORE</span><span>POWERED BY NEXCORE</span></footer>
