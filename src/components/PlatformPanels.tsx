@@ -45,6 +45,15 @@ function NavIcon({ name }: { name: string }) {
   </svg>;
 }
 
+function clampDockPoint(x: number, y: number, width: number, height: number) {
+  const edgeX = 30;
+  const edgeY = 36;
+  return {
+    x: Math.min(Math.max(x, edgeX), Math.max(edgeX, width - edgeX)),
+    y: Math.min(Math.max(y, edgeY), Math.max(edgeY, height - edgeY)),
+  };
+}
+
 export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdrawal }: {
   page: PageKey;
   setPage: (page: PageKey) => void;
@@ -54,9 +63,63 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
 }) {
   const { t } = useNexcorePreferences();
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressToggleClickRef = useRef(false);
+
+  useEffect(() => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    setViewport({ width, height });
+
+    let stored: { x?: number; y?: number } | null = null;
+    try {
+      const raw = window.localStorage.getItem("nexcore-command-position-v1");
+      if (raw) stored = JSON.parse(raw);
+    } catch {
+      window.localStorage.removeItem("nexcore-command-position-v1");
+    }
+
+    if (stored && Number.isFinite(stored.x) && Number.isFinite(stored.y)) {
+      setPosition(clampDockPoint(Number(stored.x), Number(stored.y), width, height));
+    } else {
+      setPosition(clampDockPoint(width - 38, height - 58, width, height));
+    }
+
+    const handleResize = () => {
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      setViewport({ width: nextWidth, height: nextHeight });
+      setPosition(current => current
+        ? clampDockPoint(current.x, current.y, nextWidth, nextHeight)
+        : clampDockPoint(nextWidth - 38, nextHeight - 58, nextWidth, nextHeight));
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!position) return;
+    try {
+      window.localStorage.setItem("nexcore-command-position-v1", JSON.stringify(position));
+    } catch {
+      // The floating control remains usable when browser storage is unavailable.
+    }
+  }, [position]);
+
   useEffect(() => {
     if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
@@ -70,24 +133,106 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
     ...(isAdmin ? [{ id: "admin", label: t("nav.admin"), icon: "admin", action: () => setPage("admin") }] : []),
   ];
 
+  const viewPosition = position ?? {
+    x: Math.max(30, viewport.width - 38),
+    y: Math.max(36, viewport.height - 58),
+  };
+  const radius = Math.min(142, Math.max(96, Math.min(viewport.width || 360, viewport.height || 760) * 0.28));
+  const radialItems = entries.map((item, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI * 2) / entries.length;
+    const target = clampDockPoint(
+      viewPosition.x + Math.cos(angle) * radius,
+      viewPosition.y + Math.sin(angle) * radius,
+      viewport.width || 360,
+      viewport.height || 760,
+    );
+    return { item, index, dx: target.x - viewPosition.x, dy: target.y - viewPosition.y };
+  });
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== "touch" && event.button !== 0) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: viewPosition.x,
+      originY: viewPosition.y,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+
+    if (!drag.moved) {
+      drag.moved = true;
+      setOpen(false);
+    }
+    setPosition(clampDockPoint(
+      drag.originX + dx,
+      drag.originY + dy,
+      window.innerWidth,
+      window.innerHeight,
+    ));
+  };
+
+  const finishPointer = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (drag?.pointerId === event.pointerId && drag.moved) {
+      suppressToggleClickRef.current = true;
+      window.requestAnimationFrame(() => {
+        suppressToggleClickRef.current = false;
+      });
+    }
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   return <nav className="nex-command-dock" aria-label="NEXCORE navigation">
     <div className={open ? "nex-command-menu is-open" : "nex-command-menu"} aria-hidden={!open}>
-      {entries.map(item => <button
+      {radialItems.map(({ item, index, dx, dy }) => <button
         key={item.id}
         type="button"
-        className={"nex-command-item" + (item.central ? " is-home" : "") + (item.id === "admin" ? " is-admin" : "")}
+        className={"nex-command-item" + (open ? " is-visible" : "") + (item.central ? " is-home" : "") + (item.id === "admin" ? " is-admin" : "")}
         tabIndex={open ? 0 : -1}
+        style={{
+          left: viewPosition.x,
+          top: viewPosition.y,
+          transform: open
+            ? `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(1) rotate(0deg)`
+            : "translate(-50%, -50%) scale(.18) rotate(-32deg)",
+          transitionDelay: open ? `${index * 28}ms` : `${(entries.length - index - 1) * 16}ms`,
+        }}
         onClick={() => { item.action(); setOpen(false); }}
         aria-current={item.id === "home" ? undefined : page === item.id ? "page" : undefined}
       ><NavIcon name={item.icon}/><span>{item.label}</span></button>)}
     </div>
-    <button
+    {position && <button
       type="button"
       className={open ? "nex-command-toggle is-open" : "nex-command-toggle"}
+      style={{ left: viewPosition.x, top: viewPosition.y }}
       aria-label={open ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={open}
-      onClick={() => setOpen(value => !value)}
-    ><span>{open ? "×" : "="}</span></button>
+      title="Drag to move · Tap to open"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishPointer}
+      onPointerCancel={finishPointer}
+      onClick={() => {
+        if (suppressToggleClickRef.current) {
+          suppressToggleClickRef.current = false;
+          return;
+        }
+        setOpen(value => !value);
+      }}
+    ><span>{open ? "×" : "="}</span></button>}
   </nav>;
 }
 
