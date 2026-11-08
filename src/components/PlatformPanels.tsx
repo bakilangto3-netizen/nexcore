@@ -572,13 +572,13 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   }
 
   function formatLastSeen(timestamp: string | null) {
-    if (!timestamp) return "No recent activity";
+    if (!timestamp) return "{t("leaderboard.noRecent")}";
     const elapsed = Math.max(0, Date.now() - new Date(timestamp).getTime());
-    if (elapsed < 90_000) return "Online now";
+    if (elapsed < 90_000) return "t("leaderboard.onlineNow")";
     const minutes = Math.floor(elapsed / 60_000);
-    if (minutes < 60) return `Last online ${minutes}m ago`;
+    if (minutes < 60) return `${t("leaderboard.lastOnlineMinutes").replace("{n}", String(minutes))}`;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `Last online ${hours}h ago`;
+    if (hours < 24) return `${t("leaderboard.lastOnlineHours").replace("{n}", String(hours))}`;
     return new Date(timestamp).toLocaleString();
   }
 
@@ -589,35 +589,35 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="admin-modal-brand platform-tool-brand">
             <span className="admin-brand-mark"><NavIcon name="leaderboard"/></span>
             <div>
-              <span className="panel-kicker">NEXCORE / GLOBAL RANKINGS</span>
-              <h2 id="leaderboard-modal-title">Leaderboard</h2>
-              <p className="platform-tool-description">See where operators stand across the NEXCORE network.</p>
+              <span className="panel-kicker">{t("leaderboard.kicker")}</span>
+              <h2 id="leaderboard-modal-title">{t("leaderboard.title")}</h2>
+              <p className="platform-tool-description">{t("leaderboard.description")}</p>
             </div>
           </div>
           <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close Leaderboard">×</button>
         </header>
         <div className="admin-modal-body platform-tool-body">
-      <div className="section-heading"><div><span className="panel-kicker">GLOBAL RANKINGS</span><h2>Leaderboard</h2></div><span className="section-caption">TOP OPERATORS</span></div>
+      <div className="section-heading"><div><span className="panel-kicker">{t("leaderboard.kicker")}</span><h2>{t("leaderboard.title")}</h2></div><span className="section-caption">{t("leaderboard.top")}</span></div>
       <div className="platform-panel">
-        {loading ? <p className="panel-empty">Loading rankings…</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id}>
+        {loading ? <p className="panel-empty">{t("leaderboard.loading")}</p> : leaders.length ? leaders.map((row, i) => <div className="leader-row" key={row.user_id}>
           <b className="leader-rank">{String(i + 1).padStart(2,"0")}</b>
           <span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span>
-          <span className="leader-name">{row.display_name}<small>LVL {row.machine_level} · {row.cores} active cores</small></span>
-          <strong>{Number(row.total_earned).toLocaleString()} <small>earned</small></strong>
+          <span className="leader-name">{row.display_name}<small>{t("game.upgradeLevel")} {row.machine_level} · {row.cores} {t("game.activeCores").toLowerCase()}</small></span>
+          <strong>{Number(row.total_earned).toLocaleString()} <small>{t("leaderboard.earned")}</small></strong>
           <button type="button" className="leader-profile-trigger" aria-label={`View ${row.display_name}'s profile`} title="View player profile" onClick={() => setSelectedPlayer(row)}>
             <NavIcon name="admin"/>
           </button>
-        </div>) : <p className="panel-empty">No ranked operators yet. Start building to appear here.</p>}
+        </div>) : <p className="panel-empty">{t("leaderboard.empty")}</p>}
       </div>
       {selectedPlayer && <div className="leader-profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedPlayer(null); }}>
         <section className="leader-profile-modal" role="dialog" aria-modal="true" aria-labelledby="leader-profile-title">
           <header className="leader-profile-head">
             <div className="leader-profile-avatar">{selectedPlayer.display_name.slice(0,1).toUpperCase()}</div>
             <div>
-              <span className="panel-kicker">OPERATOR PROFILE</span>
+              <span className="panel-kicker">{t("leaderboard.profile")}</span>
               <h3 id="leader-profile-title">{selectedPlayer.display_name}</h3>
               <span className={selectedPlayer.last_seen_at && Date.now() - new Date(selectedPlayer.last_seen_at).getTime() < 90_000 ? "leader-online-status online" : "leader-online-status offline"}>
-                <i/>{selectedPlayer.last_seen_at && Date.now() - new Date(selectedPlayer.last_seen_at).getTime() < 90_000 ? "ONLINE" : "OFFLINE"}
+                <i/>{selectedPlayer.last_seen_at && Date.now() - new Date(selectedPlayer.last_seen_at).getTime() < 90_000 ? t("leaderboard.online") : t("leaderboard.offline")}
               </span>
             </div>
             <button type="button" className="leader-profile-close" onClick={() => setSelectedPlayer(null)} aria-label="Close player profile">×</button>
@@ -626,13 +626,13 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             <div><span>{t("settings.username")}</span><b>{selectedPlayer.display_name}</b></div>
             <div><span>{t("settings.machineLevel")}</span><b>LVL {selectedPlayer.machine_level}</b></div>
             <div><span>{t("settings.credits")}</span><b>{Number(selectedPlayer.credits).toLocaleString()}</b></div>
-            <div><span>TOTAL EARNED</span><b>{Number(selectedPlayer.total_earned).toLocaleString()}</b></div>
-            <div><span>ACTIVE CPU CORES</span><b>{selectedPlayer.cores}</b></div>
+            <div><span>{t("leaderboard.totalEarned")}</span><b>{Number(selectedPlayer.total_earned).toLocaleString()}</b></div>
+            <div><span>{t("leaderboard.activeCores")}</span><b>{selectedPlayer.cores}</b></div>
           </div>
           <div className="leader-profile-lastseen">
-            <span>LAST ONLINE</span>
+            <span>{t("leaderboard.lastOnline")}</span>
             <b>{formatLastSeen(selectedPlayer.last_seen_at)}</b>
-            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : "No activity has been recorded yet."}</small>
+            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : "{t("leaderboard.noActivity")}"}</small>
           </div>
         </section>
       </div>}
@@ -644,14 +644,14 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="admin-modal-brand platform-tool-brand">
             <span className="admin-brand-mark"><NavIcon name="redeem"/></span>
             <div>
-              <span className="panel-kicker">NEXCORE / REWARDS CENTER</span>
-              <h2 id="redeem-modal-title">Redeem Code</h2>
-              <p className="platform-tool-description">Enter a reward code to add credits to your Machine Idle account.</p>
+              <span className="panel-kicker">{t("redeem.kicker")}</span>
+              <h2 id="redeem-modal-title">{t("redeem.title")}</h2>
+              <p className="platform-tool-description">{t("redeem.description")}</p>
             </div>
           </div>
           <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close Redeem Code">×</button>
         </header>
-        <div className="admin-modal-body platform-tool-body"><div className="section-heading"><div><span className="panel-kicker">REWARDS CENTER</span><h2>Redeem a code</h2></div><span className="section-caption">UNLOCK EXTRA CREDITS</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>Have a NEXCORE reward code? Enter it below to add credits to your account.</p><form onSubmit={redeem}><label htmlFor="redeem-code">REWARD CODE</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="ENTER YOUR CODE" maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>REDEEM CODE <span>→</span></button></form><small>Each code can be claimed once per account.</small></div></div>
+        <div className="admin-modal-body platform-tool-body"><div className="section-heading"><div><span className="panel-kicker">{t("redeem.kicker")}</span><h2>{t("redeem.heading")}</h2></div><span className="section-caption">{t("redeem.unlock")}</span></div><div className="platform-panel redeem-panel"><div className="feature-symbol">◇</div><p>{t("redeem.prompt")}</p><form onSubmit={redeem}><label htmlFor="redeem-code">{t("redeem.code")}</label><input id="redeem-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder={t("redeem.placeholder")} maxLength={40} required/><button className="platform-primary" type="submit" disabled={!user}>{t("redeem.submit")} <span>→</span></button></form><small>{t("redeem.once")}</small></div></div>
       </section>
     </div>}{page === "settings" && <div className="settings-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -663,7 +663,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
         <div className="settings-profile-card">
           <div className="profile-avatar-large">{displayName.slice(0,1).toUpperCase() || "N"}</div>
           <div className="settings-profile-info"><b>{displayName || "Operator"}</b><span>{user?.email || "No email available"}</span><small><i/> {t("settings.connected")}</small></div>
-          <div className="settings-level-badge"><span>MACHINE LEVEL</span><b>{machineLevel}</b></div>
+          <div className="settings-level-badge"><span>{t("settings.machineLevel")}</span><b>{machineLevel}</b></div>
           <a className="settings-profile-edit" href="/profile">{t("settings.editProfile")} <span>↗</span></a>
         </div>
         <div className="settings-preference-grid">
@@ -673,8 +673,8 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.appearance")}</span><b>{t("settings.appearanceDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Appearance"><button type="button" className={theme === "dark" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><span className="theme-choice-icon">◐</span>{t("settings.dark")}</button><button type="button" className={theme === "light" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><span className="theme-choice-icon">☼</span>{t("settings.light")}</button></div></section>
         </div>
         <div className="settings-experience-grid">
-          <section className="settings-experience-card"><div><b>Compact layout</b><small>Reduce spacing to fit more controls on smaller screens.</small></div><button type="button" className={compactMode ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={compactMode} onClick={() => setCompactMode(value => !value)}><i/>{compactMode ? "ON" : "OFF"}</button></section>
-          <section className="settings-experience-card"><div><b>Reduce motion</b><small>Use gentler transitions and fewer animated effects.</small></div><button type="button" className={reducedMotion ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={reducedMotion} onClick={() => setReducedMotion(value => !value)}><i/>{reducedMotion ? "ON" : "OFF"}</button></section>
+          <section className="settings-experience-card"><div><b>{t("settings.compact")}</b><small>{t("settings.compactDescription")}</small></div><button type="button" className={compactMode ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={compactMode} onClick={() => setCompactMode(value => !value)}><i/>{compactMode ? t("settings.on") : t("settings.off")}</button></section>
+          <section className="settings-experience-card"><div><b>{t("settings.motion")}</b><small>{t("settings.motionDescription")}</small></div><button type="button" className={reducedMotion ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={reducedMotion} onClick={() => setReducedMotion(value => !value)}><i/>{reducedMotion ? t("settings.on") : t("settings.off")}</button></section>
         </div>
         <div className="settings-audio-card">
           <div><span>{t("settings.sound")}</span><b>{t("settings.soundTitle")}</b><small>{t("settings.soundDescription")}</small></div>
@@ -686,36 +686,36 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           }}><i/>{soundEnabled ? t("settings.soundOn") : t("settings.soundOff")}</button>
         </div>
         <div className="settings-info-grid">
-          <div className="settings-info-item"><span>USERNAME</span><b>{displayName || "Operator"}</b></div>
+          <div className="settings-info-item"><span>{t("settings.username")}</span><b>{displayName || "Operator"}</b></div>
           <div className="settings-info-item"><span>{t("settings.email")}</span><b>{user?.email || "—"}</b></div>
           <div className="settings-info-item settings-id-item"><span>{t("settings.userId")}</span><b>{user?.id || "—"}</b></div>
           <div className="settings-info-item"><span>MACHINE LEVEL</span><b>LVL {machineLevel}</b></div>
-          <div className="settings-info-item"><span>AVAILABLE CREDITS</span><b>{Math.floor(balance).toLocaleString()}</b></div>
+          <div className="settings-info-item"><span>{t("settings.credits")}</span><b>{Math.floor(balance).toLocaleString()}</b></div>
         </div>
         <div className="settings-forms-grid">
           <form className="settings-form-card" onSubmit={saveProfile}>
-            <div className="settings-form-title"><span>01</span><div><b>Username</b><small>Update your public operator name</small></div></div>
+            <div className="settings-form-title"><span>01</span><div><b>{t("settings.username")}</b><small>{t("settings.enterUsername")}</small></div></div>
             <label htmlFor="settings-username">{t("settings.newUsername")}</label>
-            <input id="settings-username" value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={24} placeholder="Enter username"/>
+            <input id="settings-username" value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={24} placeholder={t("settings.enterUsername")}/>
             <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.saveUsername")}</button>
           </form>
           <form className="settings-form-card" onSubmit={updateEmail}>
-            <div className="settings-form-title"><span>02</span><div><b>{t("settings.changeEmail")}</b><small>Confirm your new email address</small></div></div>
+            <div className="settings-form-title"><span>02</span><div><b>{t("settings.changeEmail")}</b><small>{t("settings.confirmEmail")}</small></div></div>
             <label htmlFor="settings-email">{t("settings.newEmail")}</label>
             <input id="settings-email" type="email" value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder="newaddress@gmail.com" autoComplete="email" required/>
             <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.updateEmail")}</button>
           </form>
           <form className="settings-form-card" onSubmit={updatePassword}>
-            <div className="settings-form-title"><span>03</span><div><b>{t("settings.changePassword")}</b><small>Choose a strong password (8+ characters)</small></div></div>
+            <div className="settings-form-title"><span>03</span><div><b>{t("settings.changePassword")}</b><small>{t("settings.strongPassword")}</small></div></div>
             <label htmlFor="settings-password">{t("settings.newPassword")}</label>
-            <input id="settings-password" type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} autoComplete="new-password" required/>
+            <input id="settings-password" type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder={t("settings.passwordPlaceholder")} minLength={8} autoComplete="new-password" required/>
             <label htmlFor="settings-password-confirm">{t("settings.confirmPassword")}</label>
-            <input id="settings-password-confirm" type="password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Re-enter new password" minLength={8} autoComplete="new-password" required/>
+            <input id="settings-password-confirm" type="password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder={t("settings.reenterPassword")} minLength={8} autoComplete="new-password" required/>
             <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.updatePassword")}</button>
           </form>
         </div>
         {settingsMessage && <p className="settings-message" role="status">{settingsMessage}</p>}
-        <footer className="settings-modal-footer"><span>SECURE ACCOUNT SETTINGS</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> {t("settings.logout")}</button></footer>
+        <footer className="settings-modal-footer"><span>{t("settings.secureSettings")}</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> {t("settings.logout")}</button></footer>
       </section>
     </div>}
     {page === "admin" && <AdminControlCenter user={user} onClose={onClose} onToast={onToast} />}
