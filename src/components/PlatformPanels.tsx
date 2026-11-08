@@ -569,23 +569,5 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
       </section>
     </div>}
     {page === "admin" && <AdminControlCenter user={user} onClose={onClose} onToast={onToast} />}
-    {showCreateCode && isAdmin && <div className="admin-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateCode(false); }}>
-          <section className="admin-create-modal" role="dialog" aria-modal="true" aria-labelledby="create-code-title">
-            <header className="admin-create-head">
-              <div><span className="panel-kicker">REWARD MANAGEMENT</span><h3 id="create-code-title">Create redeem code</h3><p>Set the reward value and claim limit.</p></div>
-              <button type="button" className="admin-modal-close" aria-label="Close create code" onClick={() => setShowCreateCode(false)}>×</button>
-            </header>
-            <form className="admin-create-form" onSubmit={createCode}>
-              <label htmlFor="admin-new-code">REDEEM CODE</label>
-              <input id="admin-new-code" value={adminCode} onChange={e => setAdminCode(e.target.value.toUpperCase())} placeholder="NEXCORE-REWARD" required maxLength={40}/>
-              <div className="admin-create-fields">
-                <div><label htmlFor="admin-reward">REWARD CREDITS</label><input id="admin-reward" type="number" min="1" step="1" value={reward} onChange={e => setReward(e.target.value)} required/></div>
-                <div><label htmlFor="admin-max-uses">MAXIMUM CLAIMS</label><input id="admin-max-uses" type="number" min="1" step="1" value={maxUses} onChange={e => setMaxUses(e.target.value)} required/></div>
-              </div>
-              <button className="platform-primary" type="submit" disabled={codeBusy === "CREATE"}>{codeBusy === "CREATE" ? "CREATING…" : "CREATE CODE"} <span>＋</span></button>
-            </form>
-          </section>
-        </div>}
-    </div>}
-  </section>;
+      </section>;
 }
