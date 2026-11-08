@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/AuthPanel";
 import IdleCpuGame from "@/components/IdleCpuGame";
 import GameSelection from "@/components/GameSelection";
+import SessionLoadingScreen from "@/components/SessionLoadingScreen";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import type { User } from "@supabase/supabase-js";
 
@@ -116,7 +117,7 @@ export default function HomePage() {
   }
 
   if (!authReady) {
-    return <main className="boot-screen"><div className="boot-mark">▦</div><span>INITIALIZING SYSTEM</span><div className="boot-line"><i /></div></main>;
+    return <SessionLoadingScreen mode="restore" />;
   }
 
   if (accessBlocked) {
@@ -126,13 +127,7 @@ export default function HomePage() {
   if (!user) return <AuthPanel />;
 
   if (showSessionBoot) {
-    return <main className="session-boot-screen" role="status" aria-live="polite">
-      <div className="boot-reactor" aria-hidden="true"><i className="boot-ring ring-a"/><i className="boot-ring ring-b"/><i className="boot-ring ring-c"/><b>N</b><span className="boot-pulse"/></div>
-      <span className="panel-kicker">IDENTITY VERIFIED</span>
-      <h1>Welcome to NEXCORE</h1>
-      <p>Preparing your game network…</p>
-      <div className="boot-progress"><i/></div>
-    </main>;
+    return <SessionLoadingScreen mode="opening" />;
   }
 
   if (!activeGame) {

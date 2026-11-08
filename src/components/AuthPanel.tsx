@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { getSupabaseBrowserClient, hasSupabaseEnv } from "@/lib/supabase";
 import UiFeedback from "@/components/UiFeedback";
+import SessionLoadingScreen from "@/components/SessionLoadingScreen";
 
 export default function AuthPanel() {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -11,6 +12,7 @@ export default function AuthPanel() {
   const [displayName, setDisplayName] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadingMode, setLoadingMode] = useState<"login" | "signup" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const configured = hasSupabaseEnv();
 
@@ -25,6 +27,7 @@ export default function AuthPanel() {
     if (!supabase) return;
 
     setBusy(true);
+    setLoadingMode(mode);
     try {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -45,6 +48,7 @@ export default function AuthPanel() {
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
+      setLoadingMode(null);
     }
   }
 
@@ -64,12 +68,23 @@ export default function AuthPanel() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/` },
-    });
-    if (error) setMessage(error.message);
-    setBusy(false);
+    setLoadingMode("login");
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/` },
+      });
+      if (error) setMessage(error.message);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Google sign-in could not be started.");
+    } finally {
+      setBusy(false);
+      setLoadingMode(null);
+    }
+  }
+
+  if (loadingMode) {
+    return <SessionLoadingScreen mode={loadingMode === "signup" ? "signup" : "login"} />;
   }
 
   return (
