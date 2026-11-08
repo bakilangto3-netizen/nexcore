@@ -32,10 +32,8 @@ export default function AuthPanel() {
 
     setBusy(true);
     setLoadingMode(null);
-    if (mode === "login") {
-      window.sessionStorage.setItem("nexcore-auth-pending", "1");
-      window.sessionStorage.setItem("nexcore-auth-kind", "login");
-    }
+    window.sessionStorage.setItem("nexcore-auth-pending", "1");
+    window.sessionStorage.setItem("nexcore-auth-kind", mode);
     try {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
