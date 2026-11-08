@@ -572,13 +572,13 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   }
 
   function formatLastSeen(timestamp: string | null) {
-    if (!timestamp) return "{t("leaderboard.noRecent")}";
+    if (!timestamp) return t("leaderboard.noRecent");
     const elapsed = Math.max(0, Date.now() - new Date(timestamp).getTime());
-    if (elapsed < 90_000) return "t("leaderboard.onlineNow")";
+    if (elapsed < 90_000) return t("leaderboard.onlineNow");
     const minutes = Math.floor(elapsed / 60_000);
-    if (minutes < 60) return `${t("leaderboard.lastOnlineMinutes").replace("{n}", String(minutes))}`;
+    if (minutes < 60) return t("leaderboard.lastOnlineMinutes").replace("{n}", String(minutes));
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${t("leaderboard.lastOnlineHours").replace("{n}", String(hours))}`;
+    if (hours < 24) return t("leaderboard.lastOnlineHours").replace("{n}", String(hours));
     return new Date(timestamp).toLocaleString();
   }
 
