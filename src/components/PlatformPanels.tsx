@@ -632,7 +632,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="leader-profile-lastseen">
             <span>{t("leaderboard.lastOnline")}</span>
             <b>{formatLastSeen(selectedPlayer.last_seen_at)}</b>
-            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : "{t("leaderboard.noActivity")}"}</small>
+            <small>{selectedPlayer.last_seen_at ? new Date(selectedPlayer.last_seen_at).toLocaleString() : t("leaderboard.noActivity")}</small>
           </div>
         </section>
       </div>}
@@ -689,7 +689,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <div className="settings-info-item"><span>{t("settings.username")}</span><b>{displayName || "Operator"}</b></div>
           <div className="settings-info-item"><span>{t("settings.email")}</span><b>{user?.email || "—"}</b></div>
           <div className="settings-info-item settings-id-item"><span>{t("settings.userId")}</span><b>{user?.id || "—"}</b></div>
-          <div className="settings-info-item"><span>MACHINE LEVEL</span><b>LVL {machineLevel}</b></div>
+          <div className="settings-info-item"><span>{t("settings.machineLevel")}</span><b>LVL {machineLevel}</b></div>
           <div className="settings-info-item"><span>{t("settings.credits")}</span><b>{Math.floor(balance).toLocaleString()}</b></div>
         </div>
         <div className="settings-forms-grid">
