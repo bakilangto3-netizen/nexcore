@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WalletLogo from "@/components/WalletLogo";
+import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "admin" | "settings";
 type ProfileRow = { user_id: string; display_name: string; banned: boolean; created_at: string };
@@ -99,6 +100,7 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   page: PageKey; user: User | null; balance: number; machineLevel: number; onRedeem: (reward: number) => void; onToast: (message: string) => void; onClose: () => void; onSignOut: () => void;
 }) {
   const supabase = getSupabaseBrowserClient();
+  const { theme, setTheme, language, setLanguage, t } = useNexcorePreferences();
   const isAdmin = user?.app_metadata?.role === "admin";
   const [leaders, setLeaders] = useState<LeaderRow[]>([]);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
@@ -465,9 +467,9 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
             <button type="button" className="leader-profile-close" onClick={() => setSelectedPlayer(null)} aria-label="Close player profile">×</button>
           </header>
           <div className="leader-profile-stats">
-            <div><span>USERNAME</span><b>{selectedPlayer.display_name}</b></div>
-            <div><span>MACHINE LEVEL</span><b>LVL {selectedPlayer.machine_level}</b></div>
-            <div><span>AVAILABLE CREDITS</span><b>{Number(selectedPlayer.credits).toLocaleString()}</b></div>
+            <div><span>{t("settings.username")}</span><b>{selectedPlayer.display_name}</b></div>
+            <div><span>{t("settings.machineLevel")}</span><b>LVL {selectedPlayer.machine_level}</b></div>
+            <div><span>{t("settings.credits")}</span><b>{Number(selectedPlayer.credits).toLocaleString()}</b></div>
             <div><span>TOTAL EARNED</span><b>{Number(selectedPlayer.total_earned).toLocaleString()}</b></div>
             <div><span>ACTIVE CPU CORES</span><b>{selectedPlayer.cores}</b></div>
           </div>
@@ -499,55 +501,59 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
       <section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <header className="settings-modal-head">
           <div className="settings-heading-mark"><NavIcon name="settings"/></div>
-          <div><span className="panel-kicker">ACCOUNT CONTROL CENTER</span><h2 id="settings-title">Settings</h2><p>Manage your NEXCORE identity and security</p></div>
+          <div><span className="panel-kicker">{t("settings.eyebrow")}</span><h2 id="settings-title">{t("settings.title")}</h2><p>{t("settings.description")}</p></div>
           <button className="settings-close" onClick={onClose} aria-label="Close settings">×</button>
         </header>
         <div className="settings-profile-card">
           <div className="profile-avatar-large">{displayName.slice(0,1).toUpperCase() || "N"}</div>
-          <div className="settings-profile-info"><b>{displayName || "Operator"}</b><span>{user?.email || "No email available"}</span><small><i/> ACCOUNT CONNECTED</small></div>
+          <div className="settings-profile-info"><b>{displayName || "Operator"}</b><span>{user?.email || "No email available"}</span><small><i/> {t("settings.connected")}</small></div>
           <div className="settings-level-badge"><span>MACHINE LEVEL</span><b>{machineLevel}</b></div>
-          <a className="settings-profile-edit" href="/profile">EDIT PLAYER PROFILE <span>↗</span></a>
+          <a className="settings-profile-edit" href="/profile">{t("settings.editProfile")} <span>↗</span></a>
+        </div>
+        <div className="settings-preference-grid">
+          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.language")}</span><b>{t("settings.languageDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Language"><button type="button" className={language === "en" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>🇺🇸 {t("settings.english")}</button><button type="button" className={language === "tl" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === "tl"} onClick={() => setLanguage("tl")}>🇵🇭 {t("settings.filipino")}</button></div></section>
+          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.appearance")}</span><b>{t("settings.appearanceDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Appearance"><button type="button" className={theme === "dark" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><span className="theme-choice-icon">◐</span>{t("settings.dark")}</button><button type="button" className={theme === "light" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><span className="theme-choice-icon">☼</span>{t("settings.light")}</button></div></section>
         </div>
         <div className="settings-audio-card">
-          <div><span>INTERFACE AUDIO</span><b>Typing and click feedback</b><small>Subtle sounds on each keypress and interface action.</small></div>
+          <div><span>{t("settings.sound")}</span><b>{t("settings.soundTitle")}</b><small>{t("settings.soundDescription")}</small></div>
           <button type="button" className={soundEnabled ? "sound-toggle is-on" : "sound-toggle"} aria-pressed={soundEnabled} onClick={() => {
             const next = !soundEnabled;
             setSoundEnabled(next);
             window.localStorage.setItem("nexcore-sfx", next ? "on" : "off");
             window.dispatchEvent(new Event("nexcore:sfx-change"));
-          }}><i/>{soundEnabled ? "SOUND ON" : "SOUND OFF"}</button>
+          }}><i/>{soundEnabled ? t("settings.soundOn") : t("settings.soundOff")}</button>
         </div>
         <div className="settings-info-grid">
           <div className="settings-info-item"><span>USERNAME</span><b>{displayName || "Operator"}</b></div>
-          <div className="settings-info-item"><span>GMAIL / EMAIL</span><b>{user?.email || "—"}</b></div>
-          <div className="settings-info-item settings-id-item"><span>USER ID</span><b>{user?.id || "—"}</b></div>
+          <div className="settings-info-item"><span>{t("settings.email")}</span><b>{user?.email || "—"}</b></div>
+          <div className="settings-info-item settings-id-item"><span>{t("settings.userId")}</span><b>{user?.id || "—"}</b></div>
           <div className="settings-info-item"><span>MACHINE LEVEL</span><b>LVL {machineLevel}</b></div>
           <div className="settings-info-item"><span>AVAILABLE CREDITS</span><b>{Math.floor(balance).toLocaleString()}</b></div>
         </div>
         <div className="settings-forms-grid">
           <form className="settings-form-card" onSubmit={saveProfile}>
             <div className="settings-form-title"><span>01</span><div><b>Username</b><small>Update your public operator name</small></div></div>
-            <label htmlFor="settings-username">NEW USERNAME</label>
+            <label htmlFor="settings-username">{t("settings.newUsername")}</label>
             <input id="settings-username" value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={24} placeholder="Enter username"/>
-            <button className="platform-primary" type="submit" disabled={settingsBusy}>SAVE USERNAME</button>
+            <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.saveUsername")}</button>
           </form>
           <form className="settings-form-card" onSubmit={updateEmail}>
-            <div className="settings-form-title"><span>02</span><div><b>Change email</b><small>Confirm your new email address</small></div></div>
-            <label htmlFor="settings-email">NEW EMAIL ADDRESS</label>
+            <div className="settings-form-title"><span>02</span><div><b>{t("settings.changeEmail")}</b><small>Confirm your new email address</small></div></div>
+            <label htmlFor="settings-email">{t("settings.newEmail")}</label>
             <input id="settings-email" type="email" value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder="newaddress@gmail.com" autoComplete="email" required/>
-            <button className="platform-primary" type="submit" disabled={settingsBusy}>UPDATE EMAIL</button>
+            <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.updateEmail")}</button>
           </form>
           <form className="settings-form-card" onSubmit={updatePassword}>
-            <div className="settings-form-title"><span>03</span><div><b>Change password</b><small>Choose a strong password (8+ characters)</small></div></div>
-            <label htmlFor="settings-password">NEW PASSWORD</label>
+            <div className="settings-form-title"><span>03</span><div><b>{t("settings.changePassword")}</b><small>Choose a strong password (8+ characters)</small></div></div>
+            <label htmlFor="settings-password">{t("settings.newPassword")}</label>
             <input id="settings-password" type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} autoComplete="new-password" required/>
-            <label htmlFor="settings-password-confirm">CONFIRM NEW PASSWORD</label>
+            <label htmlFor="settings-password-confirm">{t("settings.confirmPassword")}</label>
             <input id="settings-password-confirm" type="password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} placeholder="Re-enter new password" minLength={8} autoComplete="new-password" required/>
-            <button className="platform-primary" type="submit" disabled={settingsBusy}>UPDATE PASSWORD</button>
+            <button className="platform-primary" type="submit" disabled={settingsBusy}>{t("settings.updatePassword")}</button>
           </form>
         </div>
         {settingsMessage && <p className="settings-message" role="status">{settingsMessage}</p>}
-        <footer className="settings-modal-footer"><span>SECURE ACCOUNT SETTINGS</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> LOG OUT</button></footer>
+        <footer className="settings-modal-footer"><span>SECURE ACCOUNT SETTINGS</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> {t("settings.logout")}</button></footer>
       </section>
     </div>}
     {page === "admin" && <div className="admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
