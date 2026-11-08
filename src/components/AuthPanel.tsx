@@ -28,8 +28,9 @@ export default function AuthPanel() {
     if (!supabase) return;
 
     setBusy(true);
-    setLoadingMode(mode);
-    const loadingStartedAt = Date.now();
+    setLoadingMode(null);
+    window.sessionStorage.setItem("nexcore-auth-pending", "1");
+    window.sessionStorage.setItem("nexcore-auth-kind", mode);
     try {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -42,15 +43,17 @@ export default function AuthPanel() {
         });
         if (error) throw error;
         if (!data.session) {
-          const remaining = Math.max(0, 6500 - (Date.now() - loadingStartedAt));
-          if (remaining > 0) {
-            await new Promise<void>(resolve => window.setTimeout(resolve, remaining));
-          }
+          window.sessionStorage.removeItem("nexcore-auth-pending");
+          window.sessionStorage.removeItem("nexcore-auth-kind");
+          setLoadingMode("signup");
+          await new Promise<void>(resolve => window.setTimeout(resolve, 3600));
           setMessage("Account created! Check your email for the confirmation link, then come back to log in.");
           setMode("login");
         }
       }
     } catch (error) {
+      window.sessionStorage.removeItem("nexcore-auth-pending");
+      window.sessionStorage.removeItem("nexcore-auth-kind");
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
@@ -75,13 +78,17 @@ export default function AuthPanel() {
     }
     setMessage("");
     setBusy(true);
-    setLoadingMode("login");
+    setLoadingMode(null);
+    window.sessionStorage.setItem("nexcore-auth-pending", "1");
+    window.sessionStorage.setItem("nexcore-auth-kind", "login");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: { redirectTo: `${siteUrl}/` },
       });
       if (error) {
+        window.sessionStorage.removeItem("nexcore-auth-pending");
+        window.sessionStorage.removeItem("nexcore-auth-kind");
         const providerName = provider === "google" ? "Google" : provider === "apple" ? "Apple" : "Discord";
         const detail = error.message.toLowerCase().includes("provider")
           ? `${providerName} sign-in is not configured in Supabase yet. Ask the administrator to enable this provider.`
@@ -89,6 +96,8 @@ export default function AuthPanel() {
         setMessage(detail);
       }
     } catch (error) {
+      window.sessionStorage.removeItem("nexcore-auth-pending");
+      window.sessionStorage.removeItem("nexcore-auth-kind");
       setMessage(error instanceof Error ? error.message : "Social sign-in could not be started.");
     } finally {
       setBusy(false);

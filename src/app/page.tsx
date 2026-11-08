@@ -13,7 +13,7 @@ export default function HomePage() {
   const [authReady, setAuthReady] = useState(false);
   const [accessBlocked, setAccessBlocked] = useState(false);
   const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
-  const [showSessionBoot, setShowSessionBoot] = useState(false);
+  const [sessionBootMode, setSessionBootMode] = useState<"login" | "signup" | null>(null);
   const userRef = useRef<User | null>(null);
   const sessionBootStartedAtRef = useRef<number | null>(null);
   const sessionBootTimerRef = useRef<number | null>(null);
@@ -48,17 +48,21 @@ export default function HomePage() {
         userRef.current = null;
         setUser(null);
         setActiveGame(null);
-        setShowSessionBoot(false);
+        setSessionBootMode(null);
         return;
       }
 
       const isNewAccountSession = userRef.current?.id !== nextUser.id;
+      const pendingAuthReturn = window.sessionStorage.getItem("nexcore-auth-pending") === "1";
+      const pendingAuthKind = window.sessionStorage.getItem("nexcore-auth-kind") === "signup" ? "signup" : "login";
+      const shouldShowAuthLoader = (event === "SIGNED_IN" && isNewAccountSession) || (event === "INITIAL_SESSION" && pendingAuthReturn);
+      if (pendingAuthReturn) { window.sessionStorage.removeItem("nexcore-auth-pending"); window.sessionStorage.removeItem("nexcore-auth-kind"); }
       userRef.current = nextUser;
-      if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+      if (shouldShowAuthLoader) {
         if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
         sessionBootTimerRef.current = null;
         sessionBootStartedAtRef.current = Date.now();
-        setShowSessionBoot(true);
+        setSessionBootMode(pendingAuthKind);
       }
 
       void (async () => {
@@ -70,29 +74,29 @@ export default function HomePage() {
           if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
           sessionBootTimerRef.current = null;
           sessionBootStartedAtRef.current = null;
-          setShowSessionBoot(false);
+          setSessionBootMode(null);
           return;
         }
 
         setUser(nextUser);
         setAccessBlocked(false);
         if (isNewAccountSession) setActiveGame(null);
-        if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-          const minimumDuration = event === "SIGNED_IN" ? 6500 : 1450;
+        if (shouldShowAuthLoader) {
+          const minimumDuration = 4200;
           const elapsed = Date.now() - (sessionBootStartedAtRef.current ?? Date.now());
           const remaining = Math.max(0, minimumDuration - elapsed);
           if (remaining === 0) {
             sessionBootStartedAtRef.current = null;
-            setShowSessionBoot(false);
+            setSessionBootMode(null);
           } else {
             sessionBootTimerRef.current = window.setTimeout(() => {
               sessionBootTimerRef.current = null;
               sessionBootStartedAtRef.current = null;
-              setShowSessionBoot(false);
+              setSessionBootMode(null);
             }, remaining);
           }
         } else if (sessionBootStartedAtRef.current === null) {
-          setShowSessionBoot(false);
+          setSessionBootMode(null);
         }
       })();
     });
@@ -141,7 +145,7 @@ export default function HomePage() {
   }
 
   if (!authReady) {
-    return <SessionLoadingScreen mode="restore" />;
+    return <main className="auth-session-check" aria-hidden="true"/>;
   }
 
   if (accessBlocked) {
@@ -150,8 +154,8 @@ export default function HomePage() {
 
   if (!user) return <AuthPanel />;
 
-  if (showSessionBoot) {
-    return <SessionLoadingScreen mode="opening" />;
+  if (sessionBootMode) {
+    return <SessionLoadingScreen mode={sessionBootMode} />;
   }
 
   if (!activeGame) {
