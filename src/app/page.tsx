@@ -55,7 +55,7 @@ export default function HomePage() {
       const isNewAccountSession = userRef.current?.id !== nextUser.id;
       const pendingAuthReturn = window.sessionStorage.getItem("nexcore-auth-pending") === "1";
       const pendingAuthKind = window.sessionStorage.getItem("nexcore-auth-kind") === "signup" ? "signup" : "login";
-      const shouldShowAuthLoader = (event === "SIGNED_IN" && isNewAccountSession) || (event === "INITIAL_SESSION" && pendingAuthReturn);
+      const shouldShowAuthLoader = pendingAuthReturn && (event === "SIGNED_IN" || event === "INITIAL_SESSION");
       if (pendingAuthReturn) { window.sessionStorage.removeItem("nexcore-auth-pending"); window.sessionStorage.removeItem("nexcore-auth-kind"); }
       userRef.current = nextUser;
       if (shouldShowAuthLoader) {
