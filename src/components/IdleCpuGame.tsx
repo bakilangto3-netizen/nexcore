@@ -7,7 +7,6 @@ import WithdrawalCenter from "@/components/WithdrawalCenter";
 import PlatformPanels, { PlatformNav, type PageKey } from "@/components/PlatformPanels";
 import UiFeedback from "@/components/UiFeedback";
 import MachineIdleLogo from "@/components/MachineIdleLogo";
-import SessionLoadingScreen from "@/components/SessionLoadingScreen";
 
 type GameSave = {
   coins: number;
@@ -439,7 +438,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
       </div>
       <PlatformPanels page={tab} user={user} balance={save.coins} machineLevel={machineLevel} onRedeem={addRedeemReward} onToast={notify} onClose={() => setTab("home")} onSignOut={onSignOut} />
       {toast && <div className="toast-message" role="status">✦ {toast}</div>}
-      {!ready && <SessionLoadingScreen mode="machine" />}
+      
 
     </main>
   );
