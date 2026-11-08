@@ -194,12 +194,12 @@ export default function HomePage() {
 
   if (!user) return <AuthPanel />;
 
-  if (!maintenanceLoaded) {
-    return <main className="maintenance-check-screen"><div className="maintenance-check-mark">N</div><b>VERIFYING GAME ACCESS</b><span>Checking current maintenance status…</span></main>;
-  }
-
   if (sessionBootMode) {
     return <SessionLoadingScreen mode={sessionBootMode} />;
+  }
+
+  if (!maintenanceLoaded) {
+    return <main className="maintenance-check-screen"><div className="maintenance-check-mark">N</div><b>VERIFYING GAME ACCESS</b><span>Checking current maintenance status…</span></main>;
   }
 
   if (!activeGame) {
