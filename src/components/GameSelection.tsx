@@ -8,9 +8,11 @@ type GameSelectionProps = {
   userName: string;
   onPlayMachineIdle: () => void;
   onSignOut: () => void;
+  maintenanceEnabled: boolean;
+  isAdmin: boolean;
 };
 
-export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }: GameSelectionProps) {
+export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, maintenanceEnabled, isAdmin }: GameSelectionProps) {
   const { t } = useNexcorePreferences();
   return (
     <main className="game-hub">
@@ -23,6 +25,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
         <div className="hub-user hub-player-status">
           <span className="hub-online-dot"/>
           <span><small>{t("hub.player")}</small><b>{userName || "Operator"}</b></span>
+          <button type="button" className="hub-signout-button" onClick={onSignOut} aria-label="Sign out" title="Sign out">↗</button>
         </div>
       </header>
 
@@ -35,7 +38,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
       <section className="hub-games" aria-label="Available games">
         <article className="hub-game-card hub-machine-card">
           <div className="hub-card-topline">
-            <span className="hub-game-state"><i/> {t("hub.available")}</span>
+            <span className={maintenanceEnabled ? "hub-game-state is-maintenance" : "hub-game-state"}><i/> {maintenanceEnabled ? "MAINTENANCE" : t("hub.available")}</span>
             <span className="hub-game-number">GAME 01 / 02</span>
           </div>
           <div className="hub-machine-art" aria-hidden="true">
@@ -51,9 +54,9 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
             <span className="hub-game-type">IDLE / STRATEGY / BUILD</span>
             <div className="hub-machine-title"><MachineIdleLogo variant="hub"/></div>
             <p>Build your processor from the ground up. Upgrade hardware, optimize production, and grow your machine.</p>
-            <button type="button" className="hub-play-button" onClick={onPlayMachineIdle}>
+            <button type="button" className="hub-play-button" onClick={onPlayMachineIdle} disabled={maintenanceEnabled && !isAdmin}>
               <span className="hub-play-icon">▶</span>
-              <span>{t("hub.play")}</span>
+              <span>{maintenanceEnabled ? (isAdmin ? "OPEN ADMIN PREVIEW" : "GAME UNDER MAINTENANCE") : t("hub.play")}</span>
               <b>↗</b>
             </button>
           </div>
@@ -90,12 +93,7 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut }
         <span>NEXCORE / MULTI-GAME NETWORK</span>
         <span>POWERED BY NEXCORE</span>
       </footer>
-      <nav className="hub-bottom-nav" aria-label="Game hub navigation">
-        <span className="hub-bottom-caption"><i/> {t("hub.network")}</span>
-        <a className="hub-bottom-active" href="/" aria-current="page"><span>⌂</span> ARCADE</a>
-        <a href="/profile"><span>◎</span> SETTINGS</a>
-        <button type="button" onClick={onSignOut}><span>↪</span> SIGN OUT</button>
-      </nav>
+
     </main>
   );
 }
