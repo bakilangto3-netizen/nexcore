@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WalletLogo from "@/components/WalletLogo";
+import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 type AdminUser = {
   id: string; email: string; username: string; role: "admin" | "member"; banned: boolean;
@@ -30,6 +31,7 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
   user: User | null; onClose: () => void; onToast: (message: string) => void;
 }) {
   const supabase = getSupabaseBrowserClient();
+  const { t } = useNexcorePreferences();
   const isAdmin = user?.app_metadata?.role === "admin";
   const [tab, setTab] = useState<Tab>("overview");
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -358,15 +360,15 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
   }
 
   if (!isAdmin) {
-    return <div className="nex-admin-overlay"><section className="nex-admin-shell"><p className="nex-admin-empty">PICOZKK (CONTROL) · Administrator permission required.</p><button className="nex-admin-close" onClick={onClose}>Close</button></section></div>;
+    return <div className="nex-admin-overlay"><section className="nex-admin-shell"><p className="nex-admin-empty">{t("admin.required")}</p><button className="nex-admin-close" onClick={onClose}>{t("admin.close")}</button></section></div>;
   }
 
   return (
     <div className="nex-admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="nex-admin-shell" role="dialog" aria-modal="true" aria-labelledby="nex-admin-title">
         <header className="nex-admin-header">
-          <div className="nex-admin-brand"><span className="nex-admin-mark">P</span><div><small>NEXCORE / MASTER ADMINISTRATION</small><h2 id="nex-admin-title">PICOZKK <em>(CONTROL)</em></h2><p>Secure operator controls · live account and game records</p></div></div>
-          <div className="nex-admin-header-actions"><span className="nex-admin-secure"><i/> ADMIN VERIFIED</span><button className="nex-admin-close" onClick={onClose} aria-label="Close admin control">×</button></div>
+          <div className="nex-admin-brand"><span className="nex-admin-mark">P</span><div><small>{t("admin.header")}</small><h2 id="nex-admin-title">PICOZKK <em>(CONTROL)</em></h2><p>{t("admin.subtitle")}</p></div></div>
+          <div className="nex-admin-header-actions"><span className="nex-admin-secure"><i/> {t("admin.verified")}</span><button className="nex-admin-close" onClick={onClose} aria-label="Close admin control">×</button></div>
         </header>
         <div className="nex-admin-content">
           <div className="nex-admin-tabs" role="tablist" aria-label="Admin controls">
@@ -376,119 +378,119 @@ export default function AdminControlCenter({ user, onClose, onToast }: {
             ] as [Tab,string][]).map(([value,label]) => <button type="button" role="tab" aria-selected={tab === value} className={tab === value ? "is-active" : ""} key={value} onClick={() => setTab(value)}>{label}{value === "withdrawals" && withdrawals.some(row => row.status === "pending") ? <b>{withdrawals.filter(row => row.status === "pending").length}</b> : null}</button>)}
           </div>
           {error && <p className="nex-admin-error" role="status">{error}</p>}
-          {loading ? <div className="nex-admin-loading"><span/><b>Synchronizing control room</b><small>Loading verified account records…</small></div> : <>
+          {loading ? <div className="nex-admin-loading"><span/><b>{t("admin.loading")}</b><small>{t("admin.loadingRecords")}</small></div> : <>
             {tab === "overview" && <div className="nex-admin-section">
-              <div className="nex-admin-welcome"><div><span>CONTROL ROOM / SYSTEM STATUS</span><h3>Good day, {user?.email?.split("@")[0] || "Administrator"}.</h3><p>Player activity, reward operations, and game access at a glance.</p></div><button onClick={() => void loadAll()}>↻ Refresh</button></div>
+              <div className="nex-admin-welcome"><div><span>{t("admin.controlRoom")}</span><h3>Good day, {user?.email?.split("@")[0] || "Administrator"}.</h3><p>{t("admin.summary")}</p></div><button onClick={() => void loadAll()}>↻ {t("common.refresh")}</button></div>
               <div className="nex-admin-metrics">
-                <article><span>REGISTERED ACCOUNTS</span><b>{users.length}</b><small>Verified account directory</small></article>
-                <article><span>ACTIVE MEMBERS</span><b>{users.filter(item => !item.banned).length}</b><small>{users.filter(item => item.banned).length} restricted</small></article>
-                <article><span>GAME CREDITS</span><b>{fmt(users.reduce((sum,item) => sum + item.credits,0))}</b><small>Across loaded accounts</small></article>
-                <article><span>PENDING WITHDRAWALS</span><b>{withdrawals.filter(item => item.status === "pending").length}</b><small>{withdrawals.length} total loaded records</small></article>
+                <article><span>{t("admin.registered")}</span><b>{users.length}</b><small>{t("admin.verifiedDirectory")}</small></article>
+                <article><span>{t("admin.activeMembers")}</span><b>{users.filter(item => !item.banned).length}</b><small>{users.filter(item => item.banned).length} {t("admin.restricted")}</small></article>
+                <article><span>{t("admin.gameCredits")}</span><b>{fmt(users.reduce((sum,item) => sum + item.credits,0))}</b><small>{t("admin.acrossAccounts")}</small></article>
+                <article><span>{t("admin.pendingWithdrawals")}</span><b>{withdrawals.filter(item => item.status === "pending").length}</b><small>{withdrawals.length} {t("admin.totalRecords")}</small></article>
               </div>
               <div className="nex-admin-grid-two">
-                <article className="nex-admin-card"><span className="nex-admin-eyebrow">GAME ACCESS</span><h3>Machine Idle</h3><p>{maintenanceEnabled ? "Maintenance is active. Regular players are blocked." : "Public game entry is currently open."}</p><span className={maintenanceEnabled ? "nex-admin-status is-warning" : "nex-admin-status is-good"}>{maintenanceEnabled ? "MAINTENANCE ON" : "LIVE"}</span><button className="nex-admin-secondary" onClick={() => setTab("maintenance")}>Open maintenance control →</button></article>
-                <article className="nex-admin-card"><span className="nex-admin-eyebrow">REWARD SYSTEM</span><h3>{codes.filter(item => item.active).length} active codes</h3><p>{claims.length} recent redemption claims are available for review.</p><button className="nex-admin-secondary" onClick={() => setTab("codes")}>Manage redeem codes →</button></article>
+                <article className="nex-admin-card"><span className="nex-admin-eyebrow">{t("admin.gameAccess")}</span><h3>{t("game.cpuCoreEngine")}</h3><p>{maintenanceEnabled ? t("admin.maintenanceActive") : t("admin.publicOpen")}</p><span className={maintenanceEnabled ? "nex-admin-status is-warning" : "nex-admin-status is-good"}>{maintenanceEnabled ? t("admin.maintenanceOn") : t("admin.live")}</span><button className="nex-admin-secondary" onClick={() => setTab("maintenance")}>{t("admin.openMaintenance")}</button></article>
+                <article className="nex-admin-card"><span className="nex-admin-eyebrow">{t("admin.rewardSystem")}</span><h3>{codes.filter(item => item.active).length} {t("admin.activeCodes")}</h3><p>{claims.length} {t("admin.recentClaims")}</p><button className="nex-admin-secondary" onClick={() => setTab("codes")}>{t("admin.manageCodes")}</button></article>
               </div>
-              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">LATEST ACCOUNTS</span><h3>Recently registered players</h3></div><button className="nex-admin-link" onClick={() => setTab("users")}>View all →</button></div>
+              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">{t("admin.latestAccounts")}</span><h3>{t("admin.recentPlayers")}</h3></div><button className="nex-admin-link" onClick={() => setTab("users")}>{t("admin.viewAll")}</button></div>
                 {users.slice(0,5).map(item => <button key={item.id} className="nex-admin-user-row" onClick={() => openPlayer(item)}><span className="nex-admin-avatar">{item.username.slice(0,1).toUpperCase()}</span><span className="nex-admin-user-copy"><b>{item.username}</b><small>{item.email} · {dateTime(item.registeredAt)}</small></span><span className="nex-admin-row-chevron">↗</span></button>)}
               </div>
             </div>}
 
             {tab === "users" && <div className="nex-admin-section">
-              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">PLAYER DIRECTORY</span><h3>Users (Control)</h3><p>Select an account to view its details and manage its access.</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
+              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">{t("admin.playerDirectory")}</span><h3>{t("admin.users")}</h3><p>{t("admin.selectAccount")}</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
               <label className="nex-admin-search"><span>⌕</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search username, Gmail, or user ID…"/></label>
               <div className="nex-admin-user-list">{filteredUsers.map(item => <button className="nex-admin-user-row" key={item.id} onClick={() => openPlayer(item)}>
                 <span className="nex-admin-avatar">{item.username.slice(0,1).toUpperCase()}</span><span className="nex-admin-user-copy"><b>{item.username}<i className={item.role === "admin" ? "nex-role-admin" : ""}>{item.role}</i></b><small>{item.email} · {shortId(item.id)}</small></span>
                 <span className={item.banned ? "nex-admin-status is-warning" : "nex-admin-status is-good"}>{item.banned ? "RESTRICTED" : "ACTIVE"}</span><span className="nex-admin-row-chevron">→</span>
-              </button>)}{filteredUsers.length === 0 && <p className="nex-admin-empty">No matching accounts.</p>}</div>
+              </button>)}{filteredUsers.length === 0 && <p className="nex-admin-empty">{t("admin.noMatching")}</p>}</div>
               <p className="nex-admin-note">Passwords are private and are never displayed. Use “Send password reset” to let the account owner set a new password securely.</p>
             </div>}
 
             {tab === "codes" && <div className="nex-admin-section">
-              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">REWARD OPERATIONS</span><h3>Redeem Code (Control)</h3><p>Create, disable, enable, or archive codes while preserving claim history.</p></div></div>
+              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">{t("admin.rewardOperations")}</span><h3>{t("admin.redeemCode")}</h3><p>{t("admin.manageCodesDescription")}</p></div></div>
               <form className="nex-admin-form-card" onSubmit={createCode}>
-                <div className="nex-admin-form-title"><b>Create new redeem code</b><small>Reward and usage cap apply to all claims.</small></div>
+                <div className="nex-admin-form-title"><b>{t("admin.createCode")}</b><small>{t("admin.rewardCap")}</small></div>
                 <label>CODE<input required minLength={3} maxLength={40} value={codeValue} onChange={event => setCodeValue(event.target.value.toUpperCase())} placeholder="PICOZKK-REWARD"/></label>
                 <div className="nex-admin-form-row"><label>REWARD CREDITS<input type="number" min="1" step="1" value={codeReward} onChange={event => setCodeReward(event.target.value)}/></label><label>MAXIMUM USES<input type="number" min="1" step="1" value={codeLimit} onChange={event => setCodeLimit(event.target.value)}/></label></div>
                 <button className="nex-admin-primary" type="submit" disabled={busy === "code-create"}>{busy === "code-create" ? "CREATING…" : "＋ CREATE CODE"}</button>
               </form>
-              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">CODE INVENTORY</span><h3>Active and archived codes</h3></div><span>{codes.length} records</span></div>
-                {codes.map(item => <article className="nex-admin-code-row" key={item.code}><div><b>{item.code}</b><small>{dateTime(item.created_at)} · {item.uses}/{item.max_uses} redeemed</small></div><strong>+{fmt(Number(item.reward))}</strong><span className={item.active ? "nex-admin-status is-good" : "nex-admin-status"}>{item.active ? "ACTIVE" : "DISABLED"}</span><div className="nex-admin-actions"><button onClick={() => void toggleCode(item)} disabled={busy === "code:" + item.code}>{item.active ? "Disable" : "Enable"}</button><button className="is-danger" onClick={() => void deleteCode(item)} disabled={busy === "code-delete:" + item.code}>Delete</button></div></article>)}
-                {codes.length === 0 && <p className="nex-admin-empty">No redeem codes yet.</p>}
+              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">{t("admin.codeInventory")}</span><h3>{t("admin.activeArchived")}</h3></div><span>{codes.length} records</span></div>
+                {codes.map(item => <article className="nex-admin-code-row" key={item.code}><div><b>{item.code}</b><small>{dateTime(item.created_at)} · {item.uses}/{item.max_uses} redeemed</small></div><strong>+{fmt(Number(item.reward))}</strong><span className={item.active ? "nex-admin-status is-good" : "nex-admin-status"}>{item.active ? "ACTIVE" : "DISABLED"}</span><div className="nex-admin-actions"><button onClick={() => void toggleCode(item)} disabled={busy === "code:" + item.code}>{item.active ? "Disable" : "Enable"}</button><button className="is-danger" onClick={() => void deleteCode(item)} disabled={busy === "code-delete:" + item.code}>{t("admin.delete")}</button></div></article>)}
+                {codes.length === 0 && <p className="nex-admin-empty">{t("admin.noCodes")}</p>}
               </div>
-              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">REDEMPTION AUDIT</span><h3>Recently redeemed</h3></div><span>{claims.length} records</span></div>
+              <div className="nex-admin-card"><div className="nex-admin-card-heading"><div><span className="nex-admin-eyebrow">{t("admin.redemptionAudit")}</span><h3>{t("admin.recentlyRedeemed")}</h3></div><span>{claims.length} records</span></div>
                 {claims.slice(0,40).map(item => { const player = users.find(account => account.id === item.user_id); return <div className="nex-admin-claim-row" key={item.id}><span><b>{player?.username || shortId(item.user_id)}</b><small>{item.code} · {dateTime(item.created_at)}</small></span><strong>+{fmt(Number(item.reward))}</strong></div>; })}
-                {claims.length === 0 && <p className="nex-admin-empty">No redemption claims yet.</p>}
+                {claims.length === 0 && <p className="nex-admin-empty">{t("admin.noClaims")}</p>}
               </div>
             </div>}
 
             {tab === "maintenance" && <div className="nex-admin-section">
-              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">GAME ACCESS CONTROL</span><h3>Maintenance (Control)</h3><p>Block normal player entry while work is in progress. Verified administrators can bypass the gate.</p></div></div>
+              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">{t("admin.gameAccessControl")}</span><h3>{t("admin.maintenance")}</h3><p>{t("admin.blockPlayers")}</p></div></div>
               <form className="nex-admin-maintenance-card" onSubmit={saveMaintenance}>
-                <div className="nex-admin-maintenance-status"><div><span className="nex-admin-eyebrow">MACHINE IDLE / GAME 01</span><h3>{maintenanceEnabled ? "Maintenance mode enabled" : "Game is open"}</h3><p>{maintenanceEnabled ? "Players who are not administrators will see the maintenance screen." : "Players can enter Machine Idle normally."}</p></div><label className="nex-admin-switch"><input type="checkbox" checked={maintenanceEnabled} onChange={event => setMaintenanceEnabled(event.target.checked)}/><span/></label></div>
+                <div className="nex-admin-maintenance-status"><div><span className="nex-admin-eyebrow">{t("admin.machineIdle")}</span><h3>{maintenanceEnabled ? "Maintenance mode enabled" : "Game is open"}</h3><p>{maintenanceEnabled ? "Players who are not administrators will see the maintenance screen." : "Players can enter Machine Idle normally."}</p></div><label className="nex-admin-switch"><input type="checkbox" checked={maintenanceEnabled} onChange={event => setMaintenanceEnabled(event.target.checked)}/><span/></label></div>
                 <label>MAINTENANCE TITLE<input maxLength={90} value={maintenanceTitle} onChange={event => setMaintenanceTitle(event.target.value)}/></label>
                 <label>PLAYER MESSAGE<textarea maxLength={260} rows={3} value={maintenanceMessage} onChange={event => setMaintenanceMessage(event.target.value)}/></label>
-                <div className="nex-admin-maintenance-preview"><span>PLAYER SCREEN PREVIEW</span><b>{maintenanceTitle}</b><small>{maintenanceMessage}</small></div>
+                <div className="nex-admin-maintenance-preview"><span>{t("admin.preview")}</span><b>{maintenanceTitle}</b><small>{maintenanceMessage}</small></div>
                 <button className="nex-admin-primary" type="submit" disabled={savingMaintenance}>{savingMaintenance ? "SAVING…" : "SAVE MAINTENANCE SETTINGS"}</button>
               </form>
               <div className="nex-admin-note">Bypass is available only to signed-in accounts whose server-verified app_metadata role is Admin. Ordinary players cannot use this control.</div>
             </div>}
 
             {tab === "withdrawals" && <div className="nex-admin-section">
-              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">PAYMENT REQUEST HISTORY</span><h3>Withdrawals</h3><p>Inspect payment method, player-submitted account, time, review state, and receipt.</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
+              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">{t("admin.paymentHistory")}</span><h3>{t("admin.withdrawals")}</h3><p>{t("admin.inspectRequests")}</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
               {withdrawals.map(row => { const player = users.find(item => item.id === row.user_id); const show = Boolean(revealedAccounts[row.id]); return <article className="nex-admin-withdrawal-row" key={row.id}>
                 <div className="nex-admin-withdrawal-head"><span><b>{player?.username || shortId(row.user_id)}</b><small>NX-{String(row.id).padStart(6,"0")} · {dateTime(row.created_at)}</small></span><span className={"nex-admin-status " + (row.status === "approved" ? "is-good" : row.status === "pending" ? "is-warning" : "")}>{row.status.toUpperCase()}</span></div>
                 <div className="nex-admin-withdrawal-meta"><span><WalletLogo brand={row.method}/><b>{row.method}</b></span><strong>₱{Number(row.reference_value || 0).toFixed(2)}</strong><small>{fmt(Number(row.credits))} game credits</small></div>
-                <div className="nex-admin-account-line"><span>PLAYER ACCOUNT</span><b>{show ? row.account_label : "••••••••" + row.account_label.slice(-4)}</b><button onClick={() => setRevealedAccounts(current => ({ ...current, [row.id]: !current[row.id] }))}>{show ? "HIDE" : "REVEAL"}</button></div>
+                <div className="nex-admin-account-line"><span>{t("admin.playerAccount")}</span><b>{show ? row.account_label : "••••••••" + row.account_label.slice(-4)}</b><button onClick={() => setRevealedAccounts(current => ({ ...current, [row.id]: !current[row.id] }))}>{show ? "HIDE" : "REVEAL"}</button></div>
                 <div className="nex-admin-actions">
                   {row.receipt_object_path ? <button onClick={() => void viewReceipt(row)} disabled={busy === "view:" + row.id}>{busy === "view:" + row.id ? "OPENING…" : "VIEW RECEIPT ↗"}</button> : row.status === "pending" ? <label className="nex-admin-upload">＋ UPLOAD RECEIPT<input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void attachReceipt(row,file); event.currentTarget.value = ""; }}/></label> : <small>No receipt attached</small>}
-                  {row.status === "pending" && <><button onClick={() => void reviewWithdrawal(row,"approved")} disabled={busy === "review:" + row.id || !row.receipt_object_path}>Approve</button><button className="is-danger" onClick={() => void reviewWithdrawal(row,"rejected")} disabled={busy === "review:" + row.id}>Decline</button></>}
+                  {row.status === "pending" && <><button onClick={() => void reviewWithdrawal(row,"approved")} disabled={busy === "review:" + row.id || !row.receipt_object_path}>{t("admin.approve")}</button><button className="is-danger" onClick={() => void reviewWithdrawal(row,"rejected")} disabled={busy === "review:" + row.id}>{t("admin.decline")}</button></>}
                 </div>
                 {row.receipt_uploaded_at && <small className="nex-admin-subtle">Receipt attached: {dateTime(row.receipt_uploaded_at)}</small>}
                 {row.reviewed_at && <small className="nex-admin-subtle">Reviewed: {dateTime(row.reviewed_at)}</small>}
               </article>; })}
-              {withdrawals.length === 0 && <p className="nex-admin-empty">No withdrawal requests have been submitted yet.</p>}
-              <p className="nex-admin-note">Review actions update records only. The application does not send money automatically.</p>
+              {withdrawals.length === 0 && <p className="nex-admin-empty">{t("admin.noRequests")}</p>}
+              <p className="nex-admin-note">{t("admin.reviewNote")}</p>
             </div>}
 
             {tab === "activity" && <div className="nex-admin-section">
-              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">ADMINISTRATOR AUDIT TRAIL</span><h3>Activity Log</h3><p>Recent management actions recorded by the control room.</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
+              <div className="nex-admin-section-heading"><div><span className="nex-admin-eyebrow">{t("admin.auditTrail")}</span><h3>{t("admin.activityLog")}</h3><p>{t("admin.recentActions")}</p></div><button className="nex-admin-secondary" onClick={() => void loadAll()}>↻ Refresh</button></div>
               {actions.map(item => {
                 const actor = users.find(account => account.id === item.actor_id);
                 const target = users.find(account => account.id === item.target_user_id);
                 return <article className="nex-admin-log-row" key={item.id}><span className="nex-admin-log-dot"/><div><b>{item.action.replaceAll("_"," ")}</b><small>{actor?.username || "Administrator"}{target ? " → " + target.username : ""} · {dateTime(item.created_at)}</small><code>{JSON.stringify(item.details || {})}</code></div></article>;
               })}
-              {actions.length === 0 && <p className="nex-admin-empty">No admin actions have been recorded yet.</p>}
+              {actions.length === 0 && <p className="nex-admin-empty">{t("admin.noActions")}</p>}
             </div>}
           </>}
         </div>
-        <footer className="nex-admin-footer"><span>NEXCORE SECURITY / CONTROL LOG ACTIVE</span><span>made by p1c0zkk</span></footer>
+        <footer className="nex-admin-footer"><span>{t("admin.securityActive")}</span><span>made by p1c0zkk</span></footer>
       </section>
 
       {selected && <div className="nex-admin-detail-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }}>
         <section className="nex-admin-detail" role="dialog" aria-modal="true" aria-labelledby="nex-admin-player-title">
-          <header><div><span className="nex-admin-eyebrow">PLAYER ACCOUNT / DETAIL</span><h3 id="nex-admin-player-title">{selected.username}</h3><p>{selected.email}</p></div><button onClick={() => setSelected(null)} aria-label="Close player details">×</button></header>
-          <div className="nex-admin-player-metrics"><div><span>MACHINE LEVEL</span><b>LVL {selected.machineLevel}</b></div><div><span>AVAILABLE CREDITS</span><b>{fmt(selected.credits)}</b></div><div><span>WITHDRAWALS</span><b>{selected.withdrawalCount}</b></div><div><span>ACCOUNT ROLE</span><b>{selected.role.toUpperCase()}</b></div></div>
-          <div className="nex-admin-detail-grid"><div><span>USER ID</span><b>{selected.id}</b><button onClick={() => void copyValue(selected.id)}>COPY ID</button></div><div><span>REGISTERED</span><b>{dateTime(selected.registeredAt)}</b></div><div><span>LAST SEEN</span><b>{dateTime(selected.lastSeenAt || selected.lastSignInAt)}</b></div><div><span>LIFETIME CREDITS EARNED</span><b>{fmt(selected.totalEarned)}</b></div><div><span>ACCESS STATUS</span><b>{selected.banned ? "RESTRICTED" : "ACTIVE"}</b></div></div>
+          <header><div><span className="nex-admin-eyebrow">{t("admin.playerDetail")}</span><h3 id="nex-admin-player-title">{selected.username}</h3><p>{selected.email}</p></div><button onClick={() => setSelected(null)} aria-label="Close player details">×</button></header>
+          <div className="nex-admin-player-metrics"><div><span>{t("admin.machineLevel")}</span><b>LVL {selected.machineLevel}</b></div><div><span>{t("admin.availableCredits")}</span><b>{fmt(selected.credits)}</b></div><div><span>WITHDRAWALS</span><b>{selected.withdrawalCount}</b></div><div><span>{t("admin.role")}</span><b>{selected.role.toUpperCase()}</b></div></div>
+          <div className="nex-admin-detail-grid"><div><span>{t("admin.userId")}</span><b>{selected.id}</b><button onClick={() => void copyValue(selected.id)}>{t("admin.copyId")}</button></div><div><span>{t("admin.registeredDate")}</span><b>{dateTime(selected.registeredAt)}</b></div><div><span>{t("admin.lastSeen")}</span><b>{dateTime(selected.lastSeenAt || selected.lastSignInAt)}</b></div><div><span>{t("admin.lifetimeEarned")}</span><b>{fmt(selected.totalEarned)}</b></div><div><span>{t("admin.accessStatus")}</span><b>{selected.banned ? "RESTRICTED" : "ACTIVE"}</b></div></div>
           <div className="nex-admin-detail-actions">
-            <button onClick={() => void resetMachine(selected)} disabled={busy === "reset:" + selected.id}>RESET MACHINE</button>
+            <button onClick={() => void resetMachine(selected)} disabled={busy === "reset:" + selected.id}>{t("admin.resetMachine")}</button>
             <button className={selected.banned ? "" : "is-danger"} onClick={() => void toggleBan(selected)} disabled={busy === "ban:" + selected.id}>{selected.banned ? "UNBAN PLAYER" : "BAN PLAYER"}</button>
-            <button onClick={() => { setCreditOpen(true); setCreditDirection("add"); setCreditAmount("100"); }}>CREDIT ADJUSTMENT</button>
-            <button onClick={() => void sendPasswordReset(selected)} disabled={busy === "password:" + selected.id}>SEND PASSWORD RESET</button>
+            <button onClick={() => { setCreditOpen(true); setCreditDirection("add"); setCreditAmount("100"); }}>{t("admin.creditAdjustment")}</button>
+            <button onClick={() => void sendPasswordReset(selected)} disabled={busy === "password:" + selected.id}>{t("admin.passwordReset")}</button>
             <button onClick={() => void changeRole(selected, selected.role === "admin" ? "member" : "admin")} disabled={busy === "role:" + selected.id}>{selected.role === "admin" ? "SET AS MEMBER" : "MAKE ADMIN"}</button>
           </div>
-          <form className="nex-admin-email-form" onSubmit={changePlayerEmail}><label>CHANGE PLAYER EMAIL<input type="email" required value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder="new-address@example.com"/></label><button type="submit" disabled={busy === "email:" + selected.id}>{busy === "email:" + selected.id ? "UPDATING…" : "UPDATE EMAIL"}</button></form>
-          <section className="nex-admin-player-withdrawals"><div><span className="nex-admin-eyebrow">PLAYER TRANSACTION RECORDS</span><h4>Withdrawal history</h4></div>
+          <form className="nex-admin-email-form" onSubmit={changePlayerEmail}><label>{t("admin.changeEmail")}<input type="email" required value={newEmail} onChange={event => setNewEmail(event.target.value)} placeholder="new-address@example.com"/></label><button type="submit" disabled={busy === "email:" + selected.id}>{busy === "email:" + selected.id ? "UPDATING…" : "UPDATE EMAIL"}</button></form>
+          <section className="nex-admin-player-withdrawals"><div><span className="nex-admin-eyebrow">{t("admin.transactions")}</span><h4>{t("admin.withdrawalHistory")}</h4></div>
             {selected.withdrawals.map(row => <article key={row.id}><span><b>{row.method} · ₱{Number(row.reference_value || 0).toFixed(2)}</b><small>{dateTime(row.created_at)} · {row.status.toUpperCase()}</small></span><span>{row.receipt_object_path ? <button onClick={() => void viewReceipt(row)}>VIEW RECEIPT ↗</button> : "No receipt"}</span><small>Account: {row.account_label}</small></article>)}
-            {selected.withdrawals.length === 0 && <p>No withdrawals are recorded for this player.</p>}
+            {selected.withdrawals.length === 0 && <p>{t("admin.noWithdrawals")}</p>}
           </section>
           <p className="nex-admin-note">Security: passwords are never readable here. Password changes are handled by a private reset link sent to the account email.</p>
         </section>
       </div>}
 
       {creditOpen && selected && <div className="nex-admin-detail-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCreditOpen(false); }}>
-        <section className="nex-admin-credit-modal" role="dialog" aria-modal="true" aria-labelledby="nex-admin-credit-title"><header><div><span className="nex-admin-eyebrow">PLAYER WALLET CONTROL</span><h3 id="nex-admin-credit-title">Adjust credits</h3><p>{selected.username} · Current {fmt(selected.credits)}</p></div><button onClick={() => setCreditOpen(false)} aria-label="Close credit adjustment">×</button></header>
-          <form onSubmit={adjustCredits}><div className="nex-admin-credit-options"><button type="button" className={creditDirection === "add" ? "is-selected" : ""} onClick={() => setCreditDirection("add")}>＋ ADD CREDITS</button><button type="button" className={creditDirection === "subtract" ? "is-selected" : ""} onClick={() => setCreditDirection("subtract")}>− SUBTRACT</button></div><label>AMOUNT<input type="number" min="1" max="1000000000" step="1" required value={creditAmount} onChange={event => setCreditAmount(event.target.value)}/></label><label>REASON<input maxLength={180} value={creditReason} onChange={event => setCreditReason(event.target.value)} placeholder="Optional adjustment note"/></label><button className="nex-admin-primary" type="submit" disabled={busy === "credits"}>{busy === "credits" ? "SAVING…" : creditDirection === "add" ? "CONFIRM + CREDITS" : "CONFIRM − CREDITS"}</button></form>
+        <section className="nex-admin-credit-modal" role="dialog" aria-modal="true" aria-labelledby="nex-admin-credit-title"><header><div><span className="nex-admin-eyebrow">{t("admin.walletControl")}</span><h3 id="nex-admin-credit-title">{t("admin.adjustCredits")}</h3><p>{selected.username} · Current {fmt(selected.credits)}</p></div><button onClick={() => setCreditOpen(false)} aria-label="Close credit adjustment">×</button></header>
+          <form onSubmit={adjustCredits}><div className="nex-admin-credit-options"><button type="button" className={creditDirection === "add" ? "is-selected" : ""} onClick={() => setCreditDirection("add")}>{t("admin.addCredits")}</button><button type="button" className={creditDirection === "subtract" ? "is-selected" : ""} onClick={() => setCreditDirection("subtract")}>{t("admin.subtract")}</button></div><label>AMOUNT<input type="number" min="1" max="1000000000" step="1" required value={creditAmount} onChange={event => setCreditAmount(event.target.value)}/></label><label>REASON<input maxLength={180} value={creditReason} onChange={event => setCreditReason(event.target.value)} placeholder="Optional adjustment note"/></label><button className="nex-admin-primary" type="submit" disabled={busy === "credits"}>{busy === "credits" ? "SAVING…" : creditDirection === "add" ? "CONFIRM + CREDITS" : "CONFIRM − CREDITS"}</button></form>
         </section>
       </div>}
     </div>
