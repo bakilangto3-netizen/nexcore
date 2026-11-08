@@ -15,7 +15,7 @@ export default function AuthPanel() {
   const [loadingMode, setLoadingMode] = useState<"login" | "signup" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const configured = hasSupabaseEnv();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/+$/, "") || (typeof window !== "undefined" ? window.location.origin : "");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || (typeof window !== "undefined" ? window.location.origin : "");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
