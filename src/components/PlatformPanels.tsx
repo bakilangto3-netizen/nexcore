@@ -120,13 +120,24 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
   const [settingsMessage, setSettingsMessage] = useState("");
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [compactMode, setCompactMode] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [adminCode, setAdminCode] = useState("");
   const [reward, setReward] = useState("500");
   const [maxUses, setMaxUses] = useState("25");
 
   useEffect(() => {
     setSoundEnabled(window.localStorage.getItem("nexcore-sfx") !== "off");
+    setCompactMode(window.localStorage.getItem("nexcore-compact") === "on");
+    setReducedMotion(window.localStorage.getItem("nexcore-reduced-motion") === "on");
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.compact = compactMode ? "on" : "off";
+    document.documentElement.dataset.reducedMotion = reducedMotion ? "on" : "off";
+    window.localStorage.setItem("nexcore-compact", compactMode ? "on" : "off");
+    window.localStorage.setItem("nexcore-reduced-motion", reducedMotion ? "on" : "off");
+  }, [compactMode, reducedMotion]);
 
 
 
@@ -506,8 +517,14 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
           <a className="settings-profile-edit" href="/profile">{t("settings.editProfile")} <span>↗</span></a>
         </div>
         <div className="settings-preference-grid">
-          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.language")}</span><b>{t("settings.languageDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Language"><button type="button" className={language === "en" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === "en"} onClick={() => setLanguage("en")}>🇺🇸 {t("settings.english")}</button><button type="button" className={language === "tl" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === "tl"} onClick={() => setLanguage("tl")}>🇵🇭 {t("settings.filipino")}</button></div></section>
+          <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.language")}</span><b>{t("settings.languageDescription")}</b></div><div className="settings-language-options" role="group" aria-label="Language">
+            {([{id:"en",flag:"🇺🇸",label:"English"},{id:"tl",flag:"🇵🇭",label:"Filipino"},{id:"es",flag:"🇪🇸",label:"Español"},{id:"ja",flag:"🇯🇵",label:"日本語"},{id:"zh",flag:"🇨🇳",label:"中文"}] as const).map(item => <button key={item.id} type="button" className={language === item.id ? "settings-choice is-selected" : "settings-choice"} aria-pressed={language === item.id} onClick={() => setLanguage(item.id)}><span>{item.flag}</span>{item.label}</button>)}
+          </div></section>
           <section className="settings-preference-card"><div className="settings-preference-copy"><span>{t("settings.appearance")}</span><b>{t("settings.appearanceDescription")}</b></div><div className="settings-choice-row" role="group" aria-label="Appearance"><button type="button" className={theme === "dark" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><span className="theme-choice-icon">◐</span>{t("settings.dark")}</button><button type="button" className={theme === "light" ? "settings-choice is-selected" : "settings-choice"} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><span className="theme-choice-icon">☼</span>{t("settings.light")}</button></div></section>
+        </div>
+        <div className="settings-experience-grid">
+          <section className="settings-experience-card"><div><b>Compact layout</b><small>Reduce spacing to fit more controls on smaller screens.</small></div><button type="button" className={compactMode ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={compactMode} onClick={() => setCompactMode(value => !value)}><i/>{compactMode ? "ON" : "OFF"}</button></section>
+          <section className="settings-experience-card"><div><b>Reduce motion</b><small>Use gentler transitions and fewer animated effects.</small></div><button type="button" className={reducedMotion ? "settings-toggle is-on" : "settings-toggle"} aria-pressed={reducedMotion} onClick={() => setReducedMotion(value => !value)}><i/>{reducedMotion ? "ON" : "OFF"}</button></section>
         </div>
         <div className="settings-audio-card">
           <div><span>{t("settings.sound")}</span><b>{t("settings.soundTitle")}</b><small>{t("settings.soundDescription")}</small></div>
