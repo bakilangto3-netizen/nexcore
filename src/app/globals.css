@@ -3207,3 +3207,22 @@ html[data-theme="light"] .nex-admin-player-metrics span { color: #6b8674; }
 html[data-theme="light"] .nex-admin-footer { color: #698472; border-top-color: rgba(43, 91, 68, .13); }
 html[data-theme="light"] .platform-tool-modal-leaderboard .leader-row { border-bottom-color: rgba(43, 91, 68, .12); }
 html[data-theme="light"] .platform-tool-modal-leaderboard .leader-row strong { color: #315e43; }
+
+
+/* Keep the assistive ball mounted, but always behind every modal layer. */
+.nex-command-dock { z-index: 55 !important; }
+.admin-overlay { z-index: 90; background: rgba(1, 7, 5, .94); }
+.leader-profile-overlay { z-index: 100; background: rgba(1, 7, 5, .94); }
+.settings-overlay { z-index: 115; background: rgba(3, 8, 9, .95); }
+.nex-admin-overlay { z-index: 115; background: rgba(3, 8, 9, .95); }
+.withdraw-overlay { z-index: 135; background: rgba(3, 7, 9, .96); }
+.nex-admin-detail-overlay { z-index: 155; background: rgba(2, 6, 7, .95); }
+.admin-create-overlay { z-index: 170; }
+html[data-theme="light"] .admin-overlay,
+html[data-theme="light"] .leader-profile-overlay,
+html[data-theme="light"] .settings-overlay,
+html[data-theme="light"] .nex-admin-overlay,
+html[data-theme="light"] .withdraw-overlay,
+html[data-theme="light"] .nex-admin-detail-overlay {
+  background: rgba(223, 238, 227, .97);
+}
