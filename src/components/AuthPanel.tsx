@@ -28,6 +28,7 @@ export default function AuthPanel() {
 
     setBusy(true);
     setLoadingMode(mode);
+    const loadingStartedAt = Date.now();
     try {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -40,6 +41,10 @@ export default function AuthPanel() {
         });
         if (error) throw error;
         if (!data.session) {
+          const remaining = Math.max(0, 6500 - (Date.now() - loadingStartedAt));
+          if (remaining > 0) {
+            await new Promise<void>(resolve => window.setTimeout(resolve, remaining));
+          }
           setMessage("Account created! Check your email for the confirmation link, then come back to log in.");
           setMode("login");
         }

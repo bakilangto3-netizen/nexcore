@@ -1416,7 +1416,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .session-loader-content h1{margin:19px 0 11px;color:#f0f7f2;font-size:clamp(29px,4vw,47px);font-weight:800;letter-spacing:-1.8px;line-height:1.08;overflow-wrap:anywhere}
 .session-loader-content>p{max-width:440px;margin:0;color:#8da295;font-size:clamp(11px,1.2vw,13px);line-height:1.8}
 .session-loader-bar{position:relative;width:100%;height:4px;margin:31px 0 21px;overflow:hidden;border-radius:99px;background:rgba(134,185,151,.13)}
-.session-loader-bar span{position:absolute;top:0;bottom:0;left:-35%;width:35%;border-radius:inherit;background:linear-gradient(90deg,transparent,#4ed88c,#c3ffd9,transparent);box-shadow:0 0 14px rgba(80,232,144,.8);animation:session-progress 1.45s ease-in-out infinite}
+.session-loader-bar span{position:absolute;top:0;bottom:0;left:-35%;width:35%;border-radius:inherit;background:linear-gradient(90deg,transparent,#4ed88c,#c3ffd9,transparent);box-shadow:0 0 14px rgba(80,232,144,.8);animation:session-progress 6.5s linear infinite}
 .session-loader-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .session-loader-steps span{display:flex;align-items:center;gap:6px;min-width:0;color:#5e7868;font:6px var(--mono);letter-spacing:.35px;white-space:nowrap}
 .session-loader-steps span i{width:5px;height:5px;flex:0 0 auto;border-radius:50%;background:#3b5445}

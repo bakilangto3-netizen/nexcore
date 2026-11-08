@@ -15,6 +15,8 @@ export default function HomePage() {
   const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
   const [showSessionBoot, setShowSessionBoot] = useState(false);
   const userRef = useRef<User | null>(null);
+  const sessionBootStartedAtRef = useRef<number | null>(null);
+  const sessionBootTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -40,6 +42,9 @@ export default function HomePage() {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       if (!nextUser) {
+        if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
+        sessionBootTimerRef.current = null;
+        sessionBootStartedAtRef.current = null;
         userRef.current = null;
         setUser(null);
         setActiveGame(null);
@@ -50,6 +55,9 @@ export default function HomePage() {
       const isNewAccountSession = userRef.current?.id !== nextUser.id;
       userRef.current = nextUser;
       if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
+        sessionBootTimerRef.current = null;
+        sessionBootStartedAtRef.current = Date.now();
         setShowSessionBoot(true);
       }
 
@@ -59,6 +67,9 @@ export default function HomePage() {
           userRef.current = null;
           setAccessBlocked(true);
           setUser(null);
+          if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
+          sessionBootTimerRef.current = null;
+          sessionBootStartedAtRef.current = null;
           setShowSessionBoot(false);
           return;
         }
@@ -67,8 +78,20 @@ export default function HomePage() {
         setAccessBlocked(false);
         if (isNewAccountSession) setActiveGame(null);
         if (isNewAccountSession && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-          window.setTimeout(() => setShowSessionBoot(false), 1450);
-        } else {
+          const minimumDuration = event === "SIGNED_IN" ? 6500 : 1450;
+          const elapsed = Date.now() - (sessionBootStartedAtRef.current ?? Date.now());
+          const remaining = Math.max(0, minimumDuration - elapsed);
+          if (remaining === 0) {
+            sessionBootStartedAtRef.current = null;
+            setShowSessionBoot(false);
+          } else {
+            sessionBootTimerRef.current = window.setTimeout(() => {
+              sessionBootTimerRef.current = null;
+              sessionBootStartedAtRef.current = null;
+              setShowSessionBoot(false);
+            }, remaining);
+          }
+        } else if (sessionBootStartedAtRef.current === null) {
           setShowSessionBoot(false);
         }
       })();
@@ -76,6 +99,7 @@ export default function HomePage() {
 
     return () => {
       alive = false;
+      if (sessionBootTimerRef.current !== null) window.clearTimeout(sessionBootTimerRef.current);
       listener.subscription.unsubscribe();
     };
   }, []);
