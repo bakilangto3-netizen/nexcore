@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import WalletLogo from "@/components/WalletLogo";
+import AdminControlCenter from "@/components/AdminControlCenter";
 import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 export type PageKey = "home" | "cpu" | "lab" | "stats" | "leaderboard" | "redeem" | "admin" | "settings";
@@ -52,48 +53,41 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
   onOpenWithdrawal: () => void;
 }) {
   const { t } = useNexcorePreferences();
-  const items = [platformPages[0], platformPages[1], { id: "settings" as PageKey, label: "Settings", icon: "settings" }, platformPages[2], ...(isAdmin ? [{ id: "admin" as PageKey, label: "Admin", icon: "admin" }] : [])];
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const updateScrollState = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    setCanScrollLeft(track.scrollLeft > 2);
-    setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 2);
-  }, []);
-
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    updateScrollState();
-    track.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
-    return () => {
-      track.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
-    };
-  }, [updateScrollState]);
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
 
-  const slide = (direction: -1 | 1) => {
-    trackRef.current?.scrollBy({ left: direction * 220, behavior: "smooth" });
-  };
+  const entries: { id: string; label: string; icon: string; action: () => void; central?: boolean }[] = [
+    { id: "leaderboard", label: t("nav.leaderboard"), icon: "leaderboard", action: () => setPage("leaderboard") },
+    { id: "withdrawal", label: t("nav.withdrawal"), icon: "wallet", action: onOpenWithdrawal },
+    { id: "home", label: t("nav.home"), icon: "home", action: onExitToHub, central: true },
+    { id: "redeem", label: t("nav.redeem"), icon: "redeem", action: () => setPage("redeem") },
+    { id: "settings", label: t("nav.settings"), icon: "settings", action: () => setPage("settings") },
+    ...(isAdmin ? [{ id: "admin", label: t("nav.admin"), icon: "admin", action: () => setPage("admin") }] : []),
+  ];
 
-  return <nav className="glass-nav bottom-nav" aria-label="Main navigation">
-    <button type="button" className="nav-slide-arrow" aria-label="Slide navigation left" title="Previous navigation items" disabled={!canScrollLeft} onClick={() => slide(-1)}>‹</button>
-    <div className="nav-track" ref={trackRef}>
-      <button type="button" className="nav-special" onClick={onExitToHub}>
-        <NavIcon name="home"/><span>{t("nav.allGames")}</span>
-      </button>
-      <button type="button" className="nav-special" onClick={onOpenWithdrawal}>
-        <NavIcon name="wallet"/><span>{t("nav.withdrawal")}</span>
-      </button>
-      {items.map(item => <button type="button" key={item.id} className={page === item.id ? "nav-active" : ""} aria-current={page === item.id ? "page" : undefined} onClick={() => { setPage(item.id); if (item.id === "home") document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-        <NavIcon name={item.icon}/><span>{t("nav." + item.id)}</span>
-      </button>)}
+  return <nav className="nex-command-dock" aria-label="NEXCORE navigation">
+    <div className={open ? "nex-command-menu is-open" : "nex-command-menu"} aria-hidden={!open}>
+      {entries.map(item => <button
+        key={item.id}
+        type="button"
+        className={"nex-command-item" + (item.central ? " is-home" : "") + (item.id === "admin" ? " is-admin" : "")}
+        tabIndex={open ? 0 : -1}
+        onClick={() => { item.action(); setOpen(false); }}
+        aria-current={item.id === "home" ? undefined : page === item.id ? "page" : undefined}
+      ><NavIcon name={item.icon}/><span>{item.label}</span></button>)}
     </div>
-    <button type="button" className="nav-slide-arrow" aria-label="Slide navigation right" title="Next navigation items" disabled={!canScrollRight} onClick={() => slide(1)}>›</button>
+    <button
+      type="button"
+      className={open ? "nex-command-toggle is-open" : "nex-command-toggle"}
+      aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+      aria-expanded={open}
+      onClick={() => setOpen(value => !value)}
+    ><span>{open ? "×" : "="}</span></button>
   </nav>;
 }
 
@@ -557,112 +551,8 @@ export default function PlatformPanels({ page, user, balance, machineLevel, onRe
         <footer className="settings-modal-footer"><span>SECURE ACCOUNT SETTINGS</span><button className="settings-logout" onClick={onSignOut}><span>↪</span> {t("settings.logout")}</button></footer>
       </section>
     </div>}
-    {page === "admin" && <div className="admin-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-        <header className="admin-modal-head">
-          <div className="admin-modal-brand">
-            <span className="admin-brand-mark"><NavIcon name="admin"/></span>
-            <div><span className="panel-kicker">NEXCORE CONTROL ROOM</span><h2 id="admin-title">Admin console</h2></div>
-          </div>
-          <div className="admin-header-actions">
-            {isAdmin && <>
-              <button className="admin-head-icon-button" type="button" title="Create redeem code" aria-label="Create redeem code" onClick={() => setShowCreateCode(true)}><NavIcon name="create"/></button>
-              <button className="admin-head-icon-button admin-head-withdrawals" type="button" title="Withdrawal records" aria-label="Withdrawal records" onClick={() => { setAdminTab("withdrawals"); void refreshAdminData(); }}><NavIcon name="history"/><span>Withdrawal Records</span></button>
-            </>}
-            <button className="admin-modal-close" type="button" onClick={onClose} aria-label="Close admin console">×</button>
-          </div>
-        </header>
-        <div className="admin-modal-body">
-          {!isAdmin ? <div className="platform-panel panel-empty">Administrator permission is required.</div> : <>
-            {adminMessage && <p className="admin-inline-message" role="status">{adminMessage}</p>}
-            <nav className="admin-content-tabs" aria-label="Admin sections">
-              <button type="button" className={adminTab === "overview" ? "active" : ""} onClick={() => setAdminTab("overview")}>Overview</button>
-              <button type="button" className={adminTab === "codes" ? "active" : ""} onClick={() => setAdminTab("codes")}>Codes <b>{redeemCodes.length}</b></button>
-              <button type="button" className={adminTab === "claims" ? "active" : ""} onClick={() => setAdminTab("claims")}>Redeemed <b>{claims.length}</b></button>
-            </nav>
-            {adminTab === "overview" && <>
-              <div className="admin-metrics">
-                <div className="admin-metric"><span>REGISTERED PLAYERS</span><b>{profiles.length}</b><small>Latest 100 accounts</small></div>
-                <div className="admin-metric"><span>REDEEM CODES</span><b>{redeemCodes.length}</b><small>{redeemCodes.filter(item => item.active).length} active</small></div>
-                <div className="admin-metric"><span>TOTAL REDEMPTIONS</span><b>{claims.length}</b><small>Latest 250 records</small></div>
-              </div>
-              <div className="platform-panel admin-card admin-player-card">
-                <span className="panel-kicker">PLAYER MANAGEMENT</span><h3>Registered players</h3>
-                <p className="admin-caption">Search accounts, manage access, and reset game progress. Passwords are never displayed.</p>
-                <input className="admin-search" aria-label="Search players" placeholder="Search username or user ID…" value={adminSearch} onChange={e => setAdminSearch(e.target.value)}/>
-                {loading ? <p className="panel-empty">Loading players…</p> : profiles.filter(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(profile => <div className="admin-user-row" key={profile.user_id}>
-                  <span><b>{profile.display_name}</b><small>{profile.user_id.slice(0,8)} · {profile.banned ? "Restricted" : "Active"}</small></span>
-                  <div><button type="button" className={profile.banned ? "admin-action-restore" : ""} onClick={() => setBanned(profile.user_id,!profile.banned)}>{profile.banned ? "Unban" : "Ban"}</button><button type="button" className="admin-action-reset" onClick={() => resetProgress(profile.user_id)}>Reset</button></div>
-                </div>)}
-                {!loading && profiles.length === 0 && <p className="panel-empty">No player profiles found.</p>}
-                {!loading && profiles.length > 0 && !profiles.some(profile => profile.display_name.toLowerCase().includes(adminSearch.trim().toLowerCase()) || profile.user_id.toLowerCase().includes(adminSearch.trim().toLowerCase())) && <p className="panel-empty">No matching players found.</p>}
-              </div>
-            </>}
-            {adminTab === "codes" && <div className="platform-panel admin-record-panel">
-              <div className="admin-record-heading"><div><span className="panel-kicker">REDEEM CONTROL</span><h3>Codes list</h3><p>Manage active codes, rewards, and usage counts.</p></div><button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button></div>
-              {loading ? <p className="panel-empty">Loading codes…</p> : redeemCodes.length ? <div className="admin-code-list">
-                {redeemCodes.map(row => <article className="admin-code-row" key={row.code}>
-                  <div className="admin-code-main"><b>{row.code}</b><small>{new Date(row.created_at).toLocaleString()} · {row.expires_at ? `Expires ${new Date(row.expires_at).toLocaleDateString()}` : "No expiry"}</small></div>
-                  <div className="admin-code-reward"><b>+{Number(row.reward).toLocaleString()}</b><small>credits</small></div>
-                  <div className="admin-code-usage"><b>{row.uses} / {row.max_uses}</b><small>redeemed</small></div>
-                  <span className={row.active ? "admin-code-status active" : "admin-code-status inactive"}>{row.active ? "ACTIVE" : "INACTIVE"}</span>
-                  <div className="admin-code-actions">
-                    <button type="button" className="admin-code-toggle" disabled={codeBusy === row.code || codeBusy === `DELETE:${row.code}`} onClick={() => void toggleCode(row)}>{codeBusy === row.code ? "…" : row.active ? "Disable" : "Enable"}</button>
-                    <button type="button" className="admin-code-delete" disabled={codeBusy === row.code || codeBusy === `DELETE:${row.code}`} onClick={() => void deleteCode(row)}>{codeBusy === `DELETE:${row.code}` ? "…" : "Delete"}</button>
-                  </div>
-                </article>)}
-              </div> : <p className="panel-empty">No active code records. Create a code in Overview.</p>}
-            </div>}
-            {adminTab === "claims" && <div className="platform-panel admin-record-panel">
-              <div className="admin-record-heading"><div><span className="panel-kicker">AUDIT TRAIL</span><h3>Redeemed records</h3><p>Claims stay here, including records from deleted or archived codes.</p></div><button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button></div>
-              {loading ? <p className="panel-empty">Loading redemption history…</p> : claims.length ? <div className="admin-claims-list">
-                {claims.map(claim => <article className="admin-claim-row" key={claim.id}>
-                  <div className="admin-claim-avatar">{claim.display_name.slice(0,1).toUpperCase()}</div>
-                  <div className="admin-claim-player"><b>{claim.display_name}</b><small>{claim.user_id.slice(0,8)} · {new Date(claim.created_at).toLocaleString()}</small></div>
-                  <div className="admin-claim-code"><b>{claim.code}</b><small>REDEEMED CODE</small></div>
-                  <div className="admin-claim-reward"><b>+{Number(claim.reward).toLocaleString()}</b><small>credits</small></div>
-                </article>)}
-              </div> : <p className="panel-empty">No one has redeemed a code yet.</p>}
-            </div>}
-            {adminTab === "withdrawals" && <div className="platform-panel admin-record-panel admin-withdrawal-panel">
-              <div className="admin-record-heading">
-                <div><span className="panel-kicker">REQUEST REVIEW</span><h3>Withdrawal Records</h3><p>Review request status and attach a receipt for the player. No funds are sent.</p></div>
-                <button type="button" className="admin-refresh" onClick={() => void refreshAdminData()} disabled={loading}>↻ REFRESH</button>
-              </div>
-              {loading ? <p className="panel-empty">Loading withdrawal records…</p> : withdrawalRequests.length ? <div className="admin-withdrawal-list">
-                {withdrawalRequests.map(row => <article className="admin-withdrawal-row" key={row.id}>
-                  <div className="admin-withdrawal-main">
-                    <div className="admin-withdrawal-person">
-                      <WalletLogo brand={row.method}/>
-                      <div><b>{row.display_name}</b><small>NX-{String(row.id).padStart(6,"0")} · {new Date(row.created_at).toLocaleString()}</small></div>
-                    </div>
-                    <div className="admin-withdrawal-method"><span>{row.method}</span><small>{row.account_label}</small></div>
-                    <div className="admin-withdrawal-value"><b>{Number(row.credits).toLocaleString()}</b><small>GAME CREDITS</small></div>
-                                        <span className={"admin-withdrawal-status " + row.status}>{row.status === "approved" ? "APPROVED" : row.status === "rejected" ? "DECLINED" : "PENDING"}</span>
-                  </div>
-                  <div className="admin-withdrawal-actions">
-                    {row.receipt_object_path ? <>
-                      <button type="button" className="admin-receipt-view" onClick={() => void openWithdrawalReceipt(row)}>VIEW RECEIPT</button>
-                      {receiptLinks[row.id] && <a className="admin-receipt-link" href={receiptLinks[row.id]} target="_blank" rel="noopener noreferrer">OPEN FILE ↗</a>}
-                      <small>Attached {row.receipt_uploaded_at ? new Date(row.receipt_uploaded_at).toLocaleString() : "receipt"}</small>
-                    </> : row.status === "pending" ? <label className="admin-receipt-upload">
-                      <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" disabled={receiptBusy === row.id} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void uploadWithdrawalReceipt(row,file); event.currentTarget.value = ""; }}/>
-                      <NavIcon name="create"/><span>{receiptBusy === row.id ? "UPLOADING…" : "UPLOAD RECEIPT"}</span>
-                    </label> : <small className="admin-no-receipt">No receipt attached</small>}
-                    {row.status === "pending" && <>
-                      <button type="button" className="admin-withdraw-approve" disabled={reviewBusy === row.id || !row.receipt_object_path} title={!row.receipt_object_path ? "Attach a receipt first" : "Approve request"} onClick={() => void reviewWithdrawal(row,"approved")}>{reviewBusy === row.id ? "…" : "APPROVE"}</button>
-                      <button type="button" className="admin-withdraw-decline" disabled={reviewBusy === row.id} onClick={() => void reviewWithdrawal(row,"rejected")}>{reviewBusy === row.id ? "…" : "DECLINE"}</button>
-                    </>}
-                  </div>
-                  {row.reviewed_at && <small className="admin-withdrawal-reviewed">Reviewed {new Date(row.reviewed_at).toLocaleString()}</small>}
-                </article>)}
-              </div> : <div className="panel-empty">No withdrawal requests have been submitted.</div>}
-            </div>}
-          </>}
-        </div>
-
-      </section>
-        {showCreateCode && isAdmin && <div className="admin-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateCode(false); }}>
+    {page === "admin" && <AdminControlCenter user={user} onClose={onClose} onToast={onToast} />}
+    {showCreateCode && isAdmin && <div className="admin-create-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreateCode(false); }}>
           <section className="admin-create-modal" role="dialog" aria-modal="true" aria-labelledby="create-code-title">
             <header className="admin-create-head">
               <div><span className="panel-kicker">REWARD MANAGEMENT</span><h3 id="create-code-title">Create redeem code</h3><p>Set the reward value and claim limit.</p></div>
