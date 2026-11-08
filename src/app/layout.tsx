@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import InteractionSounds from "@/components/InteractionSounds";
+import { NexcorePreferencesProvider } from "@/components/NexcorePreferences";
 
 export const metadata: Metadata = {
   title: "NEXCORE — Build. Upgrade. Dominate.",
@@ -17,7 +18,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><InteractionSounds />{children}</body>
+      <body><NexcorePreferencesProvider><InteractionSounds />{children}</NexcorePreferencesProvider></body>
     </html>
   );
 }
