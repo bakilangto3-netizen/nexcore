@@ -4,6 +4,8 @@ import { FormEvent, useState } from "react";
 import { getSupabaseBrowserClient, hasSupabaseEnv } from "@/lib/supabase";
 import UiFeedback from "@/components/UiFeedback";
 import SessionLoadingScreen from "@/components/SessionLoadingScreen";
+import BrandIcon from "@/components/BrandIcon";
+import { useNexcorePreferences } from "@/components/NexcorePreferences";
 
 export default function AuthPanel() {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -15,6 +17,7 @@ export default function AuthPanel() {
   const [loadingMode, setLoadingMode] = useState<"login" | "signup" | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const configured = hasSupabaseEnv();
+  const { t } = useNexcorePreferences();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || (typeof window !== "undefined" ? window.location.origin : "");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,8 +32,10 @@ export default function AuthPanel() {
 
     setBusy(true);
     setLoadingMode(null);
-    window.sessionStorage.setItem("nexcore-auth-pending", "1");
-    window.sessionStorage.setItem("nexcore-auth-kind", mode);
+    if (mode === "login") {
+      window.sessionStorage.setItem("nexcore-auth-pending", "1");
+      window.sessionStorage.setItem("nexcore-auth-kind", "login");
+    }
     try {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -114,12 +119,12 @@ export default function AuthPanel() {
       <UiFeedback theme="auth"/>
       <div className="auth-orbit orbit-one" />
       <div className="auth-orbit orbit-two" />
-      <div className="auth-topline"><span className="tiny-chip">▦</span><span>NEX<span className="gold">CORE</span></span><span className="auth-topline-right">SYSTEM ACCESS <b>V.01</b></span></div>
+      <div className="auth-topline"><span className="tiny-chip">▦</span><span>NEX<span className="gold">CORE</span></span><span className="auth-topline-right">{t("auth.systemAccess")} <b>V.01</b></span></div>
       <section className="auth-layout">
         <div className="auth-intro">
-          <div className="eyebrow"><span className="pulse-dot" /> NEXCORE SYSTEM ONLINE</div>
-          <h1>Build your<br /><span>own machine.</span></h1>
-          <p>Start small. Upgrade smart. Turn your tiny processor into a powerful digital engine.</p>
+          <div className="eyebrow"><span className="pulse-dot" /> {t("auth.online")}</div>
+          <h1>{t("auth.title")}</h1>
+          <p>{t("auth.description")}</p>
           <div className="auth-holo-scene" aria-hidden="true">
             <div className="holo-orbit holo-orbit-a"></div><div className="holo-orbit holo-orbit-b"></div><div className="holo-orbit holo-orbit-c"></div>
             <div className="holo-core"><span>N</span><i></i></div>
@@ -131,23 +136,23 @@ export default function AuthPanel() {
         <div className="auth-card-wrap">
           <div className="auth-card">
             <div className="card-corner corner-tl" /><div className="card-corner corner-br" />
-            <div className="auth-card-heading"><span className="auth-kicker">WELCOME {mode === "login" ? "BACK" : "ABOARD"}</span><h2>{mode === "login" ? "Access your system" : "Create account"}</h2><p>{mode === "login" ? "Enter your credentials to continue." : "Set up your profile and start building."}</p></div>
-            <div className="auth-tabs"><button className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setMessage(""); }}>Sign in</button><button className={mode === "signup" ? "active" : ""} onClick={() => { setMode("signup"); setMessage(""); }}>Create account</button></div>
+            <div className="auth-card-heading"><span className="auth-kicker">{mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeAboard")}</span><h2>{mode === "login" ? t("auth.signInTitle") : t("auth.signUpTitle")}</h2><p>{mode === "login" ? t("auth.signInDescription") : t("auth.signUpDescription")}</p></div>
+            <div className="auth-tabs"><button className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setMessage(""); }}>{t("auth.signIn")}</button><button className={mode === "signup" ? "active" : ""} onClick={() => { setMode("signup"); setMessage(""); }}>{t("auth.signUp")}</button></div>
             <form onSubmit={handleSubmit} className="auth-form">
-              {mode === "signup" && <label>DISPLAY NAME<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Your gamer name" autoComplete="nickname" /></label>}
-              <label>EMAIL ADDRESS<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
-              <label>PASSWORD<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
-              {mode === "login" && <button type="button" className="forgot-password" onClick={resetPassword} disabled={busy}>Forgot password?</button>}
+              {mode === "signup" && <label>{t("auth.displayName")}<input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("auth.displayNamePlaceholder")} autoComplete="nickname" /></label>}
+              <label>{t("auth.email")}<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required /></label>
+              <label>{t("auth.password")}<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder={t("auth.passwordPlaceholder")} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button></div></label>
+              {mode === "login" && <button type="button" className="forgot-password" onClick={resetPassword} disabled={busy}>{t("auth.forgot")}</button>}
               {message && <div className="auth-message" role="status">{message}</div>}
-              <button className="gold-button" type="submit" disabled={busy}>{busy ? "PLEASE WAIT…" : mode === "login" ? "SIGN IN  →" : "CREATE ACCOUNT  →"}</button>
+              <button className="gold-button" type="submit" disabled={busy}>{busy ? t("auth.wait") : mode === "login" ? t("auth.submitLogin") : t("auth.submitSignup")}</button>
             </form>
-            <div className="auth-divider"><span /> OR CONTINUE WITH <span /></div>
+            <div className="auth-divider"><span /> {t("auth.continue")} <span /></div>
             <div className="auth-social-grid" aria-label="Other sign-in methods">
-              <button type="button" className="auth-social-button" onClick={() => socialLogin("google")} disabled={busy}><span className="auth-social-mark google-mark">G</span><span>Google</span></button>
-              <button type="button" className="auth-social-button" onClick={() => socialLogin("apple")} disabled={busy}><span className="auth-social-mark apple-mark">A</span><span>Apple</span></button>
-              <button type="button" className="auth-social-button" onClick={() => socialLogin("discord")} disabled={busy}><span className="auth-social-mark discord-mark">D</span><span>Discord</span></button>
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("google")} disabled={busy}><BrandIcon brand="google"/><span>Google</span></button>
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("apple")} disabled={busy}><BrandIcon brand="apple"/><span>Apple</span></button>
+              <button type="button" className="auth-social-button" onClick={() => socialLogin("discord")} disabled={busy}><BrandIcon brand="discord"/><span>Discord</span></button>
             </div>
-            <p className="auth-social-note">Apple and Discord sign-in become active after their providers are configured in Supabase.</p>
+            <p className="auth-social-note">{t("auth.socialNote")}</p>
             {!configured && <p className="setup-note">Account services are currently unavailable. Please contact the site administrator.</p>}
           </div>
           <div className="auth-footnote"><span>ENCRYPTED SESSION</span><span>● SECURE ACCESS</span></div>
