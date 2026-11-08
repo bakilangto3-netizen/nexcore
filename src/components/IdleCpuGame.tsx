@@ -363,7 +363,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
 
         <section className="machine-layout" id="cpu">
           <div className="machine-panel panel-frame">
-            <div className="panel-heading"><div><span className="panel-kicker">{t("game.mainframe")}</span><h2>{t("game.cpuCoreEngine")}</h2></div><span className="live-pill"><i/> LIVE</span></div>
+            <div className="panel-heading"><div><span className="panel-kicker">{t("game.mainframe")}</span><h2>{t("game.cpuCoreEngine")}</h2></div><span className="live-pill"><i/> {t("game.live")}</span></div>
             <div className="board-scene">
               <div className="board-grid" />
               <div className="board-ambient ambient-one"/>
@@ -382,7 +382,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                       <span className="chip-brand">NEXCORE / IDLE</span>
                       <span className="chip-core">▦</span>
                       <span className="chip-model">{t("game.cpuCoreEngine").toUpperCase()}</span>
-                      <span className="chip-status"><i/> PROCESSOR ACTIVE</span>
+                      <span className="chip-status"><i/> {t("game.processorActive")}</span>
                       <span className="chip-flash" key={chipPulse}/>
                     </span>
                   </span>
@@ -392,14 +392,14 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                 <div className="data-pipe"><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/></div>
               </div>
               <div className="board-side side-right">
-                <div className="sensor-box heat-box"><small>{t("game.heatOutput")}</small><b>{heat}°</b><span>{heat > 75 ? t("game.high") : t("game.normal")}</span><div className="heat-bars">{Array.from({ length: 8 }).map((_, i) => <i key={i} className={i < Math.round(heat / 13) ? "filled" : ""}/>)}</div><div className="heat-label">THERMAL / SENSOR 03</div></div>
+                <div className="sensor-box heat-box"><small>{t("game.heatOutput")}</small><b>{heat}°</b><span>{heat > 75 ? t("game.high") : t("game.normal")}</span><div className="heat-bars">{Array.from({ length: 8 }).map((_, i) => <i key={i} className={i < Math.round(heat / 13) ? "filled" : ""}/>)}</div><div className="heat-label">{t("game.thermalSensor")}</div></div>
                 <div className="fan-stack"><div className="fan">✥</div><div className="fan">✥</div></div>
               </div>
               <div className="board-label label-left">{t("game.denseCooling")} +{save.cooling * 5}%</div>
               <div className="board-label label-right">{t("game.powerBus")} / {save.power.toFixed(0)} KW</div>
               <div className="board-circuit-line circuit-line-a"/>
               <div className="board-circuit-line circuit-line-b"/>
-              <div className="board-scene-code">NXC / PROC-{String(save.cores).padStart(2,"0")} / ONLINE</div>
+              <div className="board-scene-code">NXC / PROC-{String(save.cores).padStart(2,"0")} / {t("game.online")}</div>
             </div>
             <div className="machine-footer"><div><span className="status-dot"/> {t("game.coreActivity")} <b>{Math.min(99, 42 + save.cores * 2)}%</b></div><div className="activity-meter">{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ opacity: 0.25 + ((i * 7 + save.cores) % 10) / 13 }}/>)}</div><div className="machine-users">USERS <b>01</b></div></div>
           </div>
@@ -422,7 +422,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                   <div className={`upgrade-icon ${item.key}`}>{item.icon}</div>
                   <div className="upgrade-copy">
                     <div className="upgrade-title-row">
-                      <h3>{item.title}</h3>
+                      <h3>{t(({cores:"game.cpuCores",clock:"game.clockTuning",cooling:"game.liquidCooling",power:"game.powerSupply"} as const)[item.key])}</h3>
                       <span>{t("game.upgradeLevel")} {item.level}</span>
                     </div>
                     <p>{t(({cores:"game.cpuCoresDetail",clock:"game.clockTuningDetail",cooling:"game.liquidCoolingDetail",power:"game.powerSupplyDetail"} as const)[item.key])}</p>
@@ -447,7 +447,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                     onClick={event => { if (event.detail === 0) buyUpgrade(item.key); }}
                     aria-label={`${t("game.buy")}, costs ${money(item.cost)}. Hold to purchase repeatedly.`}
                   >
-                    <span className="upgrade-buy-action">{item.action}</span>
+                    <span className="upgrade-buy-action">{t("game.buy")}</span>
                     <b>{money(item.cost)} <i>＋</i></b>
                   </button>
                 </div>
