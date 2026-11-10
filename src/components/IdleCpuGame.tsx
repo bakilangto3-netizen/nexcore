@@ -255,7 +255,10 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
 
   const notify = useCallback((message: string) => setToast(message), []);
   const addRedeemReward = useCallback((reward: number) => {
-    setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, lastSaved: Date.now() }));
+    const previous = saveRef.current;
+    const next = { ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, lastSaved: Date.now() };
+    saveRef.current = next;
+    setSave(next);
   }, []);
 
   const jumpTo = useCallback((id: string, selected: PageKey) => {
