@@ -2886,7 +2886,7 @@ html[data-theme="light"] .settings-toggle.is-on { color: #147347; }
 @keyframes nex-signal-bars { to { height:100%; opacity:1; } }
 .memory-cells { display:flex; gap:3px; margin-top:6px; }
 .memory-cells i { height:4px; flex:1; border-radius:2px; background:#4b6a58; }
-.memory-cells i:nth-child(-n+4) { background:#b4a15f; box-shadow:0 0 5px rgba(230,196,104,.28); }
+.memory-cells i.active { background:#b4a15f; box-shadow:0 0 5px rgba(230,196,104,.28); }
 .heat-label { margin-top:6px; color:#946e58; font:5px var(--mono); letter-spacing:.5px; }
 .board-circuit-line {
   position:absolute;
@@ -3225,4 +3225,97 @@ html[data-theme="light"] .nex-admin-overlay,
 html[data-theme="light"] .withdraw-overlay,
 html[data-theme="light"] .nex-admin-detail-overlay {
   background: rgba(223, 238, 227, .97);
+}
+
+
+/* Interactive board modules */
+.sensor-action {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 83px;
+  padding: 9px 9px 10px;
+  border: 1px solid rgba(107,150,137,.22);
+  background: rgba(6,12,13,.82);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.sensor-action:hover {
+  border-color: rgba(113,244,179,.55);
+  background: rgba(10,25,21,.94);
+  box-shadow: 0 0 18px rgba(66,230,163,.12), 0 10px 28px rgba(0,0,0,.2);
+  transform: translateY(-2px);
+}
+.sensor-action:focus-visible {
+  outline: 2px solid rgba(122,255,190,.8);
+  outline-offset: 3px;
+}
+.power-bus-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 48%;
+  padding: 6px 8px;
+  border: 1px solid rgba(87,184,139,.28);
+  border-radius: 6px;
+  background: rgba(5,13,13,.78);
+  color: #78c99c;
+  font: 7px var(--mono);
+  letter-spacing: .7px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.power-bus-control span {
+  color: #9aaea3;
+  font-size: 6px;
+  letter-spacing: .8px;
+}
+.power-bus-control:hover,
+.power-bus-control:focus-visible {
+  border-color: rgba(122,255,190,.7);
+  background: rgba(12,35,26,.94);
+  color: #b4ffd4;
+  box-shadow: 0 0 16px rgba(66,230,163,.16);
+  outline: none;
+}
+.power-bus-control:focus-visible {
+  outline: 2px solid rgba(122,255,190,.8);
+  outline-offset: 3px;
+}
+.chip-tap-reward {
+  position: absolute;
+  z-index: 9;
+  right: 7px;
+  bottom: 8px;
+  color: #c3ffdc;
+  font: 700 8px var(--mono);
+  letter-spacing: .4px;
+  text-shadow: 0 0 12px rgba(91,255,173,.9);
+  pointer-events: none;
+  animation: nex-chip-reward .78s ease-out both;
+}
+@keyframes nex-chip-reward {
+  0% { opacity: 0; transform: translateY(8px) scale(.82); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-24px) scale(1.08); }
+}
+@media (max-width: 760px) {
+  .sensor-action { width: 72px; padding: 7px 7px 8px; }
+  .power-bus-control { max-width: 52%; padding: 5px 6px; }
+}
+@media (max-width: 380px) {
+  .sensor-action { width: 68px; }
+  .power-bus-control { max-width: 56%; font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip-tap-reward { animation: none; }
+  .sensor-action, .power-bus-control { transition: none; }
 }
