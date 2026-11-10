@@ -61,6 +61,13 @@ const incomePerSecond = (s: GameSave) =>
   (1 + (s.aiCore - 1) * 0.25) *
   (1 + (s.multiplierLevel - 1) * 0.4) * 0.035;
 
+const memoryCapacityGb = (s: GameSave) => s.memory * 8;
+const memoryUsagePercent = (s: GameSave) => Math.min(96, Math.round(25 + s.cores * 2.1 + s.gpu * 2));
+const powerCapacityKw = (s: GameSave) => Number((0.4 + s.power * 0.3).toFixed(2));
+const powerDemandKw = (s: GameSave) => Number((s.cores * s.clock * 0.012 + s.gpu * 0.035 + s.aiCore * 0.04 + s.automation * 0.015).toFixed(2));
+const powerLoadPercent = (s: GameSave) => Math.min(100, Math.round((powerDemandKw(s) / powerCapacityKw(s)) * 100));
+const cpuUtilizationPercent = (s: GameSave) => Math.min(98, Math.round(28 + s.cores * 3.5 + (s.clock - 2.6) * 4));
+
 const upgradeCost = (key: UpgradeKey, s: GameSave) => {
   if (key === "cores") return Math.round(520 * Math.pow(1.17, Math.max(0, s.cores - 9)));
   if (key === "clock") return Math.round(390 * Math.pow(1.18, Math.max(0, (s.clock - 2.6) / 0.15)));
@@ -97,6 +104,7 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   const [toast, setToast] = useState("");
   const [syncLabel, setSyncLabel] = useState("SYNCING");
   const [chipPulse, setChipPulse] = useState(0);
+  const [lastClickReward, setLastClickReward] = useState(0);
   const { t } = useNexcorePreferences();
   const holdDelayRef = useRef<number | null>(null);
   const holdRepeatRef = useRef<number | null>(null);
@@ -161,10 +169,11 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   useEffect(() => {
     if (!ready) return;
     const timer = window.setInterval(() => {
-      setSave(previous => {
-        const earned = incomePerSecond(previous);
-        return { ...previous, coins: previous.coins + earned, totalEarned: previous.totalEarned + earned, lastSaved: Date.now() };
-      });
+      const previous = saveRef.current;
+      const earned = incomePerSecond(previous);
+      const next = { ...previous, coins: previous.coins + earned, totalEarned: previous.totalEarned + earned, lastSaved: Date.now() };
+      saveRef.current = next;
+      setSave(next);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [ready]);
@@ -316,10 +325,20 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
   useEffect(() => () => stopUpgradeHold(), [stopUpgradeHold]);
 
   const clickCpu = useCallback(() => {
-    const reward = 0.4 + save.cores * 0.02;
-    setSave(previous => ({ ...previous, coins: previous.coins + reward, totalEarned: previous.totalEarned + reward, totalClicks: previous.totalClicks + 1, lastSaved: Date.now() }));
+    const previous = saveRef.current;
+    const reward = 0.4 + previous.cores * 0.02;
+    const next = {
+      ...previous,
+      coins: previous.coins + reward,
+      totalEarned: previous.totalEarned + reward,
+      totalClicks: previous.totalClicks + 1,
+      lastSaved: Date.now(),
+    };
+    saveRef.current = next;
+    setSave(next);
+    setLastClickReward(reward);
     setChipPulse(value => value + 1);
-  }, [save.cores]);
+  }, []);
 
   const displayName = String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Operator");
   const machineLevel = machineLevelFor(save);
@@ -370,7 +389,9 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
               <div className="board-ambient ambient-two"/>
               <div className="board-side side-left">
                 <div className="sensor-box clock-box"><small>{t("game.clock")}</small><b>{save.clock.toFixed(2)}</b><span>GHZ</span><div className="waveform">∿∿∿∿</div><div className="sensor-signal"><i/><i/><i/><i/><i/><i/><i/></div></div>
-                <div className="sensor-box memory-box"><small>{t("game.memory")}</small><b>{save.cores * 2}</b><span>GB</span><div className="memory-meter"><i style={{ width: `${Math.min(95, save.cores * 5)}%` }}/></div><div className="memory-cells"><i/><i/><i/><i/><i/><i/></div></div>
+                <button type="button" className="sensor-box memory-box sensor-action" onClick={() => notify(t("game.memory") + ": " + memoryCapacityGb(save) + " GB · " + memoryUsagePercent(save) + "% USED")} aria-label={t("game.memory") + ": " + memoryCapacityGb(save) + " GB, " + memoryUsagePercent(save) + " percent used"}>
+                  <small>{t("game.memory")}</small><b>{memoryCapacityGb(save)}</b><span>GB CAPACITY</span><div className="memory-meter"><i style={{ width: memoryUsagePercent(save) + "%" }}/></div><div className="memory-cells">{Array.from({ length: 6 }).map((_, i) => <i key={i} className={i < Math.round(memoryUsagePercent(save) / 100 * 6) ? "active" : ""}/>)}</div>
+                </button>
               </div>
               <div className="cpu-stage">
                 <div className="cpu-connectors top-connectors"><i/><i/><i/><i/><i/><i/><i/><i/></div>
@@ -381,9 +402,9 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                     <span className="chip-inner">
                       <span className="chip-brand">NEXCORE / IDLE</span>
                       <span className="chip-core">▦</span>
-                      <span className="chip-model">{t("game.cpuCoreEngine").toUpperCase()}</span>
+                      <span className="chip-model">CPU / {save.cores} CORES</span>
                       <span className="chip-status"><i/> {t("game.processorActive")}</span>
-                      <span className="chip-flash" key={chipPulse}/>
+                      <span className="chip-flash" key={chipPulse}/>{chipPulse > 0 && <span className="chip-tap-reward" key={"reward-" + chipPulse}>+{money(lastClickReward)}</span>}
                     </span>
                   </span>
                   <span className="chip-click-hint">{t("game.clickToProcess")} <b>＋</b></span>
@@ -396,19 +417,19 @@ export default function IdleCpuGame({ user, onSignOut, onExitToHub }: IdleCpuGam
                 <div className="fan-stack"><div className="fan">✥</div><div className="fan">✥</div></div>
               </div>
               <div className="board-label label-left">{t("game.denseCooling")} +{save.cooling * 5}%</div>
-              <div className="board-label label-right">{t("game.powerBus")} / {save.power.toFixed(0)} KW</div>
+              <button type="button" className="board-label label-right power-bus-control" onClick={() => notify(t("game.powerBus") + ": " + powerCapacityKw(save).toFixed(2) + " KW · " + powerLoadPercent(save) + "% LOAD")} aria-label={t("game.powerBus") + ": " + powerCapacityKw(save).toFixed(2) + " kilowatts, " + powerLoadPercent(save) + " percent load"}>{t("game.powerBus")} / {powerCapacityKw(save).toFixed(2)} KW<span>{powerLoadPercent(save)}% LOAD</span></button>
               <div className="board-circuit-line circuit-line-a"/>
               <div className="board-circuit-line circuit-line-b"/>
               <div className="board-scene-code">NXC / PROC-{String(save.cores).padStart(2,"0")} / {t("game.online")}</div>
             </div>
-            <div className="machine-footer"><div><span className="status-dot"/> {t("game.coreActivity")} <b>{Math.min(99, 42 + save.cores * 2)}%</b></div><div className="activity-meter">{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ opacity: 0.25 + ((i * 7 + save.cores) % 10) / 13 }}/>)}</div><div className="machine-users">USERS <b>01</b></div></div>
+            <div className="machine-footer"><div><span className="status-dot"/> {t("game.coreActivity")} <b>{cpuUtilizationPercent(save)}%</b></div><div className="activity-meter">{Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ opacity: 0.25 + ((i * 7 + save.cores) % 10) / 13 }}/>)}</div><div className="machine-users">USERS <b>01</b></div></div>
           </div>
 
           <aside className="telemetry-panel">
             <div className="side-panel-title"><span>◈</span> {t("game.systemTelemetry")}</div>
             <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.coolingEfficiency")}</span><b>{Math.min(99, 54 + save.cooling * 7)}%</b></div><div className="progress-track"><i style={{ width: `${Math.min(99, 54 + save.cooling * 7)}%` }}/></div><small>{t("game.thermalStable")}</small></div>
-            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.powerCapacity")}</span><b>{Math.min(99, 40 + save.power * 10)}%</b></div><div className="progress-track blue-track"><i style={{ width: `${Math.min(99, 40 + save.power * 10)}%` }}/></div><small>{t("game.energyOptimal")}</small></div>
-            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.coreUtilization")}</span><b>{Math.min(99, 35 + save.cores * 4)}%</b></div><div className="progress-track purple-track"><i style={{ width: `${Math.min(99, 35 + save.cores * 4)}%` }}/></div><small>{t("game.processorsAvailable")}</small></div>
+            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.powerCapacity")}</span><b>{powerCapacityKw(save).toFixed(2)} KW</b></div><div className="progress-track blue-track"><i style={{ width: powerLoadPercent(save) + "%" }}/></div><small>{powerLoadPercent(save)}% LOAD · {t("game.energyOptimal")}</small></div>
+            <div className="telemetry-card"><div className="telemetry-head"><span>{t("game.coreUtilization")}</span><b>{cpuUtilizationPercent(save)}%</b></div><div className="progress-track purple-track"><i style={{ width: cpuUtilizationPercent(save) + "%" }}/></div><small>{t("game.processorsAvailable")}</small></div>
             <div className="quick-note"><span>✦ {t("game.operatorTip")}</span><p>{t("game.coolingTip")}</p></div>
           </aside>
         </section>
