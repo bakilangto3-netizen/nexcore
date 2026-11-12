@@ -3352,3 +3352,25 @@ html[data-theme="light"] .nex-admin-detail-overlay {
 @media(max-width:760px){.chip01-shell{padding-bottom:102px}.chip01-topbar{height:68px;grid-template-columns:auto 1fr auto}.chip01-back{padding:8px;font-size:8px}.chip01-title{text-align:center}.chip01-title b{font-size:16px}.chip01-title small{font-size:6px;max-width:130px;overflow:hidden;text-overflow:ellipsis}.chip01-wallet span{font-size:13px}.chip01-wallet small{font-size:6px}.chip01-runline{font-size:7px;letter-spacing:.6px}.chip01-rig-layout{grid-template-columns:62px minmax(0,1fr) 66px;gap:6px;padding:0 9px}.chip01-metric{min-height:84px;padding:8px 6px}.chip01-metric strong{font-size:15px}.chip01-metric small,.chip01-heat-head small{font-size:6px}.chip01-metric span{font-size:6px}.chip01-metric svg{width:18px;height:18px}.chip01-board-wrap{padding:8px}.chip01-board{min-height:174px;padding:16px 7px 14px}.chip01-board-grid{gap:5px}.chip01-core i{top:5px;right:5px}.chip01-board-heading{font-size:7px}.chip01-board-heading small{font-size:6px}.chip01-heat-tower{min-height:105px}.chip01-heat-head b{font-size:17px}.chip01-fans svg{width:18px;height:18px}.chip01-cooling strong{font-size:9px}.chip01-cooling span{font-size:6px}.chip01-main-panel{padding:12px 10px}.chip01-upgrade-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chip01-upgrade-card{padding:9px}.chip01-upgrade-top{font-size:6px}.chip01-upgrade-name{font-size:9px;line-height:1.4}.chip01-upgrade-card p{font-size:7px;min-height:54px}.chip01-level{font-size:6px}.chip01-upgrade-card>button{font-size:7px;padding:0 6px}.chip01-job-grid{grid-template-columns:1fr}.chip01-job p{min-height:0}.chip01-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chip01-lab-card{grid-template-columns:36px minmax(0,1fr);gap:9px}.chip01-lab-icon{width:35px;height:35px}.chip01-lab-card button{grid-column:2;justify-self:start}.chip01-card-grid{grid-template-columns:1fr}.chip01-footer{font-size:6px}.hub-chip-art{height:165px}}
 @media(max-width:400px){.chip01-rig-layout{grid-template-columns:54px minmax(0,1fr) 56px;gap:5px;padding:0 6px}.chip01-metric{min-height:78px;padding:7px 4px}.chip01-board-wrap{padding:6px}.chip01-board{min-height:155px}.chip01-board-grid{gap:4px}.chip01-core{border-radius:2px}.chip01-section-tabs button{font-size:8px;gap:4px}.chip01-upgrade-card{padding:7px}.chip01-upgrade-name{font-size:8px}.chip01-upgrade-card p{min-height:64px}.chip01-upgrade-card>button{font-size:6px}.chip01-wallet span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.chip01-bus i,.chip01-fans svg,.chip01-reward{animation:none!important}.chip01-core,.chip01-token-track i{transition:none}}
+
+
+/* Phone OTP — six-cell verification step */
+.auth-method-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:0 0 17px;border:1px solid rgba(225,190,128,.13);background:rgba(0,0,0,.2)}
+.auth-method-switch button{min-height:34px;border:0;background:transparent;color:#817e75;font:8px var(--mono);letter-spacing:1px;transition:.18s}
+.auth-method-switch button.active{background:rgba(227,181,97,.14);color:#f0d49b;box-shadow:inset 0 0 0 1px rgba(227,181,97,.17)}
+.otp-hint{margin:-2px 0 2px;color:#938b7a;font-size:10px;line-height:1.6}
+.otp-check-phone{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(224,183,103,.18);background:rgba(224,183,103,.055);border-radius:5px}
+.otp-phone-icon{width:35px;height:35px;display:grid;place-items:center;border:1px solid rgba(224,183,103,.3);border-radius:50%;color:#edc77c;font-size:16px}
+.otp-check-phone>div{display:grid;gap:5px;min-width:0}
+.otp-check-phone b{font:9px var(--mono);letter-spacing:1.1px;color:#f0d69f}
+.otp-check-phone small{font:9px var(--mono);color:#9e9a90;overflow-wrap:anywhere}
+.otp-code-label{color:#c0b69e!important;font:9px var(--mono)!important;letter-spacing:1.3px!important}
+.otp-digit-wrap{position:relative;width:100%;height:58px}
+.otp-digit-cells{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.otp-digit-cells span{display:grid;place-items:center;min-width:0;border:1px solid rgba(222,184,109,.24);border-radius:5px;background:rgba(0,0,0,.3);color:#f5d28b;font:700 21px var(--mono);box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.otp-digit-input{position:absolute;z-index:2;inset:0;width:100%;height:100%;opacity:.015!important;cursor:text;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;caret-color:transparent!important}
+.otp-digit-wrap:focus-within .otp-digit-cells span{border-color:rgba(236,190,109,.65);box-shadow:0 0 0 2px rgba(236,190,109,.07)}
+.otp-actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.otp-actions button{border:0;padding:5px 0;background:transparent;color:#c2a36e;font:8px var(--mono);letter-spacing:.7px}
+.otp-actions button:disabled{color:#69665d;opacity:1}
+@media(max-width:520px){.otp-digit-wrap{height:52px}.otp-digit-cells{gap:5px}.otp-digit-cells span{font-size:18px}.auth-method-switch button{font-size:7px}}
