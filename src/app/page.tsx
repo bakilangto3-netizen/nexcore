@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/AuthPanel";
 import IdleCpuGame from "@/components/IdleCpuGame";
+import Chip01Game from "@/components/Chip01Game";
 import GameSelection from "@/components/GameSelection";
 import SessionLoadingScreen from "@/components/SessionLoadingScreen";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
@@ -12,7 +13,7 @@ export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [accessBlocked, setAccessBlocked] = useState(false);
-  const [activeGame, setActiveGame] = useState<"machine-idle" | null>(null);
+  const [activeGame, setActiveGame] = useState<"machine-idle" | "chip-01" | null>(null);
   const [maintenance, setMaintenance] = useState<{ enabled: boolean; title: string; message: string }>({ enabled: false, title: "Machine Idle is under maintenance", message: "We are improving the game. Please check back soon." });
   const [maintenanceBypass, setMaintenanceBypass] = useState(false);
   const [maintenanceLoaded, setMaintenanceLoaded] = useState(false);
@@ -204,7 +205,7 @@ export default function HomePage() {
 
   if (!activeGame) {
     const userName = String(user.user_metadata?.display_name || user.email?.split("@")[0] || "Operator");
-    return <GameSelection userName={userName} onPlayMachineIdle={() => { setMaintenanceBypass(false); setActiveGame("machine-idle"); }} onSignOut={signOut} maintenanceEnabled={maintenance.enabled} isAdmin={user.app_metadata?.role === "admin"}/>;
+    return <GameSelection userName={userName} onPlayMachineIdle={() => { setMaintenanceBypass(false); setActiveGame("machine-idle"); }} onPlayChip01={() => setActiveGame("chip-01")} onSignOut={signOut} maintenanceEnabled={maintenance.enabled} isAdmin={user.app_metadata?.role === "admin"}/>;
   }
 
   if (activeGame === "machine-idle" && maintenance.enabled && !maintenanceBypass) {
@@ -225,6 +226,8 @@ export default function HomePage() {
       <footer>made by p1c0zkk</footer>
     </main>;
   }
+
+  if (activeGame === "chip-01") return <Chip01Game user={user} onExitToHub={() => setActiveGame(null)} />;
 
   return <IdleCpuGame user={user} onSignOut={signOut} onExitToHub={() => setActiveGame(null)} />;
 }
