@@ -7,12 +7,13 @@ import { useNexcorePreferences } from "@/components/NexcorePreferences";
 type GameSelectionProps = {
   userName: string;
   onPlayMachineIdle: () => void;
+  onPlayChip01: () => void;
   onSignOut: () => void;
   maintenanceEnabled: boolean;
   isAdmin: boolean;
 };
 
-export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, maintenanceEnabled, isAdmin }: GameSelectionProps) {
+export default function GameSelection({ userName, onPlayMachineIdle, onPlayChip01, onSignOut, maintenanceEnabled, isAdmin }: GameSelectionProps) {
   const { t } = useNexcorePreferences();
   return (
     <main className="game-hub">
@@ -62,30 +63,30 @@ export default function GameSelection({ userName, onPlayMachineIdle, onSignOut, 
           </div>
         </article>
 
-        <article className="hub-game-card hub-coming-card" aria-label="Second game coming soon">
+        <article className="hub-game-card hub-chip-card" aria-label="CHIP-01 compute rig game">
           <div className="hub-card-topline">
-            <span className="hub-coming-state">{t("hub.development")}</span>
+            <span className="hub-game-state"><i/> ONLINE</span>
             <span className="hub-game-number">{t("hub.secondGame")}</span>
           </div>
-          <div className="hub-coming-art" aria-hidden="true">
-            <div className="hub-coming-shape shape-one"/>
-            <div className="hub-coming-shape shape-two"/>
-            <div className="hub-coming-shape shape-three"/>
-            <span className="hub-rgb-word" data-text="DEAD END JOB">DEAD END JOB</span>
-            <span className="hub-rgb-sub">{t("hub.unknownWorld")}</span>
-            <div className="hub-scanlines"/>
+          <div className="hub-chip-art" aria-hidden="true">
+            <div className="hub-chip-orbit hub-chip-orbit-a"/>
+            <div className="hub-chip-orbit hub-chip-orbit-b"/>
+            <div className="hub-chip-board">
+              {Array.from({length:12},(_,index)=><i key={index} className={index<8?"active":""}/>)}
+            </div>
+            <span className="hub-chip-art-tag">CHIP / 01</span>
+            <span className="hub-chip-art-status">COMPUTE RIG ONLINE</span>
           </div>
           <div className="hub-game-info">
-            <span className="hub-game-type">{t("hub.newExperience")}</span>
-            <h2 className="hub-coming-title">{t("hub.comingSoon")}</h2>
-            <p>{t("hub.newGameDescription")}</p>
-            <button type="button" className="hub-coming-button" disabled>
-              <span>{t("hub.locked")}</span>
-              <b>{t("hub.comingSoon")}</b>
-              <i>✦</i>
+            <span className="hub-game-type">SILICON / COMPUTE SIMULATOR</span>
+            <h2 className="hub-chip-title">CHIP-01</h2>
+            <p>Build a compute rig, grow your core array, balance cooling, and complete processing contracts.</p>
+            <button type="button" className="hub-play-button hub-chip-play" onClick={onPlayChip01}>
+              <span className="hub-play-icon">▶</span>
+              <span>ENTER CHIP-01</span>
+              <b>↗</b>
             </button>
           </div>
-          <div className="hub-coming-overlay"><span>02</span><b>COMING SOON</b></div>
         </article>
       </section>
 
