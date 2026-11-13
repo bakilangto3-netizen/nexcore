@@ -3374,3 +3374,46 @@ html[data-theme="light"] .nex-admin-detail-overlay {
 .otp-actions button{border:0;padding:5px 0;background:transparent;color:#c2a36e;font:8px var(--mono);letter-spacing:.7px}
 .otp-actions button:disabled{color:#69665d;opacity:1}
 @media(max-width:520px){.otp-digit-wrap{height:52px}.otp-digit-cells{gap:5px}.otp-digit-cells span{font-size:18px}.auth-method-switch button{font-size:7px}}
+
+
+/* Shared NEXCORE launcher: compact horizontal HUD menu for every game */
+.nex-command-item {
+  width: 82px;
+  height: 66px;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border-radius: 15px;
+  padding: 7px 4px;
+  background: linear-gradient(150deg, rgba(29, 48, 43, .97), rgba(9, 19, 18, .97));
+}
+.nex-command-item.is-home {
+  border-radius: 15px;
+}
+.nex-command-item span {
+  max-width: 100%;
+  font-size: 8px;
+  line-height: 1.1;
+}
+.nex-command-toggle {
+  z-index: 4;
+}
+.chip01-token-balance {
+  color: #b6a7ef !important;
+  letter-spacing: .45px;
+}
+@media (max-width: 540px) {
+  .nex-command-item {
+    height: 58px;
+    border-radius: 12px;
+    padding: 5px 2px;
+    gap: 4px;
+  }
+  .nex-command-item svg { width: 17px; height: 17px; }
+  .nex-command-item span { font-size: 7px; letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nex-command-item, .nex-command-toggle, .nex-command-toggle::before {
+    transition-duration: .01ms !important;
+    animation: none !important;
+  }
+}
