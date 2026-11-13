@@ -42,6 +42,11 @@ function NavIcon({ name }: { name: string }) {
     {name === "admin" && <><path d="M12 3 20 6v5.3c0 4.6-3.2 7.8-8 9.7-4.8-1.9-8-5.1-8-9.7V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></>}
     {name === "create" && <><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></>}
     {name === "history" && <><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></>}
+    {name === "shop" && <><path d="M3 8h18l-2 12H5L3 8Z"/><path d="M8 8a4 4 0 0 1 8 0"/></>}
+    {name === "jobs" && <><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-11 0v2h4v-2"/></>}
+    {name === "rig" && <><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"/></>}
+    {name === "lab" && <><path d="M9 3h6m-5 0v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M8 15h8"/></>}
+    {name === "cards" && <><rect x="4" y="5" width="14" height="16" rx="2"/><path d="M8 3h12a2 2 0 0 1 2 2v13M8 10h6m-6 4h6"/></>}
   </svg>;
 }
 
@@ -54,12 +59,14 @@ function clampDockPoint(x: number, y: number, width: number, height: number) {
   };
 }
 
-export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdrawal }: {
+export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdrawal, customEntries, customActiveId }: {
   page: PageKey;
   setPage: (page: PageKey) => void;
   isAdmin: boolean;
   onExitToHub: () => void;
   onOpenWithdrawal: () => void;
+  customEntries?: { id: string; label: string; icon: string; action: () => void; central?: boolean }[];
+  customActiveId?: string;
 }) {
   const { t } = useNexcorePreferences();
   const [open, setOpen] = useState(false);
@@ -124,7 +131,7 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open]);
 
-  const entries: { id: string; label: string; icon: string; action: () => void; central?: boolean }[] = [
+  const defaultEntries: { id: string; label: string; icon: string; action: () => void; central?: boolean }[] = [
     { id: "leaderboard", label: t("nav.leaderboard"), icon: "leaderboard", action: () => setPage("leaderboard") },
     { id: "withdrawal", label: t("nav.withdrawal"), icon: "wallet", action: onOpenWithdrawal },
     { id: "home", label: t("nav.home"), icon: "home", action: onExitToHub, central: true },
@@ -132,26 +139,29 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
     { id: "settings", label: t("nav.settings"), icon: "settings", action: () => setPage("settings") },
     ...(isAdmin ? [{ id: "admin", label: t("nav.admin"), icon: "admin", action: () => setPage("admin") }] : []),
   ];
+  const entries = customEntries?.length ? customEntries : defaultEntries;
+  const activeId = customActiveId ?? page;
 
   const viewPosition = position ?? {
     x: Math.max(30, viewport.width - 38),
     y: Math.max(36, viewport.height - 58),
   };
-  const radius = Math.min(142, Math.max(96, Math.min(viewport.width || 360, viewport.height || 760) * 0.28));
-  const itemHalfSize = (viewport.width || 360) <= 360 ? 38 : (viewport.width || 360) <= 540 ? 41 : 44;
-  const itemSafeX = itemHalfSize + 5;
-  const itemSafeY = itemHalfSize + 5;
-  const radialItems = entries.map((item, index) => {
-    const angle = -Math.PI / 2 + (index * Math.PI * 2) / entries.length;
-    const width = viewport.width || 360;
-    const height = viewport.height || 760;
-    const rawX = viewPosition.x + Math.cos(angle) * radius;
-    const rawY = viewPosition.y + Math.sin(angle) * radius;
-    const target = {
-      x: Math.min(Math.max(rawX, itemSafeX), Math.max(itemSafeX, width - itemSafeX)),
-      y: Math.min(Math.max(rawY, itemSafeY), Math.max(itemSafeY, height - itemSafeY)),
-    };
-    return { item, index, dx: target.x - viewPosition.x, dy: target.y - viewPosition.y };
+  const width = viewport.width || 360;
+  const height = viewport.height || 760;
+  const itemGap = width <= 540 ? 4 : 7;
+  const itemWidth = Math.max(44, Math.min(88, Math.floor((width - 20 - (entries.length - 1) * itemGap) / entries.length)));
+  const itemHeight = width <= 540 ? 58 : 66;
+  const rowWidth = entries.length * itemWidth + (entries.length - 1) * itemGap;
+  const rowCenterX = Math.min(Math.max(viewPosition.x, rowWidth / 2 + 8), width - rowWidth / 2 - 8);
+  const rowYAbove = viewPosition.y - (30 + 13 + itemHeight / 2);
+  const rowMinY = itemHeight / 2 + 10;
+  const rowMaxY = height - itemHeight / 2 - 10;
+  const rowCenterY = rowYAbove >= rowMinY
+    ? Math.min(rowYAbove, rowMaxY)
+    : Math.min(rowMaxY, Math.max(rowMinY, viewPosition.y + 30 + 13 + itemHeight / 2));
+  const menuItems = entries.map((item, index) => {
+    const x = rowCenterX - rowWidth / 2 + itemWidth / 2 + index * (itemWidth + itemGap);
+    return { item, index, dx: x - viewPosition.x, dy: rowCenterY - viewPosition.y };
   });
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -202,7 +212,7 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
 
   return <nav className="nex-command-dock" aria-label="NEXCORE navigation">
     <div className={open ? "nex-command-menu is-open" : "nex-command-menu"} aria-hidden={!open}>
-      {radialItems.map(({ item, index, dx, dy }) => <button
+      {menuItems.map(({ item, index, dx, dy }) => <button
         key={item.id}
         type="button"
         className={"nex-command-item" + (open ? " is-visible" : "") + (item.central ? " is-home" : "") + (item.id === "admin" ? " is-admin" : "")}
@@ -210,13 +220,15 @@ export function PlatformNav({ page, setPage, isAdmin, onExitToHub, onOpenWithdra
         style={{
           left: viewPosition.x,
           top: viewPosition.y,
+          width: itemWidth,
+          height: itemHeight,
           transform: open
             ? `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(1) rotate(0deg)`
-            : "translate(-50%, -50%) scale(.18) rotate(-32deg)",
+            : "translate(-50%, -50%) scale(.72) rotate(-8deg)",
           transitionDelay: open ? `${index * 28}ms` : `${(entries.length - index - 1) * 16}ms`,
         }}
         onClick={() => { item.action(); setOpen(false); }}
-        aria-current={item.id === "home" ? undefined : page === item.id ? "page" : undefined}
+        aria-current={item.id === "home" || item.id === "hub" ? undefined : activeId === item.id ? "page" : undefined}
       ><NavIcon name={item.icon}/><span>{item.label}</span></button>)}
     </div>
     {position && <button
