@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { PlatformNav } from "@/components/PlatformPanels";
 import {
   Activity, ArrowLeft, ArrowUpRight, BatteryCharging, Blocks, BriefcaseBusiness,
   Cpu, Fan, Gauge, HardDrive, Layers3, Microscope, Network, Pickaxe, RefreshCw,
@@ -107,6 +108,14 @@ export default function Chip01Game({ user, onExitToHub }: { user: User | null; o
   const [category, setCategory] = useState<Category>("compute");
   const [toast, setToast] = useState("");
   const [lastReward, setLastReward] = useState(0);
+  const gameNavItems = useMemo(() => [
+    { id: "shop", label: "SHOP", icon: "shop", action: () => setTab("shop") },
+    { id: "jobs", label: "JOBS", icon: "jobs", action: () => setTab("jobs") },
+    { id: "rig", label: "RIG", icon: "rig", action: () => setTab("rig") },
+    { id: "hub", label: "GAME HUB", icon: "home", action: onExitToHub, central: true },
+    { id: "lab", label: "LAB", icon: "lab", action: () => setTab("lab") },
+    { id: "cards", label: "CARDS", icon: "cards", action: () => setTab("cards") },
+  ], [onExitToHub]);
 
   const income = useMemo(() => rate(save), [save]);
   const heat = Math.max(18, Math.min(98, Math.round(31 + save.cores * 2.5 + save.clock * 7 - save.cooling * 7.5)));
@@ -240,7 +249,7 @@ export default function Chip01Game({ user, onExitToHub }: { user: User | null; o
       <header className="chip01-topbar">
         <button type="button" className="chip01-back" onClick={onExitToHub} aria-label="Back to game selection"><ArrowLeft size={15}/> HUB</button>
         <div className="chip01-title"><b>CHIP<span>·</span>01</b><small>COMPUTE RIG / {String(user?.user_metadata?.display_name || user?.email?.split("@")[0] || "OPERATOR").toUpperCase()}</small></div>
-        <div className="chip01-wallet"><span><Zap size={13}/> {money(save.credits)}</span><small>{money(income * 60)} / MIN</small></div>
+        <div className="chip01-wallet"><span><Zap size={13}/> {money(save.credits)}</span><small>CREDITS · {money(income * 60)} / MIN</small><small className="chip01-token-balance">{Math.floor(save.tokens).toLocaleString()} TOKENS · {tokenRate.toFixed(1)} REQ/S</small></div>
       </header>
 
       <div className="chip01-runline"><span><i/> RIG ONLINE</span><span>LOCAL CORE SAVE</span><span>JOB {Math.min(5, save.jobsCompleted + 1)} / 5</span></div>
@@ -293,11 +302,15 @@ export default function Chip01Game({ user, onExitToHub }: { user: User | null; o
 
       <footer className="chip01-footer"><span>CHIP-01 / SILICON COMPUTE SIMULATOR</span><span>MADE BY P1C0ZKK</span></footer>
 
-      <nav className="chip01-bottom-nav" aria-label="CHIP-01 sections">
-        {([
-          ["shop","Shop",ShoppingBag],["jobs","Jobs",BriefcaseBusiness],["rig","Rig",Cpu],["lab","Lab",Microscope],["cards","Cards",Layers3],
-        ] as const).map(([id,label,Icon])=><button type="button" key={id} className={tab===id?"is-active":""} onClick={()=>setTab(id)}><Icon size={17}/><span>{label}</span></button>)}
-      </nav>
+      <PlatformNav
+        page="home"
+        setPage={() => undefined}
+        isAdmin={false}
+        onExitToHub={onExitToHub}
+        onOpenWithdrawal={() => undefined}
+        customEntries={gameNavItems}
+        customActiveId={tab}
+      />
       {toast&&<div className="chip01-toast" role="status">{toast}</div>}
       {!ready&&<div className="chip01-loading"><RefreshCw size={15}/> INITIALIZING CHIP-01</div>}
     </main>
