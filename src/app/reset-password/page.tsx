@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
@@ -52,7 +53,7 @@ export default function ResetPasswordPage() {
         <button type="submit" disabled={busy}>{busy ? "UPDATING…" : "UPDATE PASSWORD →"}</button>
       </form> : null}
       {message && <p className="reset-password-message" role="status">{message}</p>}
-      <a href="/">{done || !hasSession ? "BACK TO NEXCORE" : "CANCEL"}</a>
+      <Link href="/">{done || !hasSession ? "BACK TO NEXCORE" : "CANCEL"}</Link>
     </section>
   </main>;
 }
